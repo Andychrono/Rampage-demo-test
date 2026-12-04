@@ -1,0 +1,357 @@
+{
+  "version": 99,
+  "sets": {
+    "gray": {
+      "sheet": "art/enemies/slime-specials-v99/gray-burrow.png",
+      "referenceWidth": 301.0,
+      "frames": [
+        {
+          "rect": [
+            53,
+            79,
+            354,
+            312
+          ],
+          "anchor": [
+            229.5,
+            243.925
+          ],
+          "width": 350,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            476,
+            96,
+            383,
+            293
+          ],
+          "anchor": [
+            667.0,
+            243.925
+          ],
+          "width": 379,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            923,
+            144,
+            359,
+            232
+          ],
+          "anchor": [
+            1102.0,
+            243.925
+          ],
+          "width": 355,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            1370,
+            170,
+            354,
+            205
+          ],
+          "anchor": [
+            1546.5,
+            243.925
+          ],
+          "width": 350,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            47,
+            596,
+            357,
+            215
+          ],
+          "anchor": [
+            225.0,
+            687.925
+          ],
+          "width": 353,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            476,
+            547,
+            380,
+            272
+          ],
+          "anchor": [
+            665.5,
+            687.925
+          ],
+          "width": 376,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            922,
+            522,
+            379,
+            294
+          ],
+          "anchor": [
+            1111.0,
+            687.925
+          ],
+          "width": 375,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            1374,
+            515,
+            357,
+            310
+          ],
+          "anchor": [
+            1552.0,
+            687.925
+          ],
+          "width": 353,
+          "edgeClipped": false
+        }
+      ]
+    },
+    "prism": {
+      "sheet": "art/enemies/slime-specials-v99/prism-fracture.png",
+      "referenceWidth": 279,
+      "frames": [
+        {
+          "rect": [
+            22,
+            73,
+            277,
+            215
+          ],
+          "anchor": [
+            160.0,
+            180.0
+          ],
+          "width": 273,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            346,
+            72,
+            269,
+            220
+          ],
+          "anchor": [
+            480.0,
+            181.5
+          ],
+          "width": 265,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            664,
+            73,
+            268,
+            213
+          ],
+          "anchor": [
+            797.5,
+            179.0
+          ],
+          "width": 264,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            982,
+            72,
+            271,
+            215
+          ],
+          "anchor": [
+            1117.0,
+            179.0
+          ],
+          "width": 267,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            24,
+            391,
+            277,
+            222
+          ],
+          "anchor": [
+            162.0,
+            501.5
+          ],
+          "width": 273,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            345,
+            390,
+            266,
+            223
+          ],
+          "anchor": [
+            477.5,
+            501.0
+          ],
+          "width": 262,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            660,
+            390,
+            271,
+            218
+          ],
+          "anchor": [
+            795.0,
+            498.5
+          ],
+          "width": 267,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            982,
+            390,
+            269,
+            220
+          ],
+          "anchor": [
+            1116.0,
+            499.5
+          ],
+          "width": 265,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            18,
+            712,
+            283,
+            215
+          ],
+          "anchor": [
+            159.0,
+            819.0
+          ],
+          "width": 279,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            340,
+            712,
+            274,
+            214
+          ],
+          "anchor": [
+            476.5,
+            818.5
+          ],
+          "width": 270,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            659,
+            714,
+            272,
+            212
+          ],
+          "anchor": [
+            794.5,
+            819.5
+          ],
+          "width": 268,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            981,
+            712,
+            271,
+            211
+          ],
+          "anchor": [
+            1116.0,
+            817.0
+          ],
+          "width": 267,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            81,
+            1094,
+            151,
+            52
+          ],
+          "anchor": [
+            156.0,
+            1119.5
+          ],
+          "width": 147,
+          "edgeClipped": false,
+          "referenceWidth": 147
+        },
+        {
+          "rect": [
+            405,
+            1091,
+            147,
+            54
+          ],
+          "anchor": [
+            478.0,
+            1117.5
+          ],
+          "width": 143,
+          "edgeClipped": false,
+          "referenceWidth": 143
+        },
+        {
+          "rect": [
+            725,
+            1091,
+            137,
+            55
+          ],
+          "anchor": [
+            793.0,
+            1118.0
+          ],
+          "width": 133,
+          "edgeClipped": false,
+          "referenceWidth": 133
+        },
+        {
+          "rect": [
+            1050,
+            1091,
+            140,
+            55
+          ],
+          "anchor": [
+            1119.5,
+            1118.0
+          ],
+          "width": 136,
+          "edgeClipped": false,
+          "referenceWidth": 136
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "sheet": "art/power-rework-20261124/blood-seal/blood-demons-user-selected-v46.png",
+  "frames": [
+    {
+      "frame": 0,
+      "rect": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "sha256": "7be0ae4c93a7a95a5efa263de8fe857d815613b0e7d6340ce7b940a5f7a9d28c"
+    },
+    {
+      "frame": 1,
+      "rect": [
+        314,
+        0,
+        313,
+        314
+      ],
+      "sha256": "c731ad11138ff8e02e8d489287715ed97e86a57c2b2e0f7e808cdcf979d085ca"
+    },
+    {
+      "frame": 2,
+      "rect": [
+        627,
+        0,
+        313,
+        314
+      ],
+      "sha256": "93e2a19d4dd51bcdb93e0f1871de2430c3162f573cd0200c58d1e6a2d9109b88"
+    },
+    {
+      "frame": 3,
+      "rect": [
+        940,
+        0,
+        314,
+        314
+      ],
+      "sha256": "30ebf46f59eb83e5b1428d58bab7ed2c5e3ed943859f1b0927f14b915423b1af"
+    },
+    {
+      "frame": 4,
+      "rect": [
+        0,
+        314,
+        314,
+        313
+      ],
+      "sha256": "dad30dea028dd896b1f4956d859f2dcc6952cfd187801615446ba6abc02c0225"
+    },
+    {
+      "frame": 5,
+      "rect": [
+        314,
+        314,
+        313,
+        313
+      ],
+      "sha256": "14dfacd453e6d97411ac8f9e152102c832d2c0e518e49966224cf364afa53581"
+    },
+    {
+      "frame": 6,
+      "rect": [
+        627,
+        314,
+        313,
+        313
+      ],
+      "sha256": "b22be50ee22116be2c0b28a00ac319741c572ca5bed49e1c1d6a8579d97bca0d"
+    },
+    {
+      "frame": 7,
+      "rect": [
+        940,
+        314,
+        314,
+        313
+      ],
+      "sha256": "e1cc9f7555ffb1e494fd69dfc8754750f1834461efecdf26ee49305e8c5ba489"
+    },
+    {
+      "frame": 8,
+      "rect": [
+        0,
+        627,
+        314,
+        313
+      ],
+      "sha256": "b26a007cc5a8052e10998d76d96827ef8fb868fc04484da43929e8a90fcd2e1d"
+    },
+    {
+      "frame": 9,
+      "rect": [
+        314,
+        627,
+        313,
+        313
+      ],
+      "sha256": "39c76ebd93733fa12d207b967c5d3810116998825348efadb977a85eae87696f"
+    },
+    {
+      "frame": 10,
+      "rect": [
+        627,
+        627,
+        313,
+        313
+      ],
+      "sha256": "2a9afda7481a81a2d9d6f6ef9b1164cb9b55d3510286469430724f8102edb9a1"
+    },
+    {
+      "frame": 11,
+      "rect": [
+        940,
+        627,
+        314,
+        313
+      ],
+      "sha256": "50c8378d349d1a5d75e12e837d2ec868533c520823f3229aa3ac6e6eb9f2aeed"
+    },
+    {
+      "frame": 12,
+      "rect": [
+        0,
+        940,
+        314,
+        314
+      ],
+      "sha256": "33d5f8f4ebe3c30b23a292b62a28381aebc9579d7f1bc2c3a535b23ff81468e4"
+    },
+    {
+      "frame": 13,
+      "rect": [
+        314,
+        940,
+        313,
+        314
+      ],
+      "sha256": "3df3648e163ca894a5ba1dc375a12e10f226b564869dc5432effea8162d879f2"
+    },
+    {
+      "frame": 14,
+      "rect": [
+        627,
+        940,
+        313,
+        314
+      ],
+      "sha256": "fdfd002c3ec905058b175700af142eaa82ca1b39949d5558103c8d714af4692c"
+    },
+    {
+      "frame": 15,
+      "rect": [
+        940,
+        940,
+        314,
+        314
+      ],
+      "sha256": "e0f64414dab0655c8b4095df42a706dc6c10fa07ee7cde60d9c552430da71435"
+    }
+  ],
+  "sourceHeading": "north; original dorsal demon sheet explicitly selected by user 2026-11-25",
+  "phases": {
+    "emerge": 4,
+    "run": 8,
+    "dissolve": 4
+  },
+  "worldCell": 96,
+  "sourcePixels": "Unchanged original RGBA; once-load alpha<96 cleanup; frame hashes from selected sheet"
+}

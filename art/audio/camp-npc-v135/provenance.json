@@ -1,0 +1,52 @@
+[
+  {
+    "id": "coin",
+    "source": "Dev\\assets\\sounds\\effects\\coin.wav",
+    "sha256": "f2729c165cb3bbe7bfd5f838d69b008ad74466c28923f2c21703744227feed95"
+  },
+  {
+    "id": "deal",
+    "source": "Dev\\assets\\sounds\\effects\\upgrade.wav",
+    "sha256": "329b581d9a54c0d647c8b44ac98e1d5820a391693ee6c0d5ca9f0c9973c29f69"
+  },
+  {
+    "id": "bag",
+    "source": "Dev\\assets\\sounds\\effects\\bag.wav",
+    "sha256": "feab75c0d2b1a911b80efb817052dc9a5409c9fd4907418fea742c6eadb9745e"
+  },
+  {
+    "id": "error",
+    "source": "Dev\\assets\\sounds\\effects\\puzzle_error.wav",
+    "sha256": "260ba96ae03f40dd57c92bbd79188b40b3fa3920f16c7c2800b59257b8425998"
+  },
+  {
+    "id": "select",
+    "source": "Dev\\assets\\sounds\\effects\\ui_select.wav",
+    "sha256": "260ba96ae03f40dd57c92bbd79188b40b3fa3920f16c7c2800b59257b8425998"
+  },
+  {
+    "id": "back",
+    "source": "Dev\\assets\\sounds\\effects\\ui_back.wav",
+    "sha256": "260ba96ae03f40dd57c92bbd79188b40b3fa3920f16c7c2800b59257b8425998"
+  },
+  {
+    "id": "confirm",
+    "source": "Dev\\assets\\sounds\\effects\\ui_confirm.wav",
+    "sha256": "329b581d9a54c0d647c8b44ac98e1d5820a391693ee6c0d5ca9f0c9973c29f69"
+  },
+  {
+    "id": "book",
+    "source": "Dev\\assets\\sounds\\effects\\chosen_book-open.wav",
+    "sha256": "4e2257ecfadb02af70c5bea90156b30624c327ab321cfc9e4605b5fc67573f16"
+  },
+  {
+    "id": "page",
+    "source": "Dev\\assets\\sounds\\effects\\chosen_page-turn.wav",
+    "sha256": "828f8ad045d434844f2f9121a8c774582ce00135ca2c0cc738d68b47ca9f70ff"
+  },
+  {
+    "id": "cauldron",
+    "source": "Dev\\assets\\sounds\\effects\\chosen_cauldron.wav",
+    "sha256": "0394a32afbc9713713e524cf51111af5439f14678a9f8bb87b8b8e6c32a9f456"
+  }
+]

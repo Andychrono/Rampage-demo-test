@@ -1,0 +1,6 @@
+/* Hooks replaced by one wooden shelf; economy and offer hit targets unchanged. */
+#gustav-offers{background-image:url('../art/ui/gustav-shelf-v134/wood-shelf.png');background-size:100% 100%}
+#gustav-offers:before,#gustav-offers .gustav-offer:before{content:none;display:none}
+#gustav-offers canvas{top:auto;bottom:44%;height:auto;aspect-ratio:1;filter:drop-shadow(2px 3px 1px #100907b0)}
+#gustav-offers .gustav-price{top:67%;bottom:auto}
+@media(max-width:650px){#gustav-offers{background-size:100% 100%;padding-left:14%;padding-right:3%}#gustav-offers canvas{top:auto;bottom:44%;height:auto;max-width:100%}#gustav-offers .gustav-price{top:67%;bottom:auto}}

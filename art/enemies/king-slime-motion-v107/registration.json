@@ -1,0 +1,383 @@
+{
+  "version": 107,
+  "sourceSize": [
+    1261,
+    1247
+  ],
+  "grid": [
+    4,
+    4
+  ],
+  "referenceWidth": 290.5,
+  "frames": [
+    {
+      "index": 0,
+      "kind": "idle",
+      "cellX": 0,
+      "cellY": 0,
+      "rect": [
+        15,
+        44,
+        289,
+        220
+      ],
+      "anchor": [
+        158.178,
+        188.52
+      ],
+      "margins": [
+        15,
+        44,
+        11,
+        48
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 1,
+      "kind": "idle",
+      "cellX": 315,
+      "cellY": 0,
+      "rect": [
+        329,
+        41,
+        291,
+        224
+      ],
+      "anchor": [
+        159.044,
+        185.52
+      ],
+      "margins": [
+        14,
+        41,
+        10,
+        47
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 2,
+      "kind": "idle",
+      "cellX": 630,
+      "cellY": 0,
+      "rect": [
+        644,
+        39,
+        292,
+        226
+      ],
+      "anchor": [
+        159.25,
+        183.52
+      ],
+      "margins": [
+        14,
+        39,
+        10,
+        47
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 3,
+      "kind": "idle",
+      "cellX": 946,
+      "cellY": 0,
+      "rect": [
+        960,
+        36,
+        292,
+        229
+      ],
+      "anchor": [
+        158.75,
+        180.52
+      ],
+      "margins": [
+        14,
+        36,
+        9,
+        47
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 4,
+      "kind": "idle",
+      "cellX": 0,
+      "cellY": 312,
+      "rect": [
+        14,
+        343,
+        293,
+        229
+      ],
+      "anchor": [
+        159.1,
+        176.52
+      ],
+      "margins": [
+        14,
+        31,
+        8,
+        52
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 5,
+      "kind": "idle",
+      "cellX": 315,
+      "cellY": 312,
+      "rect": [
+        330,
+        345,
+        292,
+        227
+      ],
+      "anchor": [
+        159.75,
+        177.52
+      ],
+      "margins": [
+        15,
+        33,
+        8,
+        52
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 6,
+      "kind": "idle",
+      "cellX": 630,
+      "cellY": 312,
+      "rect": [
+        646,
+        347,
+        290,
+        222
+      ],
+      "anchor": [
+        159.796,
+        180.52
+      ],
+      "margins": [
+        16,
+        35,
+        10,
+        55
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 7,
+      "kind": "idle",
+      "cellX": 946,
+      "cellY": 312,
+      "rect": [
+        963,
+        348,
+        286,
+        222
+      ],
+      "anchor": [
+        159.444,
+        180.52
+      ],
+      "margins": [
+        17,
+        36,
+        12,
+        54
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 8,
+      "kind": "crawl",
+      "cellX": 0,
+      "cellY": 624,
+      "rect": [
+        16,
+        657,
+        285,
+        219
+      ],
+      "anchor": [
+        158.535,
+        177.06
+      ],
+      "margins": [
+        16,
+        33,
+        14,
+        59
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 9,
+      "kind": "crawl",
+      "cellX": 315,
+      "cellY": 624,
+      "rect": [
+        332,
+        657,
+        285,
+        229
+      ],
+      "anchor": [
+        158.86,
+        177.06
+      ],
+      "margins": [
+        17,
+        33,
+        13,
+        49
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 10,
+      "kind": "crawl",
+      "cellX": 630,
+      "cellY": 624,
+      "rect": [
+        645,
+        660,
+        293,
+        235
+      ],
+      "anchor": [
+        159.913,
+        180.06
+      ],
+      "margins": [
+        15,
+        36,
+        8,
+        40
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 11,
+      "kind": "crawl",
+      "cellX": 946,
+      "cellY": 624,
+      "rect": [
+        958,
+        665,
+        296,
+        230
+      ],
+      "anchor": [
+        159.725,
+        185.06
+      ],
+      "margins": [
+        12,
+        41,
+        7,
+        40
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 12,
+      "kind": "crawl",
+      "cellX": 0,
+      "cellY": 935,
+      "rect": [
+        11,
+        975,
+        296,
+        229
+      ],
+      "anchor": [
+        159.304,
+        185.52
+      ],
+      "margins": [
+        11,
+        40,
+        8,
+        43
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 13,
+      "kind": "crawl",
+      "cellX": 315,
+      "cellY": 935,
+      "rect": [
+        329,
+        973,
+        289,
+        223
+      ],
+      "anchor": [
+        159.083,
+        182.52
+      ],
+      "margins": [
+        14,
+        38,
+        12,
+        51
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 14,
+      "kind": "crawl",
+      "cellX": 630,
+      "cellY": 935,
+      "rect": [
+        644,
+        971,
+        290,
+        221
+      ],
+      "anchor": [
+        159.5,
+        180.52
+      ],
+      "margins": [
+        14,
+        36,
+        12,
+        55
+      ],
+      "edgeClipped": false
+    },
+    {
+      "index": 15,
+      "kind": "crawl",
+      "cellX": 946,
+      "cellY": 935,
+      "rect": [
+        962,
+        967,
+        287,
+        223
+      ],
+      "anchor": [
+        159,
+        176.52
+      ],
+      "margins": [
+        16,
+        32,
+        12,
+        57
+      ],
+      "edgeClipped": false
+    }
+  ],
+  "registration": "Rigid crown upper-point translation; one common scale; original PNG unchanged"
+}

@@ -1,0 +1,93 @@
+/* Camp entry/exit for the current game, including paused expeditions. */
+(function(root){'use strict';const s=root.IslandSession,j=root.AdventureJournal;if(!s||!j)return;
+function running(){return ['playing','paused','choosing','library'].includes(s.phase);}
+function leave(){if(running())s.end('abandoned');j.flush();return true;}
+function button(id){const a=document.createElement('a');a.id=id;a.href='index.html?camp=1';a.textContent='Voltar ao acampamento';a.className='camp-menu-return';a.onclick=leave;return a;}
+const style=document.createElement('style');style.textContent='.camp-menu-return{display:inline-block;margin:14px 8px 0;padding:10px 18px;color:#efd199;background:#17291e;border:1px solid #9a824d;border-radius:5px;text-decoration:none;font:14px/1.5 system-ui}.run-copy-controls[hidden],.run-copy-controls textarea[hidden]{display:none}.run-copy-controls button{cursor:pointer}.run-copy-feedback{margin:5px 0;font:13px system-ui}.run-copy-feedback:empty{display:none}.run-copy-controls textarea{display:block;max-width:100%;width:100%;box-sizing:border-box;margin-top:6px;resize:none}.camp-menu-return:hover,.camp-menu-return:focus-visible{background:#32452b;outline:2px solid #efd199}';document.head.append(style);
+function defeatReport(){
+ const build=s.run.snapshot();
+ const seconds=Math.floor(s.elapsed);
+ const duration=Math.floor(seconds/60)+'min '+String(seconds%60).padStart(2,'0')+'s';
+ const vocation=root.VocationProfiles.get(s.ctx.player.vocation).name;
+ const modes=s.training?'Treino':s.exploration?'Exploração':'Sobrevivência';
+ const cards=entries=>Object.entries(entries).filter(([,rank])=>rank>0).map(([id,rank])=>{
+  const card=root.RunCardCatalog.find(card=>card.id===id);
+  return (card?.name||id)+' Nv. '+rank;
+ }).join(', ')||'Nenhum';
+ return [
+  'Bow Rampage · Floresta das Slimes · '+modes+' · Derrota',
+  vocation+' · '+duration+' · nível '+build.level+' · '+s.kills+' abates · '+(s.forest?.gold||0)+' ouro recolhido · '+s.collectedXP+' XP recolhida',
+  'Poderes: '+cards(build.powers),
+  'Passivas: '+cards(build.passives)
+ ].join('\n');
+}
+function installCopy(panel){
+ const controls=document.createElement('div');
+ controls.className='run-copy-controls';
+ controls.hidden=true;
+ const copy=document.createElement('button');
+ copy.type='button';
+ copy.className='camp-menu-return';
+ copy.textContent='Copiar partida';
+ const feedback=document.createElement('p');
+ feedback.setAttribute('role','status');
+ feedback.className='run-copy-feedback';
+ const manual=document.createElement('textarea');
+ manual.readOnly=true;
+ manual.hidden=true;
+ manual.rows=4;
+ manual.setAttribute('aria-label','Resumo da partida para copiar');
+ controls.append(copy,feedback,manual);
+ panel.append(controls);
+ let report='';
+ copy.onclick=async()=>{
+  const text=report;
+  if(!text)return;
+  try{
+   await navigator.clipboard.writeText(text);
+   if(report!==text)return;
+   manual.hidden=true;
+   feedback.textContent='Partida copiada.';
+  }catch{
+   if(report!==text)return;
+   manual.value=text;
+   manual.hidden=false;
+   feedback.textContent='Resumo selecionado. Pressione Ctrl+C para copiar.';
+   manual.focus();
+   manual.select();
+  }
+ };
+ return text=>{
+  report=text;
+  controls.hidden=!text;
+  feedback.textContent='';
+  manual.hidden=true;
+  manual.value='';
+ };
+}
+const start=()=>{
+ if(!s.ctx){requestAnimationFrame(start);return;}
+ document.querySelector('#forest-pause>section')?.append(button('pause-camp-return'));
+ const panel=document.querySelector('#session-overlay .panel');
+ const returnLink=button('result-camp-return');
+ panel.append(returnLink);
+ const showCopy=installCopy(panel);
+ const oldRestart=s.restart;
+ s.restart=function(...args){
+  this.forestPause?.hide();
+  const result=oldRestart.apply(this,args);
+  returnLink.hidden=true;
+  showCopy('');
+  return result;
+ };
+ const oldEnd=s.end;
+ s.end=function(...args){
+  const result=oldEnd.apply(this,args);
+  returnLink.hidden=false;
+  showCopy(this.phase==='dead'?defeatReport():'');
+  return result;
+ };
+};
+requestAnimationFrame(start);
+root.CampFlow127={leave};
+})(window);

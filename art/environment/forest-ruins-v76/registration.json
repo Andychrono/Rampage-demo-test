@@ -1,0 +1,89 @@
+{
+  "sheet": "art/environment/forest-ruins-v76/ruins-brambles-atlas-v1.png",
+  "alphaCut": 150,
+  "frames": [
+    {
+      "rect": [
+        41,
+        185,
+        341,
+        122
+      ]
+    },
+    {
+      "rect": [
+        563,
+        61,
+        138,
+        301
+      ]
+    },
+    {
+      "rect": [
+        900,
+        73,
+        287,
+        291
+      ]
+    },
+    {
+      "rect": [
+        27,
+        509,
+        368,
+        240
+      ]
+    },
+    {
+      "rect": [
+        499,
+        497,
+        257,
+        257
+      ]
+    },
+    {
+      "rect": [
+        911,
+        508,
+        274,
+        245
+      ]
+    },
+    {
+      "rect": [
+        20,
+        949,
+        375,
+        181
+      ]
+    },
+    {
+      "rect": [
+        438,
+        949,
+        375,
+        181
+      ]
+    },
+    {
+      "rect": [
+        856,
+        949,
+        375,
+        181
+      ]
+    }
+  ],
+  "names": [
+    "wall-horizontal",
+    "wall-vertical",
+    "fallen-column",
+    "arch-unselected-camera",
+    "altar",
+    "cold-campfire",
+    "bramble-intact",
+    "bramble-damaged",
+    "bramble-broken"
+  ]
+}

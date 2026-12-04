@@ -1,0 +1,6 @@
+/* Fit square item canvases into rectangular leather pockets without flattening art. */
+#shop-modal .backpack-slot{display:flex;align-items:center;justify-content:center;padding:5px 8px;overflow:hidden;border:1px solid transparent;border-radius:8px;box-sizing:border-box}
+#shop-modal .backpack-slot canvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(1px 2px 1px #090806cc)}
+#shop-modal .backpack-slot.selected,#shop-modal .backpack-slot:not(.empty):hover,#shop-modal .backpack-slot:focus-visible{border-color:#ae8e50;outline:0;background:radial-gradient(ellipse at center,#cba86613,transparent 75%);box-shadow:inset 0 0 0 1px #21180d99}
+#shop-modal .backpack-slot:focus-visible{outline:1px solid #edce8e;outline-offset:-3px}
+#shop-modal .backpack-slot.empty{border-color:transparent;background:transparent;box-shadow:none}

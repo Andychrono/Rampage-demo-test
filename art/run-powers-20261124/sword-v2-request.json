@@ -1,0 +1,6 @@
+{
+  "prompt": "Create ONE game-ready LONGSWORD sprite, transparent real alpha background, complete single horizontal weapon, point RIGHT, hilt LEFT. Use attached image ONLY for the five swords' steel/gold/blue-gem material and style; produce exactly one isolated sword with no circle, no frame, no card, no scene, no text or motion trail. Directly overhead view. It must read as LONGSWORD not dagger: long straight parallel double-edged steel blade taking at least 75 percent of full length, only terminal20 percent tapering to a point. SHORT simple dark leather grip, straight wide gold crossguard with a blue gem, small round pommel. Avoid the recurved leaf-shaped dagger silhouette. Rich handcrafted painterly pixel-cluster game style, readable at55 pixels, complete silhouette and transparent padding.",
+  "tool": "image_gen built-in",
+  "reason": "v1 reads as dagger; orbital requires longsword",
+  "reference": "art/shared-powers-20261124/cards/royal-protection-v1.png"
+}

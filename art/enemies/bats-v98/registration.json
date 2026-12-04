@@ -1,0 +1,153 @@
+{
+  "version": 98,
+  "sheet": "art/enemies/bats-v98/flight-v1.png",
+  "alphaCut": 145,
+  "referenceSpan": 436,
+  "cacheSpan": 112,
+  "frames": [
+    {
+      "rect": [
+        6,
+        97,
+        433,
+        226
+      ],
+      "anchor": [
+        221.75,
+        204.01
+      ],
+      "bodyLandmark": [
+        222,
+        204
+      ],
+      "wingWidth": 429,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        452,
+        97,
+        427,
+        226
+      ],
+      "anchor": [
+        670.75,
+        216.01
+      ],
+      "bodyLandmark": [
+        670,
+        216
+      ],
+      "wingWidth": 423,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        952,
+        97,
+        315,
+        259
+      ],
+      "anchor": [
+        1108.75,
+        205.01
+      ],
+      "bodyLandmark": [
+        1109,
+        205
+      ],
+      "wingWidth": 311,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        1441,
+        97,
+        222,
+        245
+      ],
+      "anchor": [
+        1541.75,
+        198.01
+      ],
+      "bodyLandmark": [
+        1542,
+        198
+      ],
+      "wingWidth": 218,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        143,
+        541,
+        159,
+        260
+      ],
+      "anchor": [
+        222.75,
+        636.01
+      ],
+      "bodyLandmark": [
+        223,
+        636
+      ],
+      "wingWidth": 155,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        528,
+        541,
+        276,
+        254
+      ],
+      "anchor": [
+        676.75,
+        650.01
+      ],
+      "bodyLandmark": [
+        676,
+        650
+      ],
+      "wingWidth": 272,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        896,
+        541,
+        425,
+        226
+      ],
+      "anchor": [
+        1109.75,
+        648.01
+      ],
+      "bodyLandmark": [
+        1110,
+        648
+      ],
+      "wingWidth": 421,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        1333,
+        541,
+        440,
+        226
+      ],
+      "anchor": [
+        1559.75,
+        644.01
+      ],
+      "bodyLandmark": [
+        1560,
+        644
+      ],
+      "wingWidth": 436,
+      "edgeClipped": false
+    }
+  ]
+}

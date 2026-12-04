@@ -1,0 +1,22 @@
+{
+  "file": "art/environment/forest-chests-v142/treasure-chests.png",
+  "alphaRange": [
+    0,
+    255
+  ],
+  "rects": [
+    [
+      181,
+      187,
+      583,
+      525
+    ],
+    [
+      1003,
+      84,
+      600,
+      627
+    ]
+  ],
+  "registration": "same scale and bottom anchor on shared canvas"
+}

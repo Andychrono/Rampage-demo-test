@@ -1,0 +1,272 @@
+{
+  "sheet": "art/power-rework-20261124/blood-seal/infernal-helper-dorsal-v50.png",
+  "heading": "north,dorsal crown/nape/back, no face",
+  "frames": [
+    {
+      "index": 0,
+      "rect": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "b69cd360d22c346b6d7b2d1261be47d20833fcfe249c1381cb53c30c49060f7b"
+    },
+    {
+      "index": 1,
+      "rect": [
+        314,
+        0,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "74ccceca35619a2bf153c66f81c0f11026468cc4163c5ad89242deb71771b288"
+    },
+    {
+      "index": 2,
+      "rect": [
+        627,
+        0,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "ee2bad5a33cb93832f4062d80dc1384415c79d7231266c464c9fa364ceede834"
+    },
+    {
+      "index": 3,
+      "rect": [
+        940,
+        0,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "92b730b695aed33544cce9c7bfa0ac335d54cfbe4f1880f714d88f4b56c3c82b"
+    },
+    {
+      "index": 4,
+      "rect": [
+        0,
+        314,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "9ff13d809ee0e5338ca9a887803ea492c2df0ed2fadac5daf99be82fabc86208"
+    },
+    {
+      "index": 5,
+      "rect": [
+        314,
+        314,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "018150f5e9c12f9e017eec34d08f56b270edc17867122ad39dd6d2fbcc7df3a2"
+    },
+    {
+      "index": 6,
+      "rect": [
+        627,
+        314,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "1b969c7383f65f7dc69607f29a39384984c93de96eaad4f51cd26d3166be86a3"
+    },
+    {
+      "index": 7,
+      "rect": [
+        940,
+        314,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "1748cab6072a2502e036b41aa1f6dfd1e0e9677e70f747f52f4d61cf194cab55"
+    },
+    {
+      "index": 8,
+      "rect": [
+        0,
+        627,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "fa4338e15253551d5feeedc38b66297bd3df1f887d4816552c5833959fbc0da1"
+    },
+    {
+      "index": 9,
+      "rect": [
+        314,
+        627,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "14d4d59851bac25b465306e940946c35af7043a6724f9a30f2b670d153674071",
+      "excludeRects": [
+        [
+          185,
+          298,
+          128,
+          15
+        ]
+      ]
+    },
+    {
+      "index": 10,
+      "rect": [
+        627,
+        627,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "ea310d5af19e3c771c1d5a63e4edb31da79cea6a1f102d8ea7b084092b2b4ca6",
+      "excludeRects": [
+        [
+          185,
+          250,
+          128,
+          63
+        ]
+      ]
+    },
+    {
+      "index": 11,
+      "rect": [
+        940,
+        627,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "077fdcbe57cb481231099a3f6c1277ef2b0d77c504d09ed9fa690356c4d0a8ee"
+    },
+    {
+      "index": 12,
+      "rect": [
+        0,
+        940,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.62
+      ],
+      "sha256": "79c47de9cd2dd5600281ce593be74555ce6e6ddad6ad1ad803e8d71d675753e6"
+    },
+    {
+      "index": 13,
+      "rect": [
+        314,
+        940,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.62
+      ],
+      "sha256": "b5243dc9958d126715c94bff18c9b1d7e43184647869c68b27b15ac69622e457"
+    },
+    {
+      "index": 14,
+      "rect": [
+        627,
+        940,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.62
+      ],
+      "sha256": "d9411ba56f134401e79c7319b5b599f9652bbfcfccfe059b67011961704b1eb6"
+    },
+    {
+      "index": 15,
+      "rect": [
+        940,
+        940,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.62
+      ],
+      "sha256": "3cd8379b9a0ece242ab4904bb34da605e8deb3f4fdce42d3d7746b4bf86ff710"
+    }
+  ],
+  "phases": {
+    "dig": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "walk": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "cast": [
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "worldCell": 88,
+  "cleanup": "v52 runtime frame registration excludes only lower-right spill from neighboring cast cells in walk frames9/10. Original pixels/file and all body/limbs retained."
+}

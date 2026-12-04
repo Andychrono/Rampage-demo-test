@@ -1,0 +1,541 @@
+{
+  "portraits": {
+    "knight": {
+      "sheet": "art/knight/original-faithful-v1/idle-south.png",
+      "rect": [
+        178,
+        93,
+        678,
+        1135
+      ]
+    },
+    "archer": {
+      "sheet": "art/archer/original-faithful-v1/idle-south.png",
+      "rect": [
+        292,
+        59,
+        722,
+        1089
+      ]
+    },
+    "sorcerer": {
+      "sheet": "art/sorcerer/original-faithful-v1/idle-south.png",
+      "rect": [
+        332,
+        91,
+        565,
+        885
+      ]
+    },
+    "druid": {
+      "sheet": "art/druid/original-faithful-v1/idle-south.png",
+      "rect": [
+        287,
+        128,
+        563,
+        950
+      ]
+    },
+    "gustav": {
+      "sheet": "art/ui/camp-v124/gustav.png",
+      "rect": [
+        0,
+        0,
+        762,
+        1024
+      ]
+    },
+    "witch": {
+      "sheet": "art/ui/camp-v124/witch.png",
+      "rect": [
+        0,
+        0,
+        941,
+        1671
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "mini",
+      "name": "Slime pequena",
+      "family": "Slimes",
+      "behavior": "Aproxima-se rapidamente em grupos.",
+      "damage": "8 por contato",
+      "art": {
+        "sheet": "art/enemies/slime-crawl-v68/green-goo-crawl-v1.png",
+        "rect": [
+          31,
+          50,
+          265,
+          203
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "normal",
+      "name": "Slime verde",
+      "family": "Slimes",
+      "behavior": "Rasteja e salta em direção ao aventureiro.",
+      "damage": "10 por contato",
+      "art": {
+        "sheet": "art/enemies/slime-crawl-v68/green-goo-crawl-v1.png",
+        "rect": [
+          31,
+          50,
+          265,
+          203
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "big",
+      "name": "Brutamontes verde",
+      "family": "Slimes",
+      "behavior": "Salta para alcançar o jogador e deixa gosma na queda.",
+      "damage": "22 por contato ou na onda do salto",
+      "art": {
+        "sheet": "art/enemies/slime-crawl-v68/green-goo-crawl-v1.png",
+        "rect": [
+          31,
+          50,
+          265,
+          203
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "blue",
+      "name": "Slime azul",
+      "family": "Slimes",
+      "behavior": "Uma membrana absorve um golpe e precisa de tempo para se recompor.",
+      "damage": "10 por contato",
+      "art": {
+        "sheet": "art/enemies/slime-family-motion-v69/blue-motion-v2.png",
+        "rect": [
+          17,
+          48,
+          189,
+          138
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "purple",
+      "name": "Slime roxa",
+      "family": "Slimes",
+      "behavior": "Desvia de ataques com uma esquiva e passa por uma recuperação.",
+      "damage": "9 por contato",
+      "art": {
+        "sheet": "art/enemies/slime-family-motion-v69/purple-motion-v1.png",
+        "rect": [
+          23,
+          51,
+          185,
+          141
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "red",
+      "name": "Slime vermelha",
+      "family": "Slimes",
+      "behavior": "Entrar em fúria acelera slimes próximas.",
+      "damage": "13 por contato",
+      "art": {
+        "sheet": "art/enemies/slime-family-motion-v69/red-motion-v1.png",
+        "rect": [
+          21,
+          50,
+          181,
+          136
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "spitter",
+      "name": "Slime oliva",
+      "family": "Slimes",
+      "behavior": "Cospe veneno para uma posição capturada, deixando uma área perigosa.",
+      "damage": "8 por contato · 4 por pulso de ácido",
+      "art": {
+        "sheet": "art/enemies/slime-family-motion-v69/acid-motion-v1.png",
+        "rect": [
+          26,
+          60,
+          179,
+          145
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "volatile",
+      "name": "Slime laranja",
+      "family": "Slimes",
+      "behavior": "Estufa ao se aproximar, salta e explode.",
+      "damage": "20 na explosão",
+      "art": {
+        "sheet": "art/enemies/slime-family-motion-v69/orange-motion-v1.png",
+        "rect": [
+          19,
+          48,
+          186,
+          146
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "guardian",
+      "name": "Guardiã azul",
+      "family": "Slimes",
+      "behavior": "Protege slimes próximas com sua membrana defensiva.",
+      "damage": "18 por contato",
+      "art": {
+        "sheet": "art/enemies/slime-family-motion-v69/blue-motion-v2.png",
+        "rect": [
+          17,
+          48,
+          189,
+          138
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "gray",
+      "name": "Slime cinza",
+      "family": "Slimes",
+      "behavior": "Afunda e percorre uma rota antes de emergir em outra posição.",
+      "damage": "12 por contato ou ao emergir",
+      "art": {
+        "sheet": "art/enemies/slime-family-motion-v69/gray-motion-v1.png",
+        "rect": [
+          14,
+          54,
+          191,
+          140
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "prism",
+      "name": "Slime prismática",
+      "family": "Slimes",
+      "behavior": "Ao perder partes da carapaça, dispara fragmentos.",
+      "damage": "10 por contato · 7 por fragmento",
+      "art": {
+        "sheet": "art/enemies/slime-family-motion-v69/prism-motion-v1.png",
+        "rect": [
+          16,
+          48,
+          192,
+          145
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "rose",
+      "name": "Slime rosa",
+      "family": "Slimes",
+      "behavior": "Canaliza a cura em uma slime ferida por vez. Um golpe interrompe a cura.",
+      "damage": "7 por contato",
+      "art": {
+        "sheet": "art/enemies/slime-family-motion-v69/rose-motion-v1.png",
+        "rect": [
+          16,
+          54,
+          189,
+          138
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "sap",
+      "name": "Slime de seiva",
+      "family": "Slimes",
+      "behavior": "Deixa resina pegajosa; o fogo endurece seu corpo temporariamente.",
+      "damage": "12 por contato",
+      "art": {
+        "sheet": "art/enemies/forest-slimes-v104/sap.png",
+        "rect": [
+          17,
+          50,
+          191,
+          150
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "moss",
+      "name": "Slime de musgo",
+      "family": "Slimes",
+      "behavior": "Fica camuflada entre folhas e salta quando é descoberta.",
+      "damage": "10 por contato · 11 no salto",
+      "art": {
+        "sheet": "art/enemies/forest-slimes-v104/moss.png",
+        "rect": [
+          17,
+          51,
+          193,
+          154
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "fungal",
+      "name": "Slime fúngica",
+      "family": "Slimes",
+      "behavior": "Ao ser atingida, prepara uma nuvem de esporos venenosos.",
+      "damage": "10 por contato · 3 por pulso de veneno",
+      "art": {
+        "sheet": "art/enemies/forest-slimes-v104/fungal.png",
+        "rect": [
+          22,
+          50,
+          184,
+          153
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "hive",
+      "name": "Slime colmeia",
+      "family": "Slimes",
+      "behavior": "Solta vespas para defender o corpo, com uma reserva limitada.",
+      "damage": "14 por contato · 3 por ferroada das vespas",
+      "art": {
+        "sheet": "art/enemies/forest-slimes-v104/hive.png",
+        "rect": [
+          12,
+          39,
+          198,
+          163
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "spider-hunter",
+      "name": "Aranha caçadora",
+      "family": "Aranhas",
+      "behavior": "Alterna aproximação e investidas para atacar de perto.",
+      "damage": "10 por mordida",
+      "art": {
+        "sheet": "art/enemies/spiders-v96/hunter/atlas.png",
+        "rect": [
+          51,
+          36,
+          280,
+          265
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "spider-weaver",
+      "name": "Aranha tecelã",
+      "family": "Aranhas",
+      "behavior": "Lança teias para uma posição; a teia no chão prende quem a atravessa.",
+      "damage": "7 por mordida · teia imobiliza",
+      "art": {
+        "sheet": "art/enemies/spiders-v96/weaver/atlas.png",
+        "rect": [
+          38,
+          18,
+          287,
+          301
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "spider-widow",
+      "name": "Viúva venenosa",
+      "family": "Aranhas",
+      "behavior": "Ataca com veneno e busca distância para lançar seus poderes.",
+      "damage": "11 por mordida · 5 por pulso de veneno",
+      "art": {
+        "sheet": "art/enemies/spiders-v96/widow/atlas.png",
+        "rect": [
+          42,
+          23,
+          283,
+          286
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "spider-matriarch",
+      "name": "Matriarca das aranhas",
+      "family": "Aranhas",
+      "behavior": "Cria ninhos e alterna invocações com leques de teias.",
+      "damage": "20 por mordida · teias imobilizam",
+      "art": {
+        "sheet": "art/enemies/spiders-v96/matriarch/atlas.png",
+        "rect": [
+          33,
+          15,
+          313,
+          302
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "spiderling",
+      "name": "Aranha pequena",
+      "family": "Aranhas",
+      "behavior": "Persegue em enxames; ovos quebrados também podem libertá-la.",
+      "damage": "4 por mordida",
+      "art": {
+        "sheet": "art/enemies/spiders-v96/hunter/atlas.png",
+        "rect": [
+          51,
+          36,
+          280,
+          265
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "forest-wasp",
+      "name": "Vespa da colmeia",
+      "family": "Voadores",
+      "behavior": "Sai da colmeia para ferroar uma vez e depois retorna ao ninho.",
+      "damage": "3 por ferroada",
+      "art": {
+        "sheet": "art/enemies/forest-slimes-v104/fx-v2.png",
+        "rect": [
+          142,
+          993,
+          68,
+          124
+        ]
+      },
+      "loot": "Gotas de experiência ao ser derrotada; nenhuma recompensa ao retornar à colmeia."
+    },
+    {
+      "id": "bat",
+      "name": "Morcego da floresta",
+      "family": "Voadores",
+      "behavior": "Cruza a floresta em bandos, seguindo a direção de sua investida.",
+      "damage": "8 por investida",
+      "art": {
+        "sheet": "art/enemies/bats-v98/flight-v1.png",
+        "rect": [
+          952,
+          97,
+          315,
+          259
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "frog-glass",
+      "name": "Sapo-de-Vidro",
+      "family": "Sapos",
+      "behavior": "Cria duas cópias temporárias. As cópias se desfazem sem deixar experiência.",
+      "damage": "8 por contato · 5 por contato de cópia",
+      "art": {
+        "sheet": "art/enemies/frog-species-v120/glass-v1.png",
+        "rect": [
+          67,
+          64,
+          180,
+          179
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "frog-gold",
+      "name": "Sapo-Dourado",
+      "family": "Sapos",
+      "behavior": "Passeia pela floresta recolhendo experiência e ouro deixados no chão.",
+      "damage": "Sem ataque próprio",
+      "art": {
+        "sheet": "art/enemies/frog-species-v120/gold-v1.png",
+        "rect": [
+          64,
+          71,
+          186,
+          169
+        ]
+      },
+      "loot": "Gotas de experiência; devolve também a experiência e o ouro que carregava."
+    },
+    {
+      "id": "frog-croaker",
+      "name": "Perereca do Coaxo",
+      "family": "Sapos",
+      "behavior": "Prepara uma onda sonora e a lança na direção do aventureiro.",
+      "damage": "8 por contato · 10 por onda sonora",
+      "art": {
+        "sheet": "art/enemies/frog-species-v120/croaker-v1.png",
+        "rect": [
+          65,
+          61,
+          181,
+          177
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "frog-horned",
+      "name": "Sapo-Chifrudo",
+      "family": "Sapos",
+      "behavior": "Estende a língua; se acertar, puxa e prende o aventureiro por alguns segundos.",
+      "damage": "8 por contato · 7 com a língua",
+      "art": {
+        "sheet": "art/enemies/frog-species-v120/horned-v1.png",
+        "rect": [
+          58,
+          67,
+          199,
+          168
+        ]
+      },
+      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+    },
+    {
+      "id": "king-slime",
+      "name": "King Slime",
+      "family": "Chefes",
+      "behavior": "O rei domina a floresta com sua massa gelatinosa e grandes saltos.",
+      "damage": "18 por contato · 20 na investida · 24 na queda",
+      "art": {
+        "sheet": "art/enemies/king-slime-v106/base-v1.png",
+        "rect": [
+          45,
+          136,
+          1230,
+          855
+        ]
+      },
+      "loot": "Saque de campanha ainda não registrado."
+    }
+  ],
+  "provenance": {
+    "camp": "Copied from Dev/assets/maps; source untouched",
+    "portraits": "Existing project front references; menu view only",
+    "bestiary": "Current registered gameplay atlases, not new enemy art"
+  }
+}

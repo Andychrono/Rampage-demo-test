@@ -1,0 +1,237 @@
+{
+  "sheet": "art/power-rework-20261124/meteor/ground-lava-v1.png",
+  "frames": [
+    {
+      "frame": 0,
+      "rect": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "49ddfbb513166c2a78c23e3adb8c9e2cf066f03548d8b2ddfc10dc3606835daf"
+    },
+    {
+      "frame": 1,
+      "rect": [
+        314,
+        0,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "fff1fc8ab085248656dccda476cf450b064deebf9c62da8e4e2edff18a17302d"
+    },
+    {
+      "frame": 2,
+      "rect": [
+        627,
+        0,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "49bdfc4b3192c81336dea89ecd222b50931e225926476434e7c204035042cf27"
+    },
+    {
+      "frame": 3,
+      "rect": [
+        940,
+        0,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "ecf5e55522510e2a25fe927c9b8459ea87bda75cbd2e3eb8882d5c6433d8fc3c"
+    },
+    {
+      "frame": 4,
+      "rect": [
+        0,
+        314,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "bf2c2144bcecf22aa84901ae42309d421ed7a7db62692331fa1f4388130a8fd4"
+    },
+    {
+      "frame": 5,
+      "rect": [
+        314,
+        314,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "8eeab95ef569c92d6aef4fa3ec73e7f06770c4b001d10e96afb2395ed5f65941"
+    },
+    {
+      "frame": 6,
+      "rect": [
+        627,
+        314,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "b18c930cc0b10d8ac4f9e6cb27834a2571e1a4b1b3bfc2e9d98d6ffeea6d2713"
+    },
+    {
+      "frame": 7,
+      "rect": [
+        940,
+        314,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "bc46cafc0d19a12420d7c727b79805dba19c80710083c55f88def6474a83ac5d"
+    },
+    {
+      "frame": 8,
+      "rect": [
+        0,
+        627,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "e7eebcac8453912e595f6c6a8921378f14a75d6b7d8ef4e3d4b75a24a77a0e1b"
+    },
+    {
+      "frame": 9,
+      "rect": [
+        314,
+        627,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "5fa23b3f91b8dd8caf4c06202fec631c9079cdb365f28353340e8dcdcba82f9a"
+    },
+    {
+      "frame": 10,
+      "rect": [
+        627,
+        627,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "c2a6e31744ead956274d77cd9cfbb27b12fc3a9f9c7c69c5ed8d747efc9c84cd"
+    },
+    {
+      "frame": 11,
+      "rect": [
+        940,
+        627,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "34af74996f58322fb988993dd95ed0b7fb464d1178cdc1394bb24ed4266bbc12"
+    },
+    {
+      "frame": 12,
+      "rect": [
+        0,
+        940,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "d4e8e45328a948d455f3f5d59699725c4afefe10a03212bb78758a088d0b6ccf"
+    },
+    {
+      "frame": 13,
+      "rect": [
+        314,
+        940,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "f3e2e4414112d1f825f7d754127393394ad5f245915c438f231e83402df12055"
+    },
+    {
+      "frame": 14,
+      "rect": [
+        627,
+        940,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "50a916f81b5f00599d8b7724786b3ab0408681b980dc10e5a0a71d47b09af42f"
+    },
+    {
+      "frame": 15,
+      "rect": [
+        940,
+        940,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.53
+      ],
+      "sha256": "d703d649e4f39e8dd0d214a2064466acd060b9bb21650d5a67cb7dd01f2dfd16"
+    }
+  ],
+  "baseRadius": 78,
+  "impactCellWidth": 196,
+  "phases": {
+    "impact": 4,
+    "lavaLoop": 8,
+    "cool": 4
+  },
+  "sourcePixels": "UnmodifiedRGBA; runtime alpha<96 cleaned once at load, registered ground center."
+}

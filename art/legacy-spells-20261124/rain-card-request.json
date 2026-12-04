@@ -1,0 +1,8 @@
+{
+  "tool": "image_gen built-in",
+  "prompt": "Create ONE shared-power fantasy game CARD. Reference1 is ONLY exact thin forged-steel/antique-gold frame, textured detailed painterly pixel-cluster style and 3:4 portrait layout. Reference2 is ONLY the recognizable raining-arrows concept from our old game, not its circle/character. Main illustration in upper69%; divider at69%; entirely empty dark navy footer31%. Show a dramatic shower of many coherent long wooden arrows falling vertically from pale storm clouds into a dark slate battlefield; clearly visible whole shafts, fletching at top, steel points at bottom, several earth impact sparks and small dust puffs. No bow, no archer or any person, no forest, no trees, no vegetation scene. Cool blue-grey clouds with warm antique-gold arrow glints. Main arrows distinct and readable at200px. No words, letters, numbers, fake glyphs or text. This power can be chosen by any vocation.",
+  "references": [
+    "art/shared-powers-20261124/cards/knives-v1.png",
+    "Dev/assets/spell-icons/archer-r-arrow-rain.png"
+  ]
+}

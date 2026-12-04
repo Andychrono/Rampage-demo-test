@@ -1,0 +1,256 @@
+{
+  "sheet": "art/power-rework-20261124/wandering-flames/flames-lifecycle-v1.png",
+  "frames": [
+    {
+      "frame": 0,
+      "rect": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "sha256": "14fdae48e57371a5d3ccdae76555218271f4eab4b8f323b9f5f0a8cf30996754"
+    },
+    {
+      "frame": 1,
+      "rect": [
+        314,
+        0,
+        313,
+        314
+      ],
+      "pivot": [
+        0.64,
+        0.51
+      ],
+      "sha256": "0d11e6eddf90c96cb3f3e3762d7776f3d77080a9b9281fb740a8755a4e48887c"
+    },
+    {
+      "frame": 2,
+      "rect": [
+        627,
+        0,
+        313,
+        314
+      ],
+      "pivot": [
+        0.64,
+        0.51
+      ],
+      "sha256": "ddf6e7e8d98e2602c7a2d38c2d9a39f7840e434b1a93aca0cdddd4fe4e77ae59"
+    },
+    {
+      "frame": 3,
+      "rect": [
+        940,
+        0,
+        314,
+        314
+      ],
+      "pivot": [
+        0.64,
+        0.51
+      ],
+      "sha256": "9d1db7b7acfe6a1d8e57b23d0cdecfe29d86586579d0a70626d39d6e4217266f"
+    },
+    {
+      "frame": 4,
+      "rect": [
+        0,
+        314,
+        314,
+        313
+      ],
+      "pivot": [
+        0.64,
+        0.51
+      ],
+      "sha256": "cf6e3e007460507763e95747ad7f4c004fc0b73af50b8ffa807588b78b218d8d"
+    },
+    {
+      "frame": 5,
+      "rect": [
+        314,
+        314,
+        313,
+        313
+      ],
+      "pivot": [
+        0.64,
+        0.51
+      ],
+      "sha256": "28864ee61e9baa3f2913a9b42af84543fa96f7a21a2a1bccc092b19144af7598"
+    },
+    {
+      "frame": 6,
+      "rect": [
+        627,
+        314,
+        313,
+        313
+      ],
+      "pivot": [
+        0.64,
+        0.51
+      ],
+      "sha256": "37be7d79a7157503045f3256bb90adfd7b2d52431d9e8243fb9a844018db5e2c"
+    },
+    {
+      "frame": 7,
+      "rect": [
+        940,
+        314,
+        314,
+        313
+      ],
+      "pivot": [
+        0.64,
+        0.51
+      ],
+      "sha256": "22c98f114ba424fa2d7bd059ff5163232c9681dcc9acee7a84c596ad298d49b5"
+    },
+    {
+      "frame": 8,
+      "rect": [
+        0,
+        627,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "47186eb414a833ed20edaceaa471b2fc2ea24cd2828693516f3e0bbece31794e"
+    },
+    {
+      "frame": 9,
+      "rect": [
+        314,
+        627,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "db39e67404206dbcd661b8856f4c713a6255e4415a6e933aa9c1d75648703d8e"
+    },
+    {
+      "frame": 10,
+      "rect": [
+        627,
+        627,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "c8b8732455599c4ee3e432ad3405a5ebd8e90cbf6f2dbf443cffc2f615def247"
+    },
+    {
+      "frame": 11,
+      "rect": [
+        940,
+        627,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "50a2546f547e69e5c7b5a03bbf5ce316f620004614a45b5f2e301f9dd3a27b2c"
+    },
+    {
+      "frame": 12,
+      "rect": [
+        0,
+        940,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "5fd783c2dd729f6526191c438580e14db6b4a77b847c9d429584384ea05b9bfa"
+    },
+    {
+      "frame": 13,
+      "rect": [
+        314,
+        940,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "51fad8f289b825353f8e9fb1c81e66bec108ce30abf9d328ccacc35667b124c2"
+    },
+    {
+      "frame": 14,
+      "rect": [
+        627,
+        940,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "36387b1150ed2b2fb68a2ca34daf6d58c7ee1bc04ff3da02c569166260703148"
+    },
+    {
+      "frame": 15,
+      "rect": [
+        940,
+        940,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.6
+      ],
+      "sha256": "eca96c6667601b60ff9383ebfe3cf96bab8f553dbcaef08999fdf1118d069584"
+    }
+  ],
+  "launch": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "flight": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "burn": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "extinction": [
+    12,
+    13,
+    14,
+    15
+  ],
+  "flightWidth": 136,
+  "groundWidth": 96,
+  "groundHeightRatio": 0.8
+}

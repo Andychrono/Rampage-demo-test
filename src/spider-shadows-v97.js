@@ -1,0 +1,9 @@
+/* Contact under abdomen/thorax plus a soft, sun-directed silhouette. Body art unchanged. */
+(function(root){'use strict';const art=root.SpiderArt,ready=art.readyPromise,draw=art.draw;
+const contact=document.createElement('canvas');contact.width=contact.height=128;const cg=contact.getContext('2d'),gradient=cg.createRadialGradient(64,64,7,64,64,63);gradient.addColorStop(0,'rgba(4,13,8,.82)');gradient.addColorStop(.42,'rgba(5,17,10,.52)');gradient.addColorStop(.72,'rgba(6,19,11,.21)');gradient.addColorStop(1,'rgba(6,19,11,0)');cg.fillStyle=gradient;cg.fillRect(0,0,128,128);
+art.readyPromise=(async()=>{await ready;let bytes=contact.width*contact.height*4;for(const f of Object.values(art.families))for(const p of f.frames){const soft=document.createElement('canvas');soft.width=p.shadow.width+12;soft.height=p.shadow.height+12;const g=soft.getContext('2d');g.filter='blur(1.3px)';g.drawImage(p.shadow,6,6);g.filter='none';p.softShadow97=soft;bytes+=soft.width*soft.height*4;}art.shadow97={version:97,bytes,contact};return art;})();
+art.draw=function(g,e,shadow=false,light){if(!shadow)return draw.call(this,g,e,false,light);if(!this.ready||!this.shadow97)return;const f=this.families[e.spiderVariant||'hunter'],p=this.pose(e),s=e.renderSize,k=s/f.span,angle=e.spiderVisualAngle??e.angle??0,heavy=e.spiderVariant==='matriarch',sun=light||{dx:18,dy:25,shear:-.16,gain:1},birth=e.spiderBirth>0?Math.max(.25,1-e.spiderBirth/.45):1;
+g.save();g.globalAlpha*=birth*Math.min(.52,.43*(sun.gain||1));const height=heavy?.82:.60;g.translate(e.x+sun.dx*height,e.y+sun.dy*height);g.transform(1,0,(sun.shear||0)*.45,.88,0,0);g.rotate(angle);const im=p.softShadow97;g.drawImage(im,(p.x-6)*k,(p.y-6)*k,im.width*k,im.height*k);g.restore();
+g.save();g.translate(e.x,e.y);g.rotate(angle);g.globalAlpha*=birth*(heavy?.86:.74);g.drawImage(contact,-s*.31,-s*.64,s*.62,s*.65);g.globalAlpha*=.8;g.drawImage(contact,-s*.21,-s*.18,s*.42,s*.38);g.restore();
+};
+})(window);

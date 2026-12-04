@@ -1,0 +1,212 @@
+{
+  "version": 91,
+  "alphaCut": 145,
+  "runStride": 140,
+  "frames": 2,
+  "families": [
+    {
+      "id": "gray",
+      "sheet": "art/enemies/wolves-paws-v91/gray/run.png",
+      "referenceWidth": 390.4810126582278,
+      "scaleMethod": "one fixed scale per atlas; translated on thorax landmark",
+      "playbackOrder": [
+        0,
+        5,
+        7,
+        1,
+        2,
+        4,
+        3,
+        6
+      ],
+      "nose0": [
+        222,
+        327
+      ],
+      "noseTarget": [
+        0.15639542195950185,
+        50.72456294805685
+      ],
+      "frames": [
+        {
+          "rect": [
+            1042,
+            459,
+            135,
+            379
+          ],
+          "anchor": [
+            1108.5228949785792,
+            616.257978854662
+          ],
+          "opaquePixels": 31518,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1109,
+            639
+          ],
+          "rawFrame": 6,
+          "matchCostPerSample": 160.84848484848484,
+          "playbackIndex": 7
+        },
+        {
+          "rect": [
+            1485,
+            459,
+            136,
+            334
+          ],
+          "anchor": [
+            1552.5228949785792,
+            616.257978854662
+          ],
+          "opaquePixels": 30638,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1553,
+            639
+          ],
+          "rawFrame": 7,
+          "matchCostPerSample": 208.87878787878788,
+          "playbackIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "white",
+      "sheet": "art/enemies/wolves-paws-v91/white/run.png",
+      "referenceWidth": 354.8783068783069,
+      "scaleMethod": "one fixed scale per atlas; translated on thorax landmark",
+      "playbackOrder": [
+        0,
+        5,
+        7,
+        1,
+        2,
+        4,
+        3,
+        6
+      ],
+      "nose0": [
+        221,
+        325
+      ],
+      "noseTarget": [
+        -0.10976697513657996,
+        53.51861969004349
+      ],
+      "frames": [
+        {
+          "rect": [
+            1031,
+            458,
+            155,
+            382
+          ],
+          "anchor": [
+            1109.304327486622,
+            621.6203348276043
+          ],
+          "opaquePixels": 35560,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1109,
+            641
+          ],
+          "rawFrame": 6,
+          "matchCostPerSample": 358.92727272727274,
+          "playbackIndex": 7
+        },
+        {
+          "rect": [
+            1475,
+            458,
+            154,
+            341
+          ],
+          "anchor": [
+            1552.304327486622,
+            620.6203348276043
+          ],
+          "opaquePixels": 34223,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1552,
+            640
+          ],
+          "rawFrame": 7,
+          "matchCostPerSample": 485.25454545454545,
+          "playbackIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "black",
+      "sheet": "art/enemies/wolves-paws-v91/black/run.png",
+      "referenceWidth": 385.5609756097561,
+      "scaleMethod": "one fixed scale per atlas; translated on thorax landmark",
+      "playbackOrder": [
+        0,
+        5,
+        7,
+        1,
+        2,
+        4,
+        3,
+        6
+      ],
+      "nose0": [
+        222,
+        323
+      ],
+      "noseTarget": [
+        -0.04746297645058917,
+        51.734522942461766
+      ],
+      "frames": [
+        {
+          "rect": [
+            1041,
+            458,
+            138,
+            381
+          ],
+          "anchor": [
+            1110.1429677461379,
+            612.1655223562432
+          ],
+          "opaquePixels": 32985,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1110,
+            640
+          ],
+          "rawFrame": 6,
+          "matchCostPerSample": 443.6242424242424,
+          "playbackIndex": 7
+        },
+        {
+          "rect": [
+            1485,
+            459,
+            137,
+            339
+          ],
+          "anchor": [
+            1554.1429677461379,
+            611.1655223562432
+          ],
+          "opaquePixels": 32071,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1554,
+            639
+          ],
+          "rawFrame": 7,
+          "matchCostPerSample": 386.8666666666667,
+          "playbackIndex": 2
+        }
+      ]
+    }
+  ]
+}

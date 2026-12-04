@@ -1,0 +1,123 @@
+#witch-modal .shop-gold-pill[hidden] {
+  display: none;
+}
+
+#witch-modal .witch-shop { width: min(1120px, 100%); max-width: 1120px; }
+
+#witch-modal .witch-chapters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#witch-modal .chapter-tab[aria-pressed="true"] {
+  --chapter-color: #f1cf89;
+}
+
+/* Coordinates follow the printable area of grimoire-open.png. */
+#witch-modal .witch-book {
+  display: block;
+  padding: 0;
+}
+
+#witch-modal .grimoire-page {
+  position: absolute;
+  top: 13%;
+  bottom: 29%;
+  width: 28%;
+  padding: 0 3px 19px;
+  overflow: hidden;
+  font: 15px/1.28 Georgia, "Times New Roman", serif;
+}
+
+#witch-modal .grimoire-index { left: 18.5%; }
+#witch-modal .grimoire-lesson { right: 18.5%; }
+
+#witch-modal .page-heading {
+  flex: none;
+  margin: 0 0 3px;
+  padding: 0 0 4px;
+}
+
+#witch-modal .ink-eyebrow { display: none; }
+#witch-modal .page-heading h3,
+#witch-modal .lesson-title {
+  font: bold 19px/1.12 Georgia, "Times New Roman", serif;
+  margin: 0 0 5px;
+}
+
+#witch-modal .page-heading p {
+  font: italic 14px/1.15 Georgia, "Times New Roman", serif;
+  margin: 0;
+}
+
+#witch-modal #witch-catalog,
+#witch-modal #witch-detail {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+#witch-modal .spell-card {
+  min-height: 0;
+  height: auto;
+  flex: none;
+  padding: 3px 0;
+}
+
+#witch-modal .spell-label strong,
+#witch-modal .spell-label small,
+#witch-modal .lesson-description {
+  font: inherit;
+  white-space: normal;
+}
+
+#witch-modal .spell-label strong { font-weight: bold; }
+#witch-modal .lesson-description { margin: 0 0 10px; }
+#witch-modal .page-number {
+  bottom: 0;
+  font: bold 12px/1.2 Georgia, "Times New Roman", serif;
+}
+
+#witch-modal .witch-progress {
+  font: 14px/1.25 Georgia, "Times New Roman", serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.witch-quest-notice {
+  position: fixed;
+  z-index: 51;
+  inset: auto auto 70px 50%;
+  transform: translateX(-50%);
+  max-width: min(90vw, 520px);
+  padding: 12px 18px;
+  border: 1px solid #d7bd7c;
+  background: #131c16f2;
+  color: #f1e3bf;
+  font: 15px/1.4 system-ui, sans-serif;
+  pointer-events: none;
+}
+#witch-modal .spell-label {
+  display: block;
+}
+
+#witch-modal .spell-label strong {
+  display: inline;
+  margin-right: 4px;
+}
+
+#witch-modal .spell-label small {
+  display: inline;
+  margin: 0;
+}
+
+#witch-modal .witch-chapters .chapter-tab {
+  min-width: 0;
+}
+#witch-modal .grimoire-index {
+  font-size: 14px;
+  line-height: 1.18;
+}
+
+#witch-modal #witch-chapter-motto { display: none; }
+

@@ -1,0 +1,281 @@
+{
+  "origin": "Bow Rampage Dev read-only originals; no source files modified",
+  "sequences": {
+    "rain": {
+      "count": 8,
+      "cell": 512,
+      "columns": 5,
+      "file": "rain-sheet-v1.png",
+      "frames": [
+        {
+          "source": "Dev\\assets\\projectiles\\archer\\arrow-rain\\1.png",
+          "sha256": "9794eaa222850ac55366f6ea1c9d043a6b81289e1ee5b734cb4b88813f16a654",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 0
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\archer\\arrow-rain\\2.png",
+          "sha256": "0a6663625298aadc75482770f6a626caa618a53359e114e5b0b7578eb8f67084",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 1
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\archer\\arrow-rain\\3.png",
+          "sha256": "c79bb590ce8576959478cbc79d7f22a850e0e0da980e99a21a80687f5d064247",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 2
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\archer\\arrow-rain\\4.png",
+          "sha256": "0128ec78d372b93c34cbdf2bfb5cb1ba4e1a0388c910843cbdfb7f1b7c285d79",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 3
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\archer\\arrow-rain\\5.png",
+          "sha256": "4549bf3502fd3c55045c929991ed421678f5e69f8049277d5244c51f111e346d",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 4
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\archer\\arrow-rain\\7.png",
+          "sha256": "6f809501765c6081548260f86c43d844a02c694b76273925b20d8cde6f09e1ff",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 5
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\archer\\arrow-rain\\8.png",
+          "sha256": "31de872001ca8e5962da32b492ecb8b9b776d7e4bc325801681d29e72b6a50d8",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 6
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\archer\\arrow-rain\\9.png",
+          "sha256": "4e3946a527ae60e648d2cf79616a9b92bd28a6be0cab6a90fa61e1575dc9e59e",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 7
+        }
+      ]
+    },
+    "storm": {
+      "count": 10,
+      "cell": 512,
+      "columns": 5,
+      "file": "storm-sheet-v1.png",
+      "frames": [
+        {
+          "source": "Dev\\assets\\projectiles\\sorcerer\\lightning-rain\\frame_01.png",
+          "sha256": "3be9b1adeae9e8283196dd77bfddc9aaac339698172bd871a2bf66543b985249",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 0
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\sorcerer\\lightning-rain\\frame_02.png",
+          "sha256": "04e5b4c784a6fe57b577434fb1bf6c55f989ea59209ee75f1df1eb02a980fc77",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 1
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\sorcerer\\lightning-rain\\frame_03.png",
+          "sha256": "eb724f112ab2dbe99587ebeecd490e8095bd1f18603f0019d6c3e6b2ac891805",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 2
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\sorcerer\\lightning-rain\\frame_04.png",
+          "sha256": "3c47772b1a46d87c4880699f161e4e7bba38f9e999bddcb14b045ae2fca7ee99",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 3
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\sorcerer\\lightning-rain\\frame_05.png",
+          "sha256": "3b271f28778bed25c4789d2befceb1e13ffa85993bf776874cd9b7717c496754",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 4
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\sorcerer\\lightning-rain\\frame_06.png",
+          "sha256": "b40f5201942967de355e23e1fa6a7678fc7763ca822099e082d28d36b4812d12",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 5
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\sorcerer\\lightning-rain\\frame_07.png",
+          "sha256": "e790ee00ec6e24bb6b112ce817bb14212287f4783174db4143e5b85f25afe479",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 6
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\sorcerer\\lightning-rain\\frame_08.png",
+          "sha256": "5068502816ad8c0c2e57e120295f68db94815a4ea75bfd340cdbff295d8988e0",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 7
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\sorcerer\\lightning-rain\\frame_09.png",
+          "sha256": "2e2d1000545a134d09572184547b92399e6fa1c182b17b890dfc7b1bf444d168",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 8
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\sorcerer\\lightning-rain\\frame_10.png",
+          "sha256": "116dfe61c5c70b23bce52218345858c129740c6e5c45ff5f183550b17a1d874a",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 9
+        }
+      ]
+    },
+    "roots": {
+      "count": 10,
+      "cell": 512,
+      "columns": 5,
+      "file": "roots-sheet-v1.png",
+      "frames": [
+        {
+          "source": "Dev\\assets\\projectiles\\druid\\forest-roots\\1.png",
+          "sha256": "6fc6fccc01529950c76e63d586607610e2e9e32da3e758f94891514bdb80d424",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 0
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\druid\\forest-roots\\2.png",
+          "sha256": "24fc058859637528f8f22fd51606ab5f181349a2241a9f469a80914a22b35b9c",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 1
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\druid\\forest-roots\\3.png",
+          "sha256": "4dc27be6fb1a1bea026596eaabe72701330e44196e457e641498c9ffb19cb4fb",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 2
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\druid\\forest-roots\\4.png",
+          "sha256": "73594a5add06b4087091a0f78b4d7c72bc7ff9f3ce3df7b86ec22b64f77fb739",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 3
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\druid\\forest-roots\\5.png",
+          "sha256": "4e6bd0adcb767d66748d3ef38dd4fde1f2ca8d5778f11c9bdf6d7e9e1dbc4c71",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 4
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\druid\\forest-roots\\6.png",
+          "sha256": "7674ff0e246894784edf475a1bbb9d2fb3ecc78204453a62be1c88b4abb21ff0",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 5
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\druid\\forest-roots\\7.png",
+          "sha256": "a76d501e69ba8d738eb85474ca82e5c51c486b1bf8bb8fbb80730c42d355cb57",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 6
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\druid\\forest-roots\\8.png",
+          "sha256": "5f89ff3ab98919a6b607580d22b796be535673dfab8c4ce4ff9809e3932b04c1",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 7
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\druid\\forest-roots\\9.png",
+          "sha256": "aee9d365a108e13dcbe4576ac569ff933e2930246186050fe061877117ba8075",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 8
+        },
+        {
+          "source": "Dev\\assets\\projectiles\\druid\\forest-roots\\10.png",
+          "sha256": "37ae83a4c579bbc31978694f674e933de4a182b6aaa0e954b6259690be8122af",
+          "nativeSize": [
+            1254,
+            1254
+          ],
+          "frame": 9
+        }
+      ]
+    }
+  }
+}

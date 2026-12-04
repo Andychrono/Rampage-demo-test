@@ -1,0 +1,174 @@
+{
+  "sheet": "art/power-rework-20261124/ravens/ghost-crow-topdown-v2.png",
+  "frames": [
+    {
+      "frame": 0,
+      "rect": [
+        0,
+        0,
+        312,
+        315
+      ],
+      "sha256": "7796f3ddf8cbd7735215a2ff93cfdc3789bd70b7b7e82cf0044e84dd20aa253d"
+    },
+    {
+      "frame": 1,
+      "rect": [
+        312,
+        0,
+        312,
+        315
+      ],
+      "sha256": "69b017f0fbcb4cdeed315723b1cd90492216a3648fa976cc0e0431a8b1709634"
+    },
+    {
+      "frame": 2,
+      "rect": [
+        624,
+        0,
+        311,
+        315
+      ],
+      "sha256": "c99e8effed535036c766e7cbeb3abb4468be1e9419f1c95b3cc6902ee791522d"
+    },
+    {
+      "frame": 3,
+      "rect": [
+        935,
+        0,
+        312,
+        315
+      ],
+      "sha256": "8d7b2e88401a7a1a5538a99ac3632f08868116e12c2a5d9b41fa76454b2adcf6"
+    },
+    {
+      "frame": 4,
+      "rect": [
+        0,
+        315,
+        312,
+        315
+      ],
+      "sha256": "75c5156256ffe026007223779f92443e1df28c5d25bcd66b6fe05f23f43270b3"
+    },
+    {
+      "frame": 5,
+      "rect": [
+        312,
+        315,
+        312,
+        315
+      ],
+      "sha256": "a751b98aaffcca079bc5e4031dbbb065a454f9b83a26c838798c25e0c58a4b04"
+    },
+    {
+      "frame": 6,
+      "rect": [
+        624,
+        315,
+        311,
+        315
+      ],
+      "sha256": "f372579452d4bdd6f9c869367636db857dc99c54e71bac413994243b7cba4277"
+    },
+    {
+      "frame": 7,
+      "rect": [
+        935,
+        315,
+        312,
+        315
+      ],
+      "sha256": "0e55e77a127e667886bd1d496a4c99460fbda365194cb22640a67da1019e0f70"
+    },
+    {
+      "frame": 8,
+      "rect": [
+        0,
+        630,
+        312,
+        316
+      ],
+      "sha256": "18576e32fc76fc8a2a526b0184c55387b0031e6c93a30cccd32aff5fac37aa96"
+    },
+    {
+      "frame": 9,
+      "rect": [
+        312,
+        630,
+        312,
+        316
+      ],
+      "sha256": "bdb0f363f75e9c169fd357c1bfa0795900dc5d97ccd886afbb150f9c0440595c"
+    },
+    {
+      "frame": 10,
+      "rect": [
+        624,
+        630,
+        311,
+        316
+      ],
+      "sha256": "36df635f5d51d52e873bfe29faaab98fff3c50fa13ed8be7fe5ac4b557c8cc08"
+    },
+    {
+      "frame": 11,
+      "rect": [
+        935,
+        630,
+        312,
+        316
+      ],
+      "sha256": "5013c0555b55a89f1fc3ee446cbb53b0369da40e31f9deb61b12194d2af8e139"
+    },
+    {
+      "frame": 12,
+      "rect": [
+        0,
+        946,
+        312,
+        315
+      ],
+      "sha256": "cbae1e1bfe7af22289e8e0223e87fb6427d87cc5b53d6486b5efa221953d67d5"
+    },
+    {
+      "frame": 13,
+      "rect": [
+        312,
+        946,
+        312,
+        315
+      ],
+      "sha256": "a53ea7bca55ef026b7f23befbfb4614e386a6998cead2e9a05914918463dffbc"
+    },
+    {
+      "frame": 14,
+      "rect": [
+        624,
+        946,
+        311,
+        315
+      ],
+      "sha256": "653b64f804e2d808827cabae79c31ca544e3377a56e4e6f7d9627662fcffba25"
+    },
+    {
+      "frame": 15,
+      "rect": [
+        935,
+        946,
+        312,
+        315
+      ],
+      "sha256": "b80f2cdaadd05f2d2b025d788fa42d112557b91ff9d6958d201cf36dbfaae818"
+    }
+  ],
+  "worldCell": 104,
+  "sourceHeading": "south, rotate by heading minus pi/2",
+  "cameraReference": "Dev/assets/monsters/crows/emerald-crow/frame_000.png",
+  "phases": {
+    "emerge": 4,
+    "flap": 8,
+    "disperse": 4
+  },
+  "sourcePixels": "OriginalRGBA, alpha<96 residual background removed once on load, global ghostopacity.78."
+}

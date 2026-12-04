@@ -1,0 +1,89 @@
+{
+  "sheet": "art/environment/forest-sites-v75/sites-atlas-v1.png",
+  "alphaCut": 150,
+  "frames": [
+    {
+      "rect": [
+        116,
+        118,
+        209,
+        197
+      ]
+    },
+    {
+      "rect": [
+        509,
+        106,
+        227,
+        211
+      ]
+    },
+    {
+      "rect": [
+        927,
+        76,
+        215,
+        243
+      ]
+    },
+    {
+      "rect": [
+        52,
+        504,
+        311,
+        254
+      ]
+    },
+    {
+      "rect": [
+        505,
+        486,
+        240,
+        273
+      ]
+    },
+    {
+      "rect": [
+        872,
+        460,
+        340,
+        329
+      ]
+    },
+    {
+      "rect": [
+        96,
+        925,
+        232,
+        238
+      ]
+    },
+    {
+      "rect": [
+        456,
+        886,
+        332,
+        299
+      ]
+    },
+    {
+      "rect": [
+        885,
+        895,
+        312,
+        280
+      ]
+    }
+  ],
+  "names": [
+    "spore-rest",
+    "spore-swollen",
+    "spore-spent",
+    "mud",
+    "reeds",
+    "dry-fountain",
+    "waystone",
+    "hollow-log",
+    "ruin-corner"
+  ]
+}

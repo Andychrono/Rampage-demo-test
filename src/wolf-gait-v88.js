@@ -1,0 +1,13 @@
+/* Longer ground stride; authored staggered canine gallop, not faster pursuit. */
+(function(root){'use strict';
+const gait=root.WolfGait={version:88,runStride:180,walkStride:52,runFrames:12};
+gait.advance=function(e,dx,dy){if(!e.wolfLocomoting||e.action||e.dead||e.freeze>0||e.stun>0||e.root>0||e.pushTime>0)return;const forward=Math.max(0,dx*Math.cos(e.angle+Math.PI/2)+dy*Math.sin(e.angle+Math.PI/2));if(Math.hypot(dx,dy)<.02){e.wolfMode='idle';return;}e.wolfPhase=(e.wolfPhase+forward/(e.wolfMode==='run'?this.runStride:this.walkStride))%1;};
+const art=root.WolfArt,previousReady=art.readyPromise,previousPose=art.pose;
+art.readyPromise=(async()=>{await previousReady;const response=await fetch('art/enemies/wolves-run-v88/registration.json');if(!response.ok)throw Error('A nova corrida dos lobos não carregou');const registration=await response.json();if(registration.families.length!==3)throw Error('Falta uma pelagem na corrida dos lobos');
+for(const f of registration.families){const im=new Image();im.src=f.sheet;await im.decode();const family=art.families[f.id];family.runStart=family.frames.length;for(const p of f.frames){const k=128/f.referenceWidth,cv=document.createElement('canvas');cv.width=Math.ceil(p.rect[2]*k);cv.height=Math.ceil(p.rect[3]*k);const g=cv.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(im,...p.rect,0,0,cv.width,cv.height);const d=g.getImageData(0,0,cv.width,cv.height);for(let i=3;i<d.data.length;i+=4)d.data[i]=d.data[i]<registration.alphaCut?0:255;g.putImageData(d,0,0);const shadow=document.createElement('canvas');shadow.width=cv.width;shadow.height=cv.height;const sg=shadow.getContext('2d');sg.drawImage(cv,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#0b170f';sg.fillRect(0,0,cv.width,cv.height);family.frames.push({image:cv,shadow,x:(p.rect[0]-p.anchor[0])*k,y:(p.rect[1]-p.anchor[1])*k});art.bytes+=cv.width*cv.height*8;}family.runCount=f.frames.length;}
+art.runRegistration=registration;art.pose=function(e){if(e.wolfMode!=='run'||e.wolfLegacyRun)return previousPose.call(this,e);const f=this.families[e.wolfVariant||'gray'],index=e.wolfManualRunFrame!==undefined?e.wolfManualRunFrame:Math.floor((e.wolfPhase||0)*f.runCount)%f.runCount;return f.frames[f.runStart+index];};return art;})();
+if(root.SlimeCombat){const Base=root.SlimeCombat;root.SlimeCombat=class extends Base{
+before(e,p,pace,dt){const move=super.before(e,p,pace,dt);if(e.enemyKind==='wolf')e.wolfLocomoting=move&&pace>0;return move;}
+after(e,dx,dy,dt){if(e.enemyKind!=='wolf')return super.after(e,dx,dy,dt);gait.advance(e,dx,dy);}
+};}
+})(window);

@@ -1,0 +1,18 @@
+{
+  "tool": "image_gen built-in",
+  "reference": "art/shared-powers-20261124/cards/meteor-v1.png",
+  "jobs": [
+    {
+      "id": "meteor",
+      "prompt": "ONE isolated game sprite for our fantasy survivor. Use the attached card ONLY for detailed handcrafted painterly pixel-cluster materials and colors, not its scene or frame. Real transparent background, absolutely NO card/frame/text/landscape/ground/shadows outside object, generous transparent padding, strong silhouette readable at32px. One rough incandescent volcanic meteor in flight, NOT a polished gem: irregular charcoal basalt rock with orange-red molten cracks, tiny restrained fiery tail to LEFT, rock leading point RIGHT. Almost overhead view. Whole isolated meteor."
+    },
+    {
+      "id": "spore",
+      "prompt": "ONE isolated game sprite for our fantasy survivor. Use the attached card ONLY for detailed handcrafted painterly pixel-cluster materials and colors, not its scene or frame. Real transparent background, absolutely NO card/frame/text/landscape/ground/shadows outside object, generous transparent padding, strong silhouette readable at32px. One translucent emerald poisonous spore pod, organic teardrop membrane with tiny green seeds suspended within, tapered tip RIGHT and soft wispy green trail LEFT. Almost overhead view, not a gem or potion. Whole isolated pod."
+    },
+    {
+      "id": "flame",
+      "prompt": "ONE isolated game sprite for our fantasy survivor. Use the attached card ONLY for detailed handcrafted painterly pixel-cluster materials and colors, not its scene or frame. Real transparent background, absolutely NO card/frame/text/landscape/ground/shadows outside object, generous transparent padding, strong silhouette readable at32px. One golden-orange living flame wisp traveling RIGHT, white-hot compact core at RIGHT and three tapering red-orange flame tongues trailing LEFT. Almost overhead view, no orbiter frame or jewel. Whole isolated wisp."
+    }
+  ]
+}

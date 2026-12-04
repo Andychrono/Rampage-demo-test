@@ -1,0 +1,2 @@
+/* Keep the existing shield actor hook and gameplay; cache the native fitted material once. */
+(function(root){'use strict';const Base=root.SlimeCombat;root.SlimeCombat=class extends Base{async prepare(){await super.prepare();root.SlimeShield.prepare(this.art);return this;}drawEnemy(g,e){const previous=root.SlimeShield.bodyArt;root.SlimeShield.bodyArt=this.art;try{return super.drawEnemy(g,e);}finally{root.SlimeShield.bodyArt=previous;}}};})(window);

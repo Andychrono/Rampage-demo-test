@@ -1,0 +1,5 @@
+/* Keep the original NPC frame and leave room for the sound control and close button. */
+#witch-modal .shop-header .shop-title-wrap{min-width:0;flex:1 1 0}
+#witch-modal .shop-header-actions{flex:0 0 auto;gap:8px}
+#witch-modal .shop-header .shop-subtext{white-space:normal;line-height:1.8}
+

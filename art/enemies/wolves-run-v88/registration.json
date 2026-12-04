@@ -1,0 +1,536 @@
+{
+  "version": 88,
+  "alphaCut": 145,
+  "runStride": 180,
+  "frames": 12,
+  "families": [
+    {
+      "id": "gray",
+      "sheet": "art/enemies/wolves-run-v88/gray/run-v2.png",
+      "referenceWidth": 363.746835443038,
+      "scaleMethod": "one fixed torso-width match per full atlas, not per-frame bbox",
+      "frames": [
+        {
+          "rect": [
+            79,
+            37,
+            134,
+            351
+          ],
+          "anchor": [
+            136.16071027197123,
+            212.5372742938488
+          ],
+          "opaquePixels": 29276,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            348,
+            41,
+            129,
+            359
+          ],
+          "anchor": [
+            407.0,
+            212.5
+          ],
+          "opaquePixels": 28866,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            613,
+            44,
+            132,
+            312
+          ],
+          "anchor": [
+            678.9370608461653,
+            212.38974435640603
+          ],
+          "opaquePixels": 27731,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            879,
+            40,
+            134,
+            294
+          ],
+          "anchor": [
+            949.7684281639393,
+            212.09413001050893
+          ],
+          "opaquePixels": 27613,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            77,
+            496,
+            135,
+            326
+          ],
+          "anchor": [
+            136.45777610818934,
+            694.0995492111194
+          ],
+          "opaquePixels": 29446,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            348,
+            493,
+            130,
+            381
+          ],
+          "anchor": [
+            407.2838796386172,
+            695.2850742925409
+          ],
+          "opaquePixels": 31750,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            604,
+            492,
+            148,
+            404
+          ],
+          "anchor": [
+            678.7338366096121,
+            695.255998206144
+          ],
+          "opaquePixels": 35406,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            883,
+            486,
+            132,
+            434
+          ],
+          "anchor": [
+            949.3920830824804,
+            695.5416917519567
+          ],
+          "opaquePixels": 36254,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            83,
+            969,
+            129,
+            422
+          ],
+          "anchor": [
+            137.2725872294539,
+            1178.7416621736118
+          ],
+          "opaquePixels": 37740,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            347,
+            964,
+            130,
+            386
+          ],
+          "anchor": [
+            407.25615800540703,
+            1177.8262991889455
+          ],
+          "opaquePixels": 34659,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            607,
+            969,
+            136,
+            409
+          ],
+          "anchor": [
+            679.0,
+            1177.5
+          ],
+          "opaquePixels": 34459,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            871,
+            971,
+            141,
+            345
+          ],
+          "anchor": [
+            949.8653687757394,
+            1177.2707600149756
+          ],
+          "opaquePixels": 31643,
+          "edgeClipped": false
+        }
+      ]
+    },
+    {
+      "id": "white",
+      "sheet": "art/enemies/wolves-run-v88/white/run-v2.png",
+      "referenceWidth": 318.30687830687833,
+      "scaleMethod": "one fixed torso-width match per full atlas, not per-frame bbox",
+      "frames": [
+        {
+          "rect": [
+            75,
+            34,
+            140,
+            357
+          ],
+          "anchor": [
+            136.00641982681398,
+            212.50373245744998
+          ],
+          "opaquePixels": 32128,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            340,
+            40,
+            138,
+            363
+          ],
+          "anchor": [
+            407.0,
+            212.5
+          ],
+          "opaquePixels": 31114,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            611,
+            42,
+            135,
+            308
+          ],
+          "anchor": [
+            678.993580173186,
+            212.48865332935205
+          ],
+          "opaquePixels": 28637,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            877,
+            36,
+            139,
+            296
+          ],
+          "anchor": [
+            949.8220389805098,
+            212.1872563718141
+          ],
+          "opaquePixels": 28941,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            72,
+            493,
+            140,
+            323
+          ],
+          "anchor": [
+            136.42473158645544,
+            694.1104437270066
+          ],
+          "opaquePixels": 30582,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            344,
+            490,
+            134,
+            384
+          ],
+          "anchor": [
+            407.0,
+            695.0
+          ],
+          "opaquePixels": 33823,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            603,
+            491,
+            149,
+            404
+          ],
+          "anchor": [
+            678.9088139120095,
+            695.0637633769322
+          ],
+          "opaquePixels": 37721,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            881,
+            486,
+            135,
+            434
+          ],
+          "anchor": [
+            949.775590844703,
+            695.1569372996347
+          ],
+          "opaquePixels": 38513,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            79,
+            967,
+            136,
+            426
+          ],
+          "anchor": [
+            136.55911944927755,
+            1178.1264846054921
+          ],
+          "opaquePixels": 39612,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            344,
+            963,
+            135,
+            386
+          ],
+          "anchor": [
+            407.03525808620304,
+            1177.540076193322
+          ],
+          "opaquePixels": 36303,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            606,
+            967,
+            140,
+            411
+          ],
+          "anchor": [
+            679.0,
+            1177.5
+          ],
+          "opaquePixels": 36116,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            870,
+            968,
+            145,
+            347
+          ],
+          "anchor": [
+            949.952477023089,
+            1177.417171037884
+          ],
+          "opaquePixels": 33238,
+          "edgeClipped": false
+        }
+      ]
+    },
+    {
+      "id": "black",
+      "sheet": "art/enemies/wolves-run-v88/black/run-v2.png",
+      "referenceWidth": 368.390243902439,
+      "scaleMethod": "one fixed torso-width match per full atlas, not per-frame bbox",
+      "frames": [
+        {
+          "rect": [
+            75,
+            34,
+            136,
+            356
+          ],
+          "anchor": [
+            136.0,
+            212.5
+          ],
+          "opaquePixels": 30842,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            345,
+            38,
+            135,
+            362
+          ],
+          "anchor": [
+            407.0,
+            212.5
+          ],
+          "opaquePixels": 30751,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            612,
+            40,
+            136,
+            317
+          ],
+          "anchor": [
+            678.9967903261925,
+            212.4942897663656
+          ],
+          "opaquePixels": 29372,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            876,
+            38,
+            140,
+            300
+          ],
+          "anchor": [
+            949.85265917603,
+            212.23850187265919
+          ],
+          "opaquePixels": 29212,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            74,
+            493,
+            139,
+            329
+          ],
+          "anchor": [
+            136.2843481509152,
+            694.4546880836757
+          ],
+          "opaquePixels": 31056,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            346,
+            491,
+            134,
+            385
+          ],
+          "anchor": [
+            407.02552496846477,
+            695.0240409586703
+          ],
+          "opaquePixels": 33725,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            603,
+            489,
+            149,
+            410
+          ],
+          "anchor": [
+            678.9808591141776,
+            695.0135766748275
+          ],
+          "opaquePixels": 37885,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            882,
+            483,
+            134,
+            439
+          ],
+          "anchor": [
+            949.8156561894831,
+            695.1318337554
+          ],
+          "opaquePixels": 38622,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            80,
+            967,
+            134,
+            425
+          ],
+          "anchor": [
+            136.59371450208255,
+            1178.2188564937524
+          ],
+          "opaquePixels": 39945,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            345,
+            963,
+            134,
+            390
+          ],
+          "anchor": [
+            407.117057106504,
+            1177.6481550782128
+          ],
+          "opaquePixels": 36732,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            605,
+            968,
+            141,
+            413
+          ],
+          "anchor": [
+            679.0,
+            1177.5
+          ],
+          "opaquePixels": 36796,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            870,
+            969,
+            145,
+            349
+          ],
+          "anchor": [
+            949.9872330894431,
+            1177.4773779304167
+          ],
+          "opaquePixels": 34004,
+          "edgeClipped": false
+        }
+      ]
+    }
+  ]
+}

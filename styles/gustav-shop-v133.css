@@ -1,0 +1,17 @@
+/* One continuous illustrated display wall. Actual items and prices remain interactive. */
+#gustav-offers{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;height:265px;padding:0 5% 0 11%;background:#24150d url('../art/ui/gustav-wall-v133/wood-wall.png') left top/100% auto no-repeat;border:1px solid #66502e;box-shadow:inset 0 -15px 20px #120b06aa}
+#gustav-offers .gustav-offer{position:relative;min-height:0;padding:0;background:transparent;border:0;outline-offset:-4px;justify-content:flex-start}
+#gustav-offers .gustav-offer:hover,#gustav-offers .gustav-offer[aria-pressed=true]{background:radial-gradient(ellipse at 50% 55%,#e0ac4929,transparent 67%)}
+#gustav-offers .gustav-offer:focus-visible{outline:1px solid #d6af69}
+#gustav-offers .gustav-offer:before{content:'';position:absolute;top:82px;left:calc(50% - 6px);width:12px;height:18px;border:2px solid #9b673a;border-top:0;border-radius:0 0 7px 7px;box-shadow:1px 2px 1px #120a07}
+#gustav-offers canvas{position:absolute;top:88px;width:110px;height:110px;max-width:114%;filter:drop-shadow(3px 5px 1px #100907d9);pointer-events:none}
+#gustav-offers strong,#gustav-offers .gustav-grade{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#gustav-offers .gustav-price{position:absolute;bottom:18px;left:5%;right:5%;margin:0;padding:9px 2px 7px;font:8px/1.8 'Press Start 2P',monospace;color:#f7dea0;text-shadow:1px 2px #1c1009;background:linear-gradient(#80542d 0 2px,#49301c 2px 7px,#624022 7px 12px,#50301b 12px 16px,#614022 16px);border:2px solid #a5753d;box-shadow:0 3px 0 #170e09,2px 5px 4px #150c08;transform:rotate(-2deg)}
+#gustav-offers .gustav-offer:nth-child(even) .gustav-price{transform:rotate(2deg)}
+#gustav-offers .gustav-price:before,#gustav-offers .gustav-price:after{content:'';position:absolute;top:-16px;height:14px;width:1px;background:#b49159;box-shadow:1px 0 #1c1008}
+#gustav-offers .gustav-price:before{left:17%}#gustav-offers .gustav-price:after{right:17%}
+#gustav-offers .is-sold canvas{opacity:.24;filter:grayscale(.6) drop-shadow(2px 3px #100907)}
+#gustav-inspect{min-height:80px;margin-bottom:9px}#gustav-shop .gustav-restock p{font-size:7px}#gustav-shop .gustav-stock-heading p{font-size:8px}
+#bag-sell{margin-top:10px;color:#f2d291;border-color:#a17a3d}#bag-sale-confirm{padding:10px 0;border-top:1px solid #80623a;margin-top:10px}#bag-sale-confirm[hidden]{display:none}#bag-sale-confirm button{margin:5px 5px 0 0;font-size:6px;line-height:1.8}#bag-sale-status{color:#e9c783}
+#shop-modal #backpack-interior{padding-bottom:54px}#shop-modal #backpack-close{position:absolute;bottom:29px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}#shop-modal .bag-pages{position:absolute;bottom:0;left:0;right:0;gap:8px}#shop-modal .bag-pages button{font-size:5px;padding:6px 8px}
+@media(max-width:650px){#gustav-offers{height:220px;background-size:auto 100%;background-position:center;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 3%;overflow:hidden}#gustav-offers:before{content:'';position:absolute;left:2%;right:2%;top:49px;height:4px;background:#29180d;box-shadow:0 2px #a5753d}#gustav-offers .gustav-offer:before{top:50px;height:13px;width:9px;left:calc(50% - 5px)}#gustav-offers canvas{top:67px;height:92px;width:92px;max-width:125%}#gustav-offers .gustav-price{font-size:6px;padding:8px 0;left:2%;right:2%;bottom:18px;border-width:1px}#gustav-offers .gustav-price:before,#gustav-offers .gustav-price:after{height:11px;top:-12px}}

@@ -1,0 +1,6 @@
+/* Continuous interpolation of the authored gas poses; no per-frame raster work or live filters. */
+(function(root){'use strict';const EMPTY=Object.freeze([]),clamp=n=>Math.max(0,Math.min(1,n)),ease=t=>t*t*(3-2*t);
+const keys=[{t:0,f:0,a:0,s:.8},{t:.12,f:0,a:.74,s:1},{t:.33,f:1,a:.74,s:1},{t:.58,f:2,a:.74,s:1},{t:.82,f:3,a:.56,s:1},{t:1,f:3,a:0,s:1.025}];
+const fx=root.FungalGasFX={version:105,keys,maxBlits:2,extraCacheBytes:0,sample(gas){const t=clamp(gas.age/gas.life);let i=0;while(i<keys.length-2&&t>keys[i+1].t)i++;const a=keys[i],b=keys[i+1],u=ease(clamp((t-a.t)/(b.t-a.t)));return{from:a.f,to:b.f,blend:u,alpha:a.a+(b.a-a.a)*u,scale:a.s+(b.s-a.s)*u,x:gas.x+Math.sin(t*Math.PI)*1.8,y:gas.y-8-Math.sin(t*Math.PI)*2.2};},draw(g,gas){if(gas.age<0||gas.age>=gas.life||gas.radius<=0)return;const a=this.sample(gas),size=gas.radius*2*a.scale;if(a.from===a.to){root.ForestSlimeArt.effect(g,2,a.from,a.x,a.y,size,a.alpha);return;}if(a.blend<1)root.ForestSlimeArt.effect(g,2,a.from,a.x,a.y,size,a.alpha*(1-a.blend));if(a.blend>0)root.ForestSlimeArt.effect(g,2,a.to,a.x,a.y,size,a.alpha*a.blend);}};
+const Base=root.SlimeCombat;root.SlimeCombat=class extends Base{draw(g){const clouds=this.forestClouds;this.forestClouds=EMPTY;try{super.draw(g);}finally{this.forestClouds=clouds;}for(const gas of clouds)fx.draw(g,gas);}};
+})(window);

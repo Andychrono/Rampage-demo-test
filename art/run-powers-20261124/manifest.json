@@ -1,0 +1,163 @@
+[
+  {
+    "id": "sword",
+    "source": "D:\\Codex\\.codex\\generated_images\\01a1dbb3-1f6a-7ec2-ac66-5f7adf8913a6\\exec-51c5a695-714b-479e-bad5-6265c8e71a47.png",
+    "crop": [
+      62,
+      142,
+      2110,
+      572
+    ],
+    "size": [
+      384,
+      81
+    ],
+    "alpha": "preserved",
+    "file": "sword-v2.png",
+    "rejected": "sword-v1.png: silhouette resembled a dagger"
+  },
+  {
+    "id": "ice",
+    "source": "D:\\Codex\\.codex\\generated_images\\01a1dbb3-1f6a-7ec2-ac66-5f7adf8913a6\\exec-2160f9d8-c5ab-48a0-b00f-8f474446d939.png",
+    "crop": [
+      312,
+      79,
+      973,
+      1077
+    ],
+    "size": [
+      254,
+      384
+    ],
+    "alpha": "preserved",
+    "file": "ice-v1.png"
+  },
+  {
+    "id": "totem",
+    "source": "D:\\Codex\\.codex\\generated_images\\01a1dbb3-1f6a-7ec2-ac66-5f7adf8913a6\\exec-3ce0fc1e-e3d2-4589-aeac-90ce93e60312.png",
+    "crop": [
+      252,
+      166,
+      1060,
+      1012
+    ],
+    "size": [
+      367,
+      384
+    ],
+    "alpha": "preserved",
+    "file": "totem-v1.png"
+  },
+  {
+    "id": "axe",
+    "source": "D:\\Codex\\.codex\\generated_images\\01a1dbb3-1f6a-7ec2-ac66-5f7adf8913a6\\exec-87ed8f20-fbc2-4493-86e4-1b0dfb948f03.png",
+    "crop": [
+      258,
+      33,
+      1515,
+      858
+    ],
+    "size": [
+      384,
+      252
+    ],
+    "alpha": "preserved",
+    "file": "axe-v1.png"
+  },
+  {
+    "id": "knife",
+    "source": "D:\\Codex\\.codex\\generated_images\\01a1dbb3-1f6a-7ec2-ac66-5f7adf8913a6\\exec-58c14064-e03f-4450-8159-7c3344401021.png",
+    "crop": [
+      127,
+      157,
+      2044,
+      574
+    ],
+    "size": [
+      384,
+      84
+    ],
+    "alpha": "preserved",
+    "file": "knife-v1.png"
+  },
+  {
+    "id": "spear",
+    "source": "D:\\Codex\\.codex\\generated_images\\01a1dbb3-1f6a-7ec2-ac66-5f7adf8913a6\\exec-334f0fde-3846-4ffa-8707-900e1f85fb6e.png",
+    "crop": [
+      40,
+      241,
+      2133,
+      483
+    ],
+    "size": [
+      384,
+      44
+    ],
+    "alpha": "preserved",
+    "file": "spear-v1.png"
+  },
+  {
+    "id": "roots",
+    "source": "D:\\Codex\\.codex\\generated_images\\01a1dbb3-1f6a-7ec2-ac66-5f7adf8913a6\\exec-74fa96f0-db82-4e2a-8205-1d1fcf4099d4.png",
+    "crop": [
+      295,
+      66,
+      1244,
+      975
+    ],
+    "size": [
+      384,
+      368
+    ],
+    "alpha": "preserved",
+    "file": "roots-v1.png"
+  },
+  {
+    "id": "raven",
+    "source": "D:\\Codex\\.codex\\generated_images\\01a1dbb3-1f6a-7ec2-ac66-5f7adf8913a6\\exec-0c2c2b5e-c4bf-425d-a711-efa38354a782.png",
+    "crop": [
+      361,
+      1,
+      1064,
+      1021
+    ],
+    "size": [
+      265,
+      384
+    ],
+    "alpha": "preserved",
+    "file": "raven-v1.png"
+  },
+  {
+    "id": "flame",
+    "source": "D:\\Codex\\.codex\\generated_images\\01a1dbb3-1f6a-7ec2-ac66-5f7adf8913a6\\exec-f9a87249-a940-4fad-ab53-b56a9aa5d0d7.png",
+    "crop": [
+      156,
+      196,
+      1559,
+      707
+    ],
+    "size": [
+      384,
+      140
+    ],
+    "file": "flame-v1.png",
+    "alpha": "preserved"
+  },
+  {
+    "id": "meteor",
+    "source": "D:\\Codex\\.codex\\generated_images\\01a1dbb3-1f6a-7ec2-ac66-5f7adf8913a6\\exec-fc9f5538-ac76-42f2-9d8b-6f0275d96b52.png",
+    "crop": [
+      295,
+      199,
+      1482,
+      665
+    ],
+    "size": [
+      384,
+      151
+    ],
+    "file": "meteor-v1.png",
+    "alpha": "preserved"
+  }
+]

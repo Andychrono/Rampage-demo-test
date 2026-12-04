@@ -1,0 +1,24 @@
+html.fixed-game-viewport,html.fixed-game-viewport body{width:100%;height:100%;margin:0;overflow:hidden;background:#09120f}
+.fixed-game-viewport main[data-game-frame]{position:fixed;left:50%;top:50%;width:1920px;height:1080px;max-width:none;margin:0;padding:0;transform:translate(-50%,-50%) scale(var(--game-display-scale,1));transform-origin:center}
+.fixed-game-viewport .stage-wrap{position:absolute;inset:0;width:1920px;height:1080px}
+.fixed-game-viewport #stage{display:block;width:1920px;height:1080px;border:0;border-radius:0;box-shadow:none;max-width:none}
+.fixed-game-viewport main>header,.fixed-game-viewport main>nav,.fixed-game-viewport main>.hud,.fixed-game-viewport main>.resources,.fixed-game-viewport main>.build-bars,.fixed-game-viewport main>.run-links,.fixed-game-viewport #status,.fixed-game-viewport main>p{position:absolute;z-index:5;text-shadow:0 1px 3px #000}
+.fixed-game-viewport main>header{left:20px;right:20px;top:12px;display:block;pointer-events:none}
+.fixed-game-viewport main>header h1{font-size:24px;line-height:1.2;margin:0}
+.fixed-game-viewport main>header p{display:none}
+.fixed-game-viewport main>header>a{position:absolute;right:0;top:57px;font-size:13px;pointer-events:auto}
+.fixed-game-viewport main>nav{left:20px;right:230px;top:51px;margin:0;display:flex;gap:10px;flex-wrap:nowrap;font-size:14px}
+.fixed-game-viewport main>nav button,.fixed-game-viewport main>nav select{font-size:14px;padding:7px 10px;background:#172c20ed}
+.fixed-game-viewport main>.hud{right:20px;left:auto;top:10px;width:auto;margin:0;padding:8px 13px;gap:24px;flex-wrap:nowrap;font-size:14px;background:#15291ee8}
+.fixed-game-viewport main>.hud meter{width:145px}
+.fixed-game-viewport main>.resources{left:20px;top:102px;gap:20px;margin:0;padding:6px 10px;background:#14271ce8;border:1px solid #4b6040;border-radius:6px}
+.fixed-game-viewport main>.resources label{font-size:13px}.fixed-game-viewport main>.resources meter{width:145px}
+.fixed-game-viewport main>.build-bars{right:20px;top:100px;gap:24px;margin:0;padding:6px 10px;background:#14271ce8;border:1px solid #4b6040;border-radius:6px}
+.fixed-game-viewport .build-bar{font-size:12px}.fixed-game-viewport .loadout-item,.fixed-game-viewport .loadout-empty{width:36px;height:36px}.fixed-game-viewport .loadout-item img{width:34px;height:34px}
+.fixed-game-viewport main>p:not(.run-links):not(#status){left:20px;top:154px;margin:0;font-size:12px;color:#e3e9d2}
+.fixed-game-viewport main>.run-links{left:20px;bottom:13px;top:auto;margin:0;padding:5px 8px;border-radius:4px;background:#11251edc;font-size:12px}
+.fixed-game-viewport #status{right:20px;left:auto;bottom:13px;top:auto;margin:0;padding:5px 8px;border-radius:4px;background:#11251edc;font-size:12px}
+.fixed-game-viewport #session-overlay{z-index:4;border-radius:0}.fixed-game-viewport #session-overlay .panel{padding:28px;max-width:500px}.fixed-game-viewport #session-overlay .panel h2{font-size:28px}
+/* Inspection page uses the same fixed render size, without the map HUD overlay. */
+html:not(.fixed-game-viewport) main:has(#stage){max-width:1920px}html:not(.fixed-game-viewport) #stage{aspect-ratio:16/9}
+.fixed-game-viewport .loadout-item,.fixed-game-viewport .loadout-empty{width:48px;height:48px}.fixed-game-viewport .loadout-item img{width:46px;height:46px}.fixed-game-viewport .loadout-item b{font-size:12px}.fixed-game-viewport main>.build-bars{top:98px}

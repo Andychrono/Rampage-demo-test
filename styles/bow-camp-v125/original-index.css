@@ -1,0 +1,945 @@
+
+    :root {
+      --gold: #f5c842;
+      --gold-dark: #b8860b;
+      --gold-glow: rgba(245, 200, 66, 0.5);
+      --red-arcade: #ef4444;
+      --blue-arcade: #38bdf8;
+      --bg-dark: #07090f;
+      --border-outer: #3e4c6d;
+      --border-inner: #1e2638;
+      --card-bg: #0d121f;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: #f1f5f9;
+      font-family: 'Press Start 2P', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* ─── BACKGROUND WALLPAPER (FLORESTA ENCANTADA VIVA) ─── */
+    .bg-backdrop {
+      position: fixed;
+      inset: 0;
+      background: url('../../art/ui/bow-camp-v125/assets/maps/character-selection-background.png') center center / cover no-repeat;
+      filter: blur(5px) brightness(0.82) saturate(1.05);
+      z-index: 0;
+      transform: scale(1.04);
+    }
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(13,18,31,0.30) 0%, rgba(7,9,15,0.78) 85%);
+      z-index: 0;
+      pointer-events: none;
+    }
+    #bg-particles {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ─── SCANLINES RETRÔ ─── */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+      background-size: 100% 4px;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    /* ─── MAIN CONTAINER ─── */
+    .arcade-wrapper {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1200px;
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ─── CABEÇALHO / LOGO ─── */
+    .arcade-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .sub-tag {
+      font-size: 10px;
+      color: var(--blue-arcade);
+      text-shadow: 0 0 10px var(--blue-arcade);
+      letter-spacing: 3px;
+      margin-bottom: 8px;
+    }
+    .title-main {
+      font-size: clamp(20px, 4vw, 36px);
+      color: var(--gold);
+      text-shadow: 0 0 14px var(--gold-glow), 3px 3px 0 #000, -2px -2px 0 #78350f;
+      line-height: 1.4;
+      letter-spacing: 2px;
+    }
+    .banner-subtext {
+      font-size: 8px;
+      color: #93c5fd;
+      letter-spacing: 1.5px;
+      margin-top: 8px;
+      text-shadow: 0 0 10px rgba(147, 197, 253, 0.6);
+      line-height: 1.6;
+    }
+    .banner-select {
+      display: inline-block;
+      margin-top: 14px;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid var(--border-outer);
+      border-radius: 4px;
+      padding: 8px 24px;
+      font-size: 11px;
+      color: #cbd5e1;
+      box-shadow: 0 0 15px rgba(0,0,0,0.8);
+      letter-spacing: 2px;
+    }
+
+    /* ─── GRADE DOS 4 RETÂNGULOS DE PÉ (ESTILO METAL SLUG) ─── */
+    .characters-roster {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      width: 100%;
+      margin: 10px 0 28px;
+    }
+
+    @media (max-width: 900px) {
+      .characters-roster {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 480px) {
+      .characters-roster {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Card Retangular Vertical */
+    .hero-card {
+      position: relative;
+      height: 440px;
+      background: var(--card-bg);
+      border: 3px solid var(--border-outer);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.6);
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .hero-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--gold);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.9), 0 0 25px var(--gold-glow);
+    }
+
+    /* Banner "1P", "2P", "READY" no topo do card estilo Metal Slug */
+    .card-top-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0,0,0,0.85);
+      border: 1px solid #475569;
+      color: #94a3b8;
+      font-size: 9px;
+      padding: 4px 8px;
+      border-radius: 2px;
+      z-index: 4;
+      letter-spacing: 1px;
+    }
+    .hero-card:hover .card-top-tag {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Área da Imagem de Corpo Inteiro */
+    .card-portrait-wrap {
+      position: absolute;
+      inset: 0;
+      bottom: 70px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      background: radial-gradient(circle at bottom, rgba(56, 189, 248, 0.12) 0%, transparent 70%);
+    }
+
+    .hero-portrait {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.35s ease, filter 0.2s;
+      filter: brightness(0.92);
+    }
+
+    .hero-card:hover .hero-portrait {
+      transform: scale(1.06);
+      filter: brightness(1.08) drop-shadow(0 0 12px rgba(245, 200, 66, 0.4));
+    }
+
+    /* Placa inferior com Nome da Vocação */
+    .card-foot-panel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: linear-gradient(180deg, rgba(13, 18, 31, 0.85) 0%, #080c16 100%);
+      border-top: 2px solid var(--border-inner);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 6px;
+      z-index: 5;
+    }
+    .hero-title {
+      font-size: 13px;
+      color: #fff;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+      transition: color 0.15s;
+    }
+    .hero-role-badge {
+      font-size: 8px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: rgba(0,0,0,0.6);
+      letter-spacing: 1px;
+    }
+    .hero-card:hover .hero-title {
+      color: var(--gold);
+      text-shadow: 0 0 8px var(--gold-glow);
+    }
+
+    /* Cores personalizadas por vocação & Auras Elementais */
+    .card-knight {
+      box-shadow: 0 10px 25px rgba(0,0,0,0.85), 0 0 25px rgba(59, 130, 246, 0.22);
+    }
+    .card-knight:hover {
+      box-shadow: 0 15px 40px rgba(0,0,0,0.9), 0 0 35px rgba(234, 179, 8, 0.55);
+    }
+    .card-knight .hero-role-badge { color: #93c5fd; border: 1px solid #3b82f6; }
+
+    .card-sorcerer {
+      box-shadow: 0 10px 25px rgba(0,0,0,0.85), 0 0 25px rgba(168, 85, 247, 0.22);
+    }
+    .card-sorcerer:hover {
+      box-shadow: 0 15px 40px rgba(0,0,0,0.9), 0 0 35px rgba(168, 85, 247, 0.55);
+    }
+    .card-sorcerer .hero-role-badge { color: #d8b4fe; border: 1px solid #a855f7; }
+
+    .card-druid {
+      box-shadow: 0 10px 25px rgba(0,0,0,0.85), 0 0 25px rgba(34, 197, 94, 0.22);
+    }
+    .card-druid:hover {
+      box-shadow: 0 15px 40px rgba(0,0,0,0.9), 0 0 35px rgba(34, 197, 94, 0.55);
+    }
+    .card-druid .hero-role-badge { color: #86efac; border: 1px solid #22c55e; }
+
+    .card-archer {
+      box-shadow: 0 10px 25px rgba(0,0,0,0.85), 0 0 25px rgba(245, 158, 11, 0.22);
+    }
+    .card-archer:hover {
+      box-shadow: 0 15px 40px rgba(0,0,0,0.9), 0 0 35px rgba(245, 158, 11, 0.55);
+    }
+    .card-archer .hero-role-badge { color: #fde047; border: 1px solid #eab308; }
+
+    /* Indicador de Seleção / Clique piscante */
+    .click-prompt {
+      font-size: 8px;
+      color: #64748b;
+      margin-top: 4px;
+      animation: blinkText 1.4s infinite;
+    }
+    @keyframes blinkText {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; color: var(--gold); }
+    }
+
+    /* ─── BOTÕES DE NAVEGAÇÃO INFERIOR ─── */
+    .bottom-bar {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-arcade {
+      background: #1a233a;
+      border: 2px solid var(--gold-dark);
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 14px 28px;
+      cursor: pointer;
+      border-radius: 4px;
+      box-shadow: 4px 4px 0 #000, 0 0 15px rgba(245, 200, 66, 0.2);
+      transition: all 0.15s;
+      letter-spacing: 1px;
+    }
+    .btn-arcade:hover {
+      background: var(--gold);
+      color: #000;
+      border-color: #fff;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #000, 0 0 25px var(--gold-glow);
+    }
+    .btn-arcade:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #000;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       TELA MODAL DE REVELAÇÃO DO PERSONAGEM (ESTILO ARCADE DESC)
+       ══════════════════════════════════════════════════════════════ */
+    #reveal-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 12, 0.56);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      backdrop-filter: blur(3px);
+    }
+    #reveal-screen.show {
+      display: flex;
+      animation: modalFadeIn 0.25s ease-out;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .reveal-box {
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      background: #0d121f;
+      border: 3px solid var(--gold);
+      border-radius: 10px;
+      box-shadow: 0 0 50px rgba(0,0,0,0.9), 0 0 30px var(--gold-glow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .reveal-header {
+      background: linear-gradient(90deg, #162035 0%, #0d121f 100%);
+      border-bottom: 2px solid var(--gold-dark);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .reveal-headline {
+      font-size: 15px;
+      color: var(--gold);
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-back-roster {
+      background: #7f1d1d;
+      border: 1px solid #ef4444;
+      color: #fff;
+      font-family: inherit;
+      font-size: 9px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .btn-back-roster:hover {
+      background: #ef4444;
+    }
+
+    /* Conteúdo Principal do Reveal (Lado a Lado) */
+    .reveal-body {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    @media (max-width: 768px) {
+      .reveal-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Coluna Esquerda: A 2ª Imagem com Arco e Disparo Revelado */
+    .reveal-image-container {
+      position: relative;
+      background: #060911;
+      border: 2px solid var(--border-outer);
+      border-radius: 8px;
+      height: 380px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+    }
+    .reveal-bow-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      animation: pulseReveal 3s ease-in-out infinite alternate;
+    }
+    @keyframes pulseReveal {
+      0% { filter: drop-shadow(0 0 6px rgba(245,200,66,0.3)); }
+      100% { filter: drop-shadow(0 0 18px rgba(245,200,66,0.7)); }
+    }
+    .secret-stamp {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--red-arcade);
+      color: #fff;
+      font-size: 8px;
+      padding: 4px 8px;
+      border-radius: 3px;
+      letter-spacing: 1px;
+      transform: rotate(6deg);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+    }
+
+    /* Coluna Direita: Informações, Piada do Arco e Atributos */
+    .reveal-info-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .reveal-name {
+      font-size: 22px;
+      color: #fff;
+      text-shadow: 2px 2px 0 #000;
+    }
+    .reveal-shock-box {
+      background: rgba(245, 200, 66, 0.08);
+      border-left: 4px solid var(--gold);
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+    }
+    .shock-title {
+      font-size: 10px;
+      color: var(--gold);
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+    .shock-desc {
+      font-size: 8px;
+      color: #cbd5e1;
+      line-height: 1.8;
+    }
+
+    /* Estatísticas de Combate */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #080d18;
+      border: 1px solid var(--border-inner);
+      border-radius: 6px;
+      padding: 14px;
+    }
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-label {
+      font-size: 7px;
+      color: #64748b;
+      letter-spacing: 1px;
+    }
+    .stat-bar-bg {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .stat-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, var(--gold));
+    }
+
+    /* Botão Grandioso de Iniciar com o Personagem */
+    .reveal-foot {
+      padding: 16px 24px;
+      background: #0a0e1a;
+      border-top: 2px solid var(--border-inner);
+      display: flex;
+      justify-content: flex-end;
+      gap: 14px;
+    }
+    .btn-lock-in {
+      background: var(--gold);
+      color: #000;
+      border: 2px solid #fff;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 14px 34px;
+      cursor: pointer;
+      border-radius: 4px;
+      box-shadow: 0 0 20px var(--gold-glow), 4px 4px 0 #000;
+      transition: all 0.15s;
+      letter-spacing: 2px;
+    }
+    .btn-lock-in:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(245,200,66,0.8), 6px 6px 0 #000;
+    }
+    .btn-lock-in:active {
+      transform: translateY(2px);
+      box-shadow: 2px 2px 0 #000;
+    }
+
+    /* ─── BARRA SUPERIOR DO MENU (GOLD & LOJA) ─── */
+    .menu-top-bar {
+      position: fixed;
+      top: 12px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 9999;
+    }
+    .gold-badge {
+      background: rgba(13, 18, 31, 0.94);
+      border: 2px solid var(--gold);
+      border-radius: 4px;
+      padding: 7px 14px;
+      font-size: 9px;
+      color: var(--gold);
+      box-shadow: 0 0 14px rgba(245, 200, 66, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 1px;
+    }
+    .btn-shop-open {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid var(--gold);
+      border-radius: 4px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 9px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 16px rgba(245, 200, 66, 0.4), 3px 3px 0 #000;
+      transition: all 0.15s ease;
+      letter-spacing: 1px;
+    }
+    .btn-shop-open:hover {
+      background: var(--gold);
+      color: #000;
+      transform: translateY(-2px);
+      box-shadow: 0 0 24px rgba(245, 200, 66, 0.75), 4px 4px 0 #000;
+    }
+
+    /* ─── MODAL DA TENDA DO MERCADOR (TELA GRANDIOSA) ─── */
+    #shop-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(3, 5, 10, 0.92);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .shop-box {
+      background: #090d18;
+      border: 3px solid var(--gold);
+      border-radius: 8px;
+      max-width: 980px;
+      width: 100%;
+      height: 92vh;
+      max-height: 680px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 60px rgba(245, 200, 66, 0.5), inset 0 0 40px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+
+    /* ── Topo ── */
+    .shop-header {
+      background: #060810;
+      border-bottom: 2px solid #1e293b;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .shop-title-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .shop-title {
+      font-size: 12px;
+      color: var(--gold);
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px var(--gold-glow);
+    }
+    .shop-subtext { font-size: 7px; color: #64748b; letter-spacing: 1px; }
+    .shop-header-actions { display: flex; align-items: center; gap: 14px; }
+    .shop-gold-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 9px;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-close-shop {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 9px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s;
+    }
+    .btn-close-shop:hover { border-color: #ef4444; color: #ef4444; }
+
+    /* ── Grid Principal 2 Colunas ── */
+    .shop-main-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ════════════════════════════════════════════
+       COLUNA ESQUERDA — GUSTAV MONUMENTAL
+       Layout: [retrato grande] [balão de fala]
+       sem scroll, totalmente fixo
+    ════════════════════════════════════════════ */
+    .shop-left-col {
+      background: #060912;
+      border-right: 2px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Retrato do Gustav — ocupa o máximo possível */
+    .seller-hero-frame {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-bottom: 2px solid #1e293b;
+      overflow: hidden;
+      position: relative;
+      background: radial-gradient(circle at 50% 80%, #0d1a2e 0%, #030408 70%);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.9);
+    }
+    .seller-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform 0.35s ease, filter 0.35s ease;
+    }
+    /* Aura dourada ao redor do Gustav quando feliz */
+    .seller-hero-frame.seller-happy {
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.9), 0 0 40px rgba(245,200,66,0.7);
+    }
+    .seller-tag-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 10px 14px;
+      background: linear-gradient(180deg, transparent 0%, rgba(4,6,12,0.97) 100%);
+      text-align: center;
+    }
+    .seller-name-label {
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 10px rgba(245,200,66,0.6);
+    }
+    .seller-sub-label { font-size: 7px; color: #94a3b8; margin-top: 3px; }
+
+    /* Balão de fala estilo pergaminho — base fixa da coluna esquerda */
+    .seller-speech-bubble {
+      flex-shrink: 0;
+      width: 100%;
+      background: linear-gradient(135deg, #0f172a 0%, #111827 100%);
+      border-top: 3px solid var(--gold-dark);
+      padding: 14px 18px 16px;
+      font-size: 8px;
+      color: #e2e8f0;
+      line-height: 1.75;
+      min-height: 90px;
+      position: relative;
+    }
+    .seller-speech-bubble::before {
+      content: '💬';
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-size: 11px;
+      opacity: 0.5;
+    }
+    .seller-speech-bubble .speech-text {
+      padding-left: 22px;
+      display: block;
+    }
+
+    /* ════════════════════════════════════════════
+       COLUNA DIREITA — MOCHILA + BALCÃO
+       Layout fixo em 3 zonas:
+         [cabeçalho] → flex-shrink:0
+         [grade de slots] → flex-shrink:0 (sem scroll)
+         [balcão de negociação] → flex-shrink:0, fixo no fundo
+    ════════════════════════════════════════════ */
+    .shop-right-col {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #090d18;
+    }
+
+    /* Zona 1 — Cabeçalho da mochila */
+    .backpack-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #07090f;
+      border-bottom: 2px solid #1a2234;
+      padding: 10px 18px;
+    }
+    .backpack-title {
+      font-size: 10px;
+      color: #f8fafc;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .backpack-capacity-pill {
+      font-size: 7.5px;
+      color: #94a3b8;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Zona 2 — Grade da Mochila (sempre visível, sem rolar) */
+    .backpack-grid-wrap {
+      flex-shrink: 0;
+      padding: 14px 18px 10px;
+      background: #090d18;
+      border-bottom: 2px solid #1a2234;
+    }
+    .backpack-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .backpack-slot {
+      aspect-ratio: 1;
+      background: #070a14;
+      border: 2px solid #1e293b;
+      border-radius: 6px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
+    }
+    .backpack-slot:not(.empty):hover {
+      border-color: #475569;
+      transform: translateY(-2px);
+    }
+    .backpack-slot.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 16px var(--gold-glow), inset 0 0 12px rgba(245, 200, 66, 0.15);
+      transform: translateY(-2px);
+    }
+    .backpack-slot.empty {
+      cursor: default;
+      border-style: dashed;
+      border-color: #151f32;
+      opacity: 0.55;
+    }
+    .slot-icon {
+      max-width: 75%;
+      max-height: 75%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
+    }
+    .slot-count {
+      position: absolute;
+      bottom: 4px;
+      right: 5px;
+      font-size: 7px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid #334155;
+    }
+
+    /* Zona 3 — Balcão de Negociação (fixo no fundo, sem scroll) */
+    .trade-counter {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px 18px 16px;
+      background: #07090f;
+      border-top: 0;
+      min-height: 0;
+    }
+    .trade-counter-inner {
+      background: #0b1020;
+      border: 2px solid #1e293b;
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .trade-counter-label {
+      font-size: 7px;
+      color: #475569;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 8px;
+    }
+    /* Painel de inspeção dentro do balcão */
+    .inspect-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .inspect-large-icon {
+      width: 52px;
+      height: 52px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+      flex-shrink: 0;
+    }
+    .inspect-large-icon img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.8));
+    }
+    .inspect-info { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+    .inspect-name { font-size: 9px; color: #f8fafc; }
+    .inspect-rarity { font-size: 7px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .inspect-desc { font-size: 7px; color: #94a3b8; line-height: 1.5; }
+    .inspect-offer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0d1322;
+      border: 1px solid #263451;
+      border-radius: 4px;
+      padding: 9px 12px;
+    }
+    .inspect-offer-text { font-size: 7.5px; color: #cbd5e1; }
+    .inspect-offer-val { font-size: 10px; color: var(--gold); }
+    .inspect-actions { display: flex; gap: 10px; }
+    .btn-offer-deal {
+      flex: 1;
+      background: var(--gold);
+      color: #000;
+      border: 2px solid #fff;
+      font-family: inherit;
+      font-size: 8px;
+      font-weight: bold;
+      padding: 11px 14px;
+      cursor: pointer;
+      border-radius: 4px;
+      box-shadow: 0 0 14px var(--gold-glow);
+      transition: all 0.12s;
+      letter-spacing: 0.5px;
+    }
+    .btn-offer-deal:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 24px rgba(245, 200, 66, 0.85);
+    }
+    .btn-offer-deal:active { transform: translateY(1px); }
+    .btn-offer-deal:disabled {
+      background: #1e293b;
+      border-color: #334155;
+      color: #475569;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-sell-all {
+      background: #0d1322;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+    }
+    .btn-sell-all:hover {
+      background: #1a2a40;
+    }
+    /* Placeholder quando nenhum item está selecionado */
+    .trade-placeholder {
+      text-align: center;
+      padding: 20px 10px;
+      color: #334155;
+      font-size: 7.5px;
+      line-height: 1.8;
+    }
+  

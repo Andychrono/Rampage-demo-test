@@ -1,0 +1,11 @@
+/* One animated length drives the cord, ring and label together. */
+@property --rope-pull{syntax:'<length>';inherits:true;initial-value:0px}
+#gustav-rope{top:0;height:231px}
+#gustav-rope:before{content:'';position:absolute;left:15px;top:0;width:9px;height:5px;background:#26180d;border-bottom:1px solid #b78b4b;box-shadow:1px 1px #100b06}
+#gustav-rope .gustav-rope-line{height:calc(169px + var(--rope-pull))}
+#gustav-rope .gustav-rope-handle{top:163px}
+#gustav-rope .gustav-rope-tag{top:200px}
+#gustav-rope.is-pulled{animation:gustav-rope-pull139 .6s ease-in-out}
+#gustav-rope.is-pulled .gustav-rope-handle,#gustav-rope.is-pulled .gustav-rope-tag{animation:none}
+@keyframes gustav-rope-pull139{0%{--rope-pull:var(--pull-start,0px)}30%{--rope-pull:var(--pull-peak,26px)}66%{--rope-pull:-3px}85%{--rope-pull:2px}100%{--rope-pull:0px}}
+@media(prefers-reduced-motion:reduce){#gustav-rope.is-pulled{animation:none}}

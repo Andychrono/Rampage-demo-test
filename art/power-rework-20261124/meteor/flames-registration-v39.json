@@ -1,0 +1,63 @@
+{
+  "sheet": "art/power-rework-20261124/meteor/meteor-flames-v4.png",
+  "frames": [
+    {
+      "frame": 0,
+      "rect": [
+        0,
+        0,
+        444,
+        444
+      ],
+      "pivot": [
+        0.5,
+        0.68
+      ],
+      "sha256": "920a5415273b69025d5ae5b82e697e6948522f85d1bffc4a18a06986efedfc38"
+    },
+    {
+      "frame": 1,
+      "rect": [
+        444,
+        0,
+        443,
+        444
+      ],
+      "pivot": [
+        0.5,
+        0.68
+      ],
+      "sha256": "59662df3dfaea37e70f75d9e5786e5a6e6177029888725cf190fbb1b6d9d2b29"
+    },
+    {
+      "frame": 2,
+      "rect": [
+        887,
+        0,
+        443,
+        444
+      ],
+      "pivot": [
+        0.5,
+        0.68
+      ],
+      "sha256": "f3834eb2163c0106617bbcb7adc261610e8e4114d9c270f78e4e621e38b2ca44"
+    },
+    {
+      "frame": 3,
+      "rect": [
+        1330,
+        0,
+        444,
+        444
+      ],
+      "pivot": [
+        0.5,
+        0.68
+      ],
+      "sha256": "9f2237e6de774ff4fcaeb266c75b1fae16bac4f6b7cda7ef8bc3399010858399"
+    }
+  ],
+  "fallCellWidth": 200,
+  "sourcePixels": "UnmodifiedRGBA. Only first4frames selected; strike remains originalv38."
+}

@@ -1,0 +1,119 @@
+{
+  "version": 103,
+  "sheet": "art/enemies/rose-healing-v103/healing-goo.png",
+  "referenceSpan": 331,
+  "frames": [
+    {
+      "rect": [
+        154,
+        171,
+        130,
+        120
+      ],
+      "anchor": [
+        222.0,
+        222.0
+      ],
+      "width": 126,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        545,
+        126,
+        233,
+        212
+      ],
+      "anchor": [
+        665.5,
+        222.0
+      ],
+      "width": 229,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        944,
+        82,
+        329,
+        291
+      ],
+      "anchor": [
+        1108.5,
+        222.0
+      ],
+      "width": 325,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        1387,
+        82,
+        331,
+        291
+      ],
+      "anchor": [
+        1552.0,
+        222.0
+      ],
+      "width": 327,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        56,
+        525,
+        335,
+        296
+      ],
+      "anchor": [
+        222.0,
+        665.5
+      ],
+      "width": 331,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        532,
+        546,
+        269,
+        245
+      ],
+      "anchor": [
+        665.5,
+        665.5
+      ],
+      "width": 265,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        1016,
+        582,
+        188,
+        170
+      ],
+      "anchor": [
+        1108.5,
+        665.5
+      ],
+      "width": 184,
+      "edgeClipped": false
+    },
+    {
+      "rect": [
+        1498,
+        630,
+        107,
+        94
+      ],
+      "anchor": [
+        1552.0,
+        665.5
+      ],
+      "width": 103,
+      "edgeClipped": false
+    }
+  ]
+}

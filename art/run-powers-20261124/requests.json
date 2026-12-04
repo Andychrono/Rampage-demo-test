@@ -1,0 +1,39 @@
+{
+  "tool": "image_gen built-in",
+  "reference": "art/shared-powers-20261124/cards/knives-v1.png",
+  "transparent_background": true,
+  "jobs": [
+    {
+      "id": "knife",
+      "prompt": "Game-ready isolated sprite asset for fantasy survivor, not a collectible card. Reference is ONLY textured detailed handcrafted painterly pixel-art metal/material finish and colors. Completely TRANSPARENT background (real alpha); no frame, no text, no card, no floor, no landscape, no drop shadow outside object. Exactly ONE complete isolated object, generous transparent margin, clear silhouette at48pixels, strong material contrast, upper-left lighting. Camera nearly vertical to match our top-down characters. ONE complete steel throwing knife with dark leather grip and gold guard, viewed directly from above, straight horizontal blade POINTING RIGHT, hilt LEFT. No motion trail. Narrow long coherent steel blade. Object fills middle80%width."
+    },
+    {
+      "id": "sword",
+      "prompt": "Game-ready isolated sprite asset for fantasy survivor, not a collectible card. Reference is ONLY textured detailed handcrafted painterly pixel-art metal/material finish and colors. Completely TRANSPARENT background (real alpha); no frame, no text, no card, no floor, no landscape, no drop shadow outside object. Exactly ONE complete isolated object, generous transparent margin, clear silhouette at48pixels, strong material contrast, upper-left lighting. Camera nearly vertical to match our top-down characters. ONE complete longsword with gold crossguard, blue small gem and dark leather hilt, top-down view, blade POINTING RIGHT, hilt LEFT, strong substantial width, no orbit or motion trail."
+    },
+    {
+      "id": "axe",
+      "prompt": "Game-ready isolated sprite asset for fantasy survivor, not a collectible card. Reference is ONLY textured detailed handcrafted painterly pixel-art metal/material finish and colors. Completely TRANSPARENT background (real alpha); no frame, no text, no card, no floor, no landscape, no drop shadow outside object. Exactly ONE complete isolated object, generous transparent margin, clear silhouette at48pixels, strong material contrast, upper-left lighting. Camera nearly vertical to match our top-down characters. ONE complete single broad crescent steel axe head, red small gem and brown leather short handle, directly overhead view, handle LEFT, blade on RIGHT, entire object visible, no motion trail."
+    },
+    {
+      "id": "spear",
+      "prompt": "Game-ready isolated sprite asset for fantasy survivor, not a collectible card. Reference is ONLY textured detailed handcrafted painterly pixel-art metal/material finish and colors. Completely TRANSPARENT background (real alpha); no frame, no text, no card, no floor, no landscape, no drop shadow outside object. Exactly ONE complete isolated object, generous transparent margin, clear silhouette at48pixels, strong material contrast, upper-left lighting. Camera nearly vertical to match our top-down characters. ONE complete pale cyan luminous spectral lance with long coherent shaft, ornate silver point RIGHT, grip end LEFT, horizontal direct overhead view, luminous but readable outline, not a lightning bolt."
+    },
+    {
+      "id": "totem",
+      "prompt": "Game-ready isolated sprite asset for fantasy survivor, not a collectible card. Reference is ONLY textured detailed handcrafted painterly pixel-art metal/material finish and colors. Completely TRANSPARENT background (real alpha); no frame, no text, no card, no floor, no landscape, no drop shadow outside object. Exactly ONE complete isolated object, generous transparent margin, clear silhouette at48pixels, strong material contrast, upper-left lighting. Camera nearly vertical to match our top-down characters. ONE short square dark-stone guardian totem with bronze bands and central cyan crystal emitter, camera almost vertically above (80degrees), clearly showing top surface and small side depth, entire object, no pedestal ground or scene."
+    },
+    {
+      "id": "raven",
+      "prompt": "Game-ready isolated sprite asset for fantasy survivor, not a collectible card. Reference is ONLY textured detailed handcrafted painterly pixel-art metal/material finish and colors. Completely TRANSPARENT background (real alpha); no frame, no text, no card, no floor, no landscape, no drop shadow outside object. Exactly ONE complete isolated object, generous transparent margin, clear silhouette at48pixels, strong material contrast, upper-left lighting. Camera nearly vertical to match our top-down characters. ONE violet spectral raven in flight, directly above view, beak POINTING RIGHT, two wings fully outstretched symmetrically, whole bird and tail with anatomically coherent feather silhouette, indigo body with restrained violet rim glow."
+    },
+    {
+      "id": "ice",
+      "prompt": "Game-ready isolated sprite asset for fantasy survivor, not a collectible card. Reference is ONLY textured detailed handcrafted painterly pixel-art metal/material finish and colors. Completely TRANSPARENT background (real alpha); no frame, no text, no card, no floor, no landscape, no drop shadow outside object. Exactly ONE complete isolated object, generous transparent margin, clear silhouette at48pixels, strong material contrast, upper-left lighting. Camera nearly vertical to match our top-down characters. ONE compact eruption cluster of five translucent pale blue ice crystals on a tiny ice base, almost vertically above (80degrees), shiny facets and sharp readable crystal tops, whole cluster, no ground plane, no flying debris."
+    },
+    {
+      "id": "roots",
+      "prompt": "Game-ready isolated sprite asset for fantasy survivor, not a collectible card. Reference is ONLY textured detailed handcrafted painterly pixel-art metal/material finish and colors. Completely TRANSPARENT background (real alpha); no frame, no text, no card, no floor, no landscape, no drop shadow outside object. Exactly ONE complete isolated object, generous transparent margin, clear silhouette at48pixels, strong material contrast, upper-left lighting. Camera nearly vertical to match our top-down characters. ONE compact organic tangle of four brown thorny roots curling outward in a ground snare, directly above, dark brown bark and restrained emerald sap accents, organic roots not hands, isolated entire snare, no ground texture or foliage scenery."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+/* Small, stepped halos behind unchanged pixel art. No animated filters or JS loop. */
+:where(.backpack-slot,.inventory-slot,#inv-candidates>button,.inventory-detail,.appraisal-piece,.appraisal-current-art,.gustav-offer)[data-rarity]{isolation:isolate;position:relative}
+:where(.backpack-slot,.inventory-slot,#inv-candidates>button,.inventory-detail,.appraisal-piece,.appraisal-current-art,.gustav-offer):is([data-rarity=uncommon],[data-rarity=rare],[data-rarity=epic],[data-rarity=legendary])::before{content:'';display:block;position:absolute;inset:8%;z-index:0;pointer-events:none;border:0;border-radius:0;background:radial-gradient(ellipse,rgba(var(--rarity-rgb),.22) 0 18%,rgba(var(--rarity-rgb),.12) 19% 37%,rgba(var(--rarity-rgb),.055) 38% 57%,transparent 58%);box-shadow:none;opacity:.7}
+:where(.backpack-slot,.inventory-slot,#inv-candidates>button)[data-rarity=damaged]{box-shadow:inset 0 0 0 1px #9a918326}
+:where(.backpack-slot,.inventory-slot,#inv-candidates>button):is([data-rarity=uncommon],[data-rarity=rare],[data-rarity=epic],[data-rarity=legendary]){box-shadow:inset 0 0 0 1px rgba(var(--rarity-rgb),.5)}
+:where(.backpack-slot,.inventory-slot,#inv-candidates>button)[data-rarity] canvas{position:relative;z-index:1}
+#shop-modal .backpack-slot[data-rarity] .bag-rarity-mark{z-index:2}
+#shop-modal .backpack-slot:is(.selected,:focus-visible){border-color:#edce8e;outline:1px solid #edce8e;outline-offset:-2px}
+#inv-candidates>button[data-rarity]::before{inset:5px 8px auto;height:80px}
+.inventory-detail[data-rarity]::before{inset:0 auto auto 50%;width:86px;height:86px;margin-left:-43px}
+.inventory-detail[data-rarity]>canvas{position:relative;z-index:1}
+.appraisal-piece:is([data-rarity=uncommon],[data-rarity=rare],[data-rarity=epic],[data-rarity=legendary])::before{inset:auto;top:50%;left:50%;width:124px;height:124px;margin:-76px 0 0 -62px;filter:none;border-radius:0}
+#gustav-offers .gustav-offer[data-rarity]::before{inset:auto;bottom:44%;top:auto;left:50%;width:100px;height:100px;margin-left:-50px;filter:none}
+#gustav-offers .gustav-offer:is([data-rarity=uncommon],[data-rarity=rare],[data-rarity=epic],[data-rarity=legendary])::before{content:'';display:block}
+#gustav-offers .gustav-offer.is-sold::before,#gustav-offers .gustav-offer.is-sold::after{display:none}
+:where(.backpack-slot,.inventory-slot,#inv-candidates>button,.inventory-detail,.appraisal-piece,.appraisal-current-art,.gustav-offer):is([data-rarity=epic],[data-rarity=legendary])::before{animation:rarity-breathe144 3.2s steps(6,end) infinite}
+:where(.backpack-slot,.inventory-slot,#inv-candidates>button,.inventory-detail,.appraisal-piece,.appraisal-current-art,.gustav-offer)[data-rarity=legendary]::after{content:'';position:absolute;pointer-events:none;z-index:2;left:25%;top:58%;width:2px;height:2px;background:#ebd69b;box-shadow:25px -13px #dcb35faa,13px 7px #ebd69b99;animation:rarity-motes144 3.8s steps(7,end) infinite;opacity:.6}
+.inventory-detail[data-rarity=legendary]::after{left:calc(50% - 23px);top:60px}
+.appraisal-piece[data-rarity=legendary]::after{left:calc(50% - 25px);top:45%}
+#gustav-offers .gustav-offer[data-rarity=legendary]::after{left:calc(50% - 22px);top:auto;bottom:48%}
+@keyframes rarity-breathe144{0%,100%{opacity:.48}50%{opacity:.95}}
+@keyframes rarity-motes144{0%,100%{opacity:0;transform:translateY(3px)}25%,65%{opacity:.65}90%{opacity:0;transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){[data-rarity]::before,[data-rarity]::after{animation:none!important}}
+
+.appraisal-current-art{display:inline-flex;width:30px;height:30px;flex-shrink:0}.appraisal-current-art canvas{position:relative;z-index:1}
+.appraisal-current-art[data-rarity=legendary]::after{left:15%;top:65%;box-shadow:16px -10px #dcb35faa}

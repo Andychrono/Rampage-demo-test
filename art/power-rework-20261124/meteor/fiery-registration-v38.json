@@ -1,0 +1,120 @@
+{
+  "sheet": "art/power-rework-20261124/meteor/meteor-textured-v3.png",
+  "frames": [
+    {
+      "frame": 0,
+      "rect": [
+        0,
+        0,
+        444,
+        444
+      ],
+      "pivot": [
+        0.5,
+        0.68
+      ],
+      "sha256": "0a038d2e106775f9391e760fc44a184fafabbe4a6142bc14b038a55e59d1bf67"
+    },
+    {
+      "frame": 1,
+      "rect": [
+        444,
+        0,
+        443,
+        444
+      ],
+      "pivot": [
+        0.5,
+        0.68
+      ],
+      "sha256": "4493c9f889c254fe383d89edfbc16067d7870da82537a64709a843467d2cc97f"
+    },
+    {
+      "frame": 2,
+      "rect": [
+        887,
+        0,
+        443,
+        444
+      ],
+      "pivot": [
+        0.5,
+        0.68
+      ],
+      "sha256": "0470067538c8cf2c7f93205dbb8587e18d08b7f3ad666398b6094cd7e4734b77"
+    },
+    {
+      "frame": 3,
+      "rect": [
+        1330,
+        0,
+        444,
+        444
+      ],
+      "pivot": [
+        0.5,
+        0.68
+      ],
+      "sha256": "61716279949ae8e2c806d96049beeb0371e440a56335184979465f1499e1366c"
+    },
+    {
+      "frame": 4,
+      "rect": [
+        0,
+        444,
+        444,
+        443
+      ],
+      "pivot": [
+        0.5,
+        0.64
+      ],
+      "sha256": "a745318cf274c4a6934ab13ca712bfcdfff4b47a95e254f1e4ff7ef2621a708c"
+    },
+    {
+      "frame": 5,
+      "rect": [
+        444,
+        444,
+        443,
+        443
+      ],
+      "pivot": [
+        0.5,
+        0.64
+      ],
+      "sha256": "17e7c564307bbcc9189b61bd816261d2bec25c7537fdcfeeadb1987a2b3eb03d"
+    },
+    {
+      "frame": 6,
+      "rect": [
+        887,
+        444,
+        443,
+        443
+      ],
+      "pivot": [
+        0.5,
+        0.64
+      ],
+      "sha256": "242f3cc01fe41512dff7fabae8ba5316adf64993d46deac4b4cb10a878cd844f"
+    },
+    {
+      "frame": 7,
+      "rect": [
+        1330,
+        444,
+        444,
+        443
+      ],
+      "pivot": [
+        0.5,
+        0.64
+      ],
+      "sha256": "7d270765f46aea45aad48334c97f31f805215cb5095a76c4d4eaf3c06a4dd511"
+    }
+  ],
+  "fallCellWidth": 200,
+  "strikeCellWidth": 196,
+  "sourcePixels": "OriginalRGBA, once-load alpha<96cleanup only.4fall+4fierystrike, separate v37ground preserved."
+}

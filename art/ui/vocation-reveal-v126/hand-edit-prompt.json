@@ -1,0 +1,7 @@
+{
+  "method": "built-in image_gen",
+  "input": "druid-spores.png",
+  "output": "druid-spores-hand-v2.png",
+  "prompt": "Precise localized anatomical correction to attached Druid illustration. Change ONLY the rod-gripping hand at image coordinates approximately x710–795,y320–395 and its immediate wrist junction. This is his anatomical LEFT hand (on viewer RIGHT), extending out of the right-side sleeve. Existing hand has an ambiguous twisted/incorrect grip: redraw a credible LEFT hand gripping the wooden rod, with four distinct fingers curled naturally around the handle and ONE thumb opposing them on the anatomically correct side. Wrist is straight and continuous with forearm, not bent or reversed. Show believable contact/occlusion: wood passes THROUGH the closed grasp, finger pads wrap behind handle, thumb secures it, knuckles and nails coherent with forearm facing camera. Five digits total, no extra hand/arm, no fused fingers. Keep hand same approximate size and location, keep exact direction and location of the rod, crystal and hanging feather charm. Preserve EVERYTHING ELSE precisely: face, head, hair, hood, mantle, body, legs, boots, robe folds/embroidery, free hand, spell, lighting, palette, square composition, dark background and pixel-art texture. Do not redesign the character or change pose, don't mirror entire image. Match existing fine pixel-art shading inside corrected hand.",
+  "status": "Mão corrigida; aguarda feedback"
+}

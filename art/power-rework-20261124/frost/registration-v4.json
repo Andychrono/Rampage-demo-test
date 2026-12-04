@@ -1,0 +1,258 @@
+{
+  "sheet": "art/power-rework-20261124/frost/frost-integrated-v4.png",
+  "frames": [
+    {
+      "frame": 0,
+      "rect": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "8259f7ac2bc733ecb45596e6e822cdc8ac000b6d67b28ccb3b99e6ade32df8e4"
+    },
+    {
+      "frame": 1,
+      "rect": [
+        314,
+        0,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "55cc402188dbe04db2c2b95c54da158e6e0172d3de4e566fe1dd3930381719af"
+    },
+    {
+      "frame": 2,
+      "rect": [
+        627,
+        0,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "d7cb118427521d2fed40eb0963a78ff86ec69a26043dc72f2e5002470fe2bc8b"
+    },
+    {
+      "frame": 3,
+      "rect": [
+        940,
+        0,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "664db3b16ad9fe6417f8dc9daac2ab9abbbd91a4312d36ecb2bda33b9e1cbfdb"
+    },
+    {
+      "frame": 4,
+      "rect": [
+        0,
+        314,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "6fcb402efcb5ac5d46e010acd1fce3d6270930ee112ecb90f7e2e8b649fa8862"
+    },
+    {
+      "frame": 5,
+      "rect": [
+        314,
+        314,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "0afca2e926e15f8faa57889d24539841752408ea231ae2d8fb08015b825d89ef"
+    },
+    {
+      "frame": 6,
+      "rect": [
+        627,
+        314,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "1926a9e05c565377a29e2a89403a0897811760dfc17643240c281dfcb0066837"
+    },
+    {
+      "frame": 7,
+      "rect": [
+        940,
+        314,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "9e546f6700ad95bcc7e7e6504fc4b9c56bf258ff81e6567e90a1e6a702d94d71"
+    },
+    {
+      "frame": 8,
+      "rect": [
+        0,
+        627,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "0e6d5f2cdc21e757292defe14ac7aab00082af3a253d0e1fbdb04e8731652bd9"
+    },
+    {
+      "frame": 9,
+      "rect": [
+        314,
+        627,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "b118c97a0bf1795fa706c33c7a872bf388b2060520bd53fa44338450b0d56000"
+    },
+    {
+      "frame": 10,
+      "rect": [
+        627,
+        627,
+        313,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "60b76b7473c563afe63ead484bcb11783493965cb8920ac1bb06651c6519b7af"
+    },
+    {
+      "frame": 11,
+      "rect": [
+        940,
+        627,
+        314,
+        313
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "9d7b32657b31c2d90c14b4ba3f9faa1b3833c6c5a787ae1dd08aa733f9f59ad6"
+    },
+    {
+      "frame": 12,
+      "rect": [
+        0,
+        940,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "93af0b39ee6ab3a88fd067e390aa69635e5f6cffe64aa79a377360bd9c5c4d3c"
+    },
+    {
+      "frame": 13,
+      "rect": [
+        314,
+        940,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "8f6e21f5e125af416df190c6434aaf7269738dd731ee5404291a26f276406099"
+    },
+    {
+      "frame": 14,
+      "rect": [
+        627,
+        940,
+        313,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "27a5d002d43a42a44415a82f6326ff2c7a50b247efbd8904ddb22deaa8aae722"
+    },
+    {
+      "frame": 15,
+      "rect": [
+        940,
+        940,
+        314,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.52
+      ],
+      "sha256": "823550b6275c36ac9e621573540599f5cf8a7f878a4b96b9d44de7a45b3ac185"
+    }
+  ],
+  "anticipation": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "growth": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "active": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "break": [
+    12,
+    13
+  ],
+  "drying": [
+    14,
+    15
+  ],
+  "worldCellWidth": 150,
+  "baseRadius": 62,
+  "composition": "one unified painted frozen surface and rooted crystals; no procedural disk"
+}

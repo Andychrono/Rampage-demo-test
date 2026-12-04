@@ -1,0 +1,374 @@
+{
+  "sheet": "art/power-rework-20261124/arcane/arcane-lifecycle-v1.png",
+  "size": [
+    1261,
+    1247
+  ],
+  "columns": 4,
+  "rows": 4,
+  "launch": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "flight": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "contact": [
+    12,
+    13,
+    14,
+    15
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "rect": [
+        0,
+        0,
+        315,
+        312
+      ],
+      "pivot": [
+        0.6071063703484894,
+        0.5416843008171883
+      ],
+      "bounds": [
+        122,
+        135,
+        213,
+        204
+      ],
+      "hash": "1a13474928a8ef9b370fb73b4906aeafc51599ab8783f9aa1ce5ceba49050e0b"
+    },
+    {
+      "frame": 1,
+      "rect": [
+        315,
+        0,
+        315,
+        312
+      ],
+      "pivot": [
+        0.5996983589226343,
+        0.5218463248214745
+      ],
+      "bounds": [
+        100,
+        128,
+        215,
+        209
+      ],
+      "hash": "538637c7ed0efaa42968e1109d3b3bd4f28faac52213314eca8d9ff47dd65afe"
+    },
+    {
+      "frame": 2,
+      "rect": [
+        630,
+        0,
+        316,
+        312
+      ],
+      "pivot": [
+        0.5779434309407222,
+        0.5171074708057601
+      ],
+      "bounds": [
+        90,
+        122,
+        213,
+        211
+      ],
+      "hash": "e95d9cee66151820b081fe6e3399527f7b318846d271e519c74c45eb8f7254f3"
+    },
+    {
+      "frame": 3,
+      "rect": [
+        946,
+        0,
+        315,
+        312
+      ],
+      "pivot": [
+        0.5679218579252988,
+        0.5081745544961256
+      ],
+      "bounds": [
+        72,
+        125,
+        218,
+        208
+      ],
+      "hash": "9065d8a3a9388d95677df09f8124e2e2b7253e76e6353a7f69f6d46ef7c1dedd"
+    },
+    {
+      "frame": 4,
+      "rect": [
+        0,
+        312,
+        315,
+        312
+      ],
+      "pivot": [
+        0.6155030373973139,
+        0.4932157202251234
+      ],
+      "bounds": [
+        80,
+        121,
+        228,
+        194
+      ],
+      "hash": "009d58303a03215b5d7ca2801fb5025fe10775f9ad4a118afecc6bccdb054bd5"
+    },
+    {
+      "frame": 5,
+      "rect": [
+        315,
+        312,
+        315,
+        312
+      ],
+      "pivot": [
+        0.6277264725613616,
+        0.49986321572130166
+      ],
+      "bounds": [
+        81,
+        121,
+        233,
+        193
+      ],
+      "hash": "c12b9d737b3ac437a63b98144bcef11238f95f4688fcba0a087de2ad0c81acc1"
+    },
+    {
+      "frame": 6,
+      "rect": [
+        630,
+        312,
+        316,
+        312
+      ],
+      "pivot": [
+        0.6231129295970758,
+        0.4973601315089052
+      ],
+      "bounds": [
+        82,
+        123,
+        230,
+        193
+      ],
+      "hash": "69efe5de3c8cba66ba24c377d584d73f75b48d65b1d70b3eaecf9562d3963710"
+    },
+    {
+      "frame": 7,
+      "rect": [
+        946,
+        312,
+        315,
+        312
+      ],
+      "pivot": [
+        0.6189012457141069,
+        0.4931598256271001
+      ],
+      "bounds": [
+        78,
+        126,
+        232,
+        194
+      ],
+      "hash": "072b33b30db2a191b80b8d73efff48716260ad9cee2d720d48081178250429fb"
+    },
+    {
+      "frame": 8,
+      "rect": [
+        0,
+        624,
+        315,
+        311
+      ],
+      "pivot": [
+        0.6411203715025694,
+        0.47624332947501186
+      ],
+      "bounds": [
+        75,
+        116,
+        235,
+        185
+      ],
+      "hash": "b6d15ad9100d4507992cefa8161ab5c437d574cbe0692074f65cd122e2fcd3a3"
+    },
+    {
+      "frame": 9,
+      "rect": [
+        315,
+        624,
+        315,
+        311
+      ],
+      "pivot": [
+        0.6530574698346249,
+        0.47184726488276085
+      ],
+      "bounds": [
+        86,
+        120,
+        239,
+        184
+      ],
+      "hash": "ba4885a29fc5fd28294741c3c2c3e3be12e0d6273df3ba442becd3ff7430ffad"
+    },
+    {
+      "frame": 10,
+      "rect": [
+        630,
+        624,
+        316,
+        311
+      ],
+      "pivot": [
+        0.6539181586789874,
+        0.4687521500177757
+      ],
+      "bounds": [
+        85,
+        120,
+        239,
+        185
+      ],
+      "hash": "9fd1708dad8bc4e8829787720dedd9dbb2aa4b7fc7297c8d1395ddf21f517bcf"
+    },
+    {
+      "frame": 11,
+      "rect": [
+        946,
+        624,
+        315,
+        311
+      ],
+      "pivot": [
+        0.6477994221054892,
+        0.4737573930005883
+      ],
+      "bounds": [
+        78,
+        115,
+        246,
+        185
+      ],
+      "hash": "68e7e59c7c3d1955f9e3277515f710b65eff1f0b32e7034336469b466c2e4fed"
+    },
+    {
+      "frame": 12,
+      "rect": [
+        0,
+        935,
+        315,
+        312
+      ],
+      "pivot": [
+        0.6,
+        0.5
+      ],
+      "bounds": [
+        97,
+        89,
+        219,
+        196
+      ],
+      "hash": "708ea34e246690fd5b4c94b22a8bf29c59f90a73e53f80a8ef28ab645d06ce18"
+    },
+    {
+      "frame": 13,
+      "rect": [
+        315,
+        935,
+        315,
+        312
+      ],
+      "pivot": [
+        0.6,
+        0.5
+      ],
+      "bounds": [
+        92,
+        91,
+        223,
+        197
+      ],
+      "hash": "ce6752c47581267fb691666815629688b3617971cd274bac859d1ffed8cdd8d5"
+    },
+    {
+      "frame": 14,
+      "rect": [
+        630,
+        935,
+        316,
+        312
+      ],
+      "pivot": [
+        0.6,
+        0.5
+      ],
+      "bounds": [
+        98,
+        97,
+        228,
+        200
+      ],
+      "hash": "54c14ef6a91e3f90515ff3c5175472702afda51d2e97c27d5c988a0ba75feac2"
+    },
+    {
+      "frame": 15,
+      "rect": [
+        946,
+        935,
+        315,
+        312
+      ],
+      "pivot": [
+        0.6,
+        0.5
+      ],
+      "bounds": [
+        96,
+        101,
+        215,
+        206
+      ],
+      "hash": "e2c3eef1c5f2e44f3db620fd30f3eb6e71915d1ca841882cd7025a657431764d"
+    }
+  ],
+  "worldCellWidth": 168,
+  "flightFPS": 18,
+  "contactSeconds": 0.22,
+  "launchSeconds": 0.12,
+  "note": "Per-frame flight core registration from bright nucleus, not tail bounds. No source pixels modified.",
+  "initialWorldCellWidth": 112,
+  "renderProfiles": {
+    "basic": {
+      "flight": 80,
+      "impact": 80,
+      "fade": 64,
+      "charge": 40
+    },
+    "power": {
+      "flight": 168,
+      "impact": 150,
+      "fade": 126,
+      "charge": 68
+    }
+  },
+  "scaleNote": "Atlas cell sizes, not full opaque effect bounds. Basic wand shot stays small; auxiliary arcane power enlarged. Character/wand assets unchanged."
+}

@@ -1,0 +1,6 @@
+/* Give the membrane an actor-local, pause-safe phase while retaining all complete body drawing. */
+(function(root){'use strict';const Base=root.SlimeCombat;root.SlimeCombat=class extends Base{
+drawEnemy(g,e){const old=root.SlimeShield.actor;root.SlimeShield.actor=e;try{return super.drawEnemy(g,e);}finally{root.SlimeShield.actor=old;}}
+install(){super.install();if(!this.session.training)return;const select=[...document.querySelectorAll('main nav select')].find(s=>s.querySelector('[value="mixed"]'));if(!select)return;const o=document.createElement('option');o.value='blue-shield';o.textContent='Azuis · membrana';select.append(o);if(new URLSearchParams(location.search).get('encounter')===o.value)select.value=o.value;}
+showcase(kind){if(kind!=='blue-shield')return super.showcase(kind);const s=this.session,p=s.ctx.bodyCenter();s.enemies=[];this.reset();s.nextSpawn=Infinity;s.director.batPending=null;for(const [i,type]of ['blue','guardian'].entries())for(let j=0;j<30;j++){const a=i*Math.PI+j*.16,r=230+j*5,x=p[0]+Math.cos(a)*r,y=p[1]+Math.sin(a)*r,profile=root.SlimeProfiles[type];if(s.terrain.canStand(x,y,profile.radius+5)){s.spawn(x,y,{...profile,jumpCooldown:2,specialCooldown:2});break;}}}
+};})(window);

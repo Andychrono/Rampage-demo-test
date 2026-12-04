@@ -1,0 +1,169 @@
+{
+  "sheet": "art/power-rework-20261124/roots/root-hedge-matte-v2.png",
+  "frames": [
+    {
+      "frame": 0,
+      "rect": [
+        0,
+        0,
+        316,
+        312
+      ],
+      "sha256": "f83712189d8446ddab7cd7a62003a8a18eb1be8d88578636b2ba8592259542d3"
+    },
+    {
+      "frame": 1,
+      "rect": [
+        316,
+        0,
+        316,
+        312
+      ],
+      "sha256": "b4a99b4454bea97cd5aa9afe472e221737af707b7f06a95932864ed04ba5da16"
+    },
+    {
+      "frame": 2,
+      "rect": [
+        632,
+        0,
+        315,
+        312
+      ],
+      "sha256": "33da8d2a0d77ed7f289335029f6b79e2d39aa17d14749d090f122aebea59c903"
+    },
+    {
+      "frame": 3,
+      "rect": [
+        947,
+        0,
+        316,
+        312
+      ],
+      "sha256": "4ec88a83885169f5163753d7138130f9c7303cdcb58d94b0738221d41f8f15a0"
+    },
+    {
+      "frame": 4,
+      "rect": [
+        0,
+        312,
+        316,
+        311
+      ],
+      "sha256": "2559e6217f791243abb5f4fd95b2a5ecad7fe37b8c8e78612d5a2e6d77ee1453"
+    },
+    {
+      "frame": 5,
+      "rect": [
+        316,
+        312,
+        316,
+        311
+      ],
+      "sha256": "c3a5cb4fe8813d82336e206714039d81e70b14ed62ce5d0812bdcb170c78dc0f"
+    },
+    {
+      "frame": 6,
+      "rect": [
+        632,
+        312,
+        315,
+        311
+      ],
+      "sha256": "b0b00748ba673132b006621f843e163a21a825e7bad9aca2a1e2226b6d464e2e"
+    },
+    {
+      "frame": 7,
+      "rect": [
+        947,
+        312,
+        316,
+        311
+      ],
+      "sha256": "8c4ef46f91b9b79f3e54e8ec54bb5bdc2d9ec306ee6887de0c17306b3d1d82bd"
+    },
+    {
+      "frame": 8,
+      "rect": [
+        0,
+        623,
+        316,
+        311
+      ],
+      "sha256": "e1d714fa4ffe6fc0fed5b8aedce70c91e1d07507f3ea06226a142beb5439f89b"
+    },
+    {
+      "frame": 9,
+      "rect": [
+        316,
+        623,
+        316,
+        311
+      ],
+      "sha256": "9906db45e9e4650e9f47eb087a0cd915ad586365e9787a39c65cf684d7c95045"
+    },
+    {
+      "frame": 10,
+      "rect": [
+        632,
+        623,
+        315,
+        311
+      ],
+      "sha256": "525da14affab6972c4d89c30780c2d60a264b0acf03d0f4ca0761689317d8c89"
+    },
+    {
+      "frame": 11,
+      "rect": [
+        947,
+        623,
+        316,
+        311
+      ],
+      "sha256": "aef73b2121622977188c1eea1d65b77f4b8b4c13df485ec898e895073da5837c"
+    },
+    {
+      "frame": 12,
+      "rect": [
+        0,
+        934,
+        316,
+        312
+      ],
+      "sha256": "d18a0d2fa80f41d0f9285314d4a481d5ccf910fae91968c0a72555a9c946fa0f"
+    },
+    {
+      "frame": 13,
+      "rect": [
+        316,
+        934,
+        316,
+        312
+      ],
+      "sha256": "46e56cbcb9ee3107c7f9b58694ae94d7c9ae63872b7973ecb93e2a9336dff091"
+    },
+    {
+      "frame": 14,
+      "rect": [
+        632,
+        934,
+        315,
+        312
+      ],
+      "sha256": "545c49cc86bb8d83e556ef3e2b5c5e4252a21a4e548b287b4e42d5504cfe4a9b"
+    },
+    {
+      "frame": 15,
+      "rect": [
+        947,
+        934,
+        316,
+        312
+      ],
+      "sha256": "e125dee1b4de0622c9134f002c335d2939e430805814d9ae5775cf2e710dfc30"
+    }
+  ],
+  "worldCell": 240,
+  "materialRadius": 94,
+  "sectors": 8,
+  "sourcePixels": "Original matte atlas unchanged; runtime removes residual alpha below160 once on load, retains opaque material with crisp edges."
+}

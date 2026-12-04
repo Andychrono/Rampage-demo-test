@@ -1,0 +1,10 @@
+{
+  "selected": [
+    "meteor",
+    "flame"
+  ],
+  "rejected": {
+    "spore": "orange fire contamination from reference; not selected"
+  },
+  "note": "Static object art supports motion; legacy roots/storm/rain use actual frame sequences."
+}

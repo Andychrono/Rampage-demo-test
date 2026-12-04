@@ -1,0 +1,2578 @@
+{
+  "version": 123,
+  "status": "candidate",
+  "alphaCut": 32,
+  "normalization": "whole icon, maximum dimension fits slot; no deformation",
+  "atlases": {
+    "basic-a": {
+      "file": "art/equipment-v123/basic-a-v1.png",
+      "size": [
+        1262,
+        1246
+      ],
+      "rows": [
+        0,
+        336,
+        630,
+        924,
+        1246
+      ],
+      "items": [
+        "touca-remendada",
+        "gibao-remendado",
+        "calcas-remendadas",
+        "botas-gastas",
+        "capuz-de-couro",
+        "armadura-de-couro",
+        "calcas-de-couro",
+        "botas-de-couro",
+        "elmo-de-ferro",
+        "armadura-de-ferro",
+        "calcas-de-malha",
+        "botas-reforcadas",
+        "elmo-de-aco",
+        "armadura-de-aco",
+        "grevas-de-aco",
+        "botas-de-aco"
+      ],
+      "sha256": "c0c3f112764f642193b03e8c2f3a7cc0ce7cdb3c8a7d25b7a6203abe82bd3e98"
+    },
+    "basic-b": {
+      "file": "art/equipment-v123/basic-b-v1.png",
+      "size": [
+        1262,
+        1246
+      ],
+      "rows": [
+        0,
+        343,
+        632,
+        926,
+        1246
+      ],
+      "items": [
+        "elmo-temperado",
+        "armadura-temperada",
+        "grevas-temperadas",
+        "botas-temperadas",
+        "elmo-de-prata-trabalhada",
+        "armadura-de-prata-trabalhada",
+        "grevas-de-prata-trabalhada",
+        "botas-de-prata-trabalhada",
+        "elmo-de-liga-antiga",
+        "armadura-de-liga-antiga",
+        "grevas-de-liga-antiga",
+        "botas-de-liga-antiga",
+        "elmo-de-obsidiana-forjada",
+        "armadura-de-obsidiana-forjada",
+        "grevas-de-obsidiana-forjada",
+        "botas-de-obsidiana-forjada"
+      ],
+      "sha256": "17f78c7336418749ab4998064794559e94143ad9185568adc7806485906eef2e"
+    },
+    "sets-a": {
+      "file": "art/equipment-v123/sets-a-v1.png",
+      "size": [
+        1262,
+        1246
+      ],
+      "rows": [
+        0,
+        338,
+        632,
+        926,
+        1246
+      ],
+      "items": [
+        "elmo-do-vigia",
+        "couraca-do-vigia",
+        "grevas-do-vigia",
+        "botas-do-vigia",
+        "capuz-do-batedor",
+        "gibao-do-batedor",
+        "calcas-do-batedor",
+        "botas-do-batedor",
+        "diadema-de-ambar",
+        "manto-de-ambar",
+        "calcas-de-ambar",
+        "botas-de-ambar",
+        "capuz-do-ermitao",
+        "tunica-do-ermitao",
+        "calcas-do-ermitao",
+        "botas-do-ermitao"
+      ],
+      "sha256": "c128682cef050e7feb5fa3adb8045e70538d7126bcece9f21f82ac8ade61bbf3"
+    },
+    "sets-b": {
+      "file": "art/equipment-v123/sets-b-v1.png",
+      "size": [
+        1262,
+        1246
+      ],
+      "rows": [
+        0,
+        330,
+        631,
+        922,
+        1246
+      ],
+      "items": [
+        "chapeu-do-andarilho",
+        "casaco-do-andarilho",
+        "calcas-do-andarilho",
+        "botas-do-andarilho",
+        "mascara-das-cinzas",
+        "vestes-das-cinzas",
+        "calcas-das-cinzas",
+        "botas-das-cinzas",
+        "coroa-de-espinhos",
+        "colete-de-espinhos",
+        "calcas-de-espinhos",
+        "botas-de-espinhos",
+        "elmo-da-brasa",
+        "peitoral-da-brasa",
+        "calcas-da-brasa",
+        "botas-da-brasa"
+      ],
+      "sha256": "ea42b31bc8203b8e5e55439efc3232e72e9e993814a497e788d4aa3264c35bd4"
+    },
+    "weapons-a": {
+      "file": "art/equipment-v123/weapons-a-v1.png",
+      "size": [
+        1262,
+        1246
+      ],
+      "rows": [
+        0,
+        315,
+        649,
+        919,
+        1246
+      ],
+      "items": [
+        "espada-de-treino",
+        "espada-de-ferro",
+        "espada-de-aco",
+        "lamina-da-vereda",
+        "arco-de-treino",
+        "arco-de-caca",
+        "arco-reforcado",
+        "arco-de-junco",
+        "wand-de-aprendiz",
+        "wand-de-ambar",
+        "wand-de-quartzo",
+        "wand-de-cobre",
+        "rod-de-galho",
+        "rod-de-broto",
+        "rod-de-raiz",
+        "rod-de-seiva"
+      ],
+      "sha256": "544a4f1f4413a8079fc31185ad92dbace25ef85d9234b0bded45aec582073b40"
+    },
+    "weapons-b": {
+      "file": "art/equipment-v123/weapons-b-v2.png",
+      "size": [
+        1262,
+        1246
+      ],
+      "rows": [
+        0,
+        310,
+        650,
+        920,
+        1246
+      ],
+      "items": [
+        "espada-do-bastiao",
+        "lamina-serrilhada",
+        "espada-de-prata",
+        "espada-runica",
+        "arco-de-cerne",
+        "arco-da-ventania",
+        "arco-da-mira-longa",
+        "arco-do-eclipse",
+        "wand-de-obsidiana",
+        "wand-da-ressonancia",
+        "wand-de-prata",
+        "wand-runica",
+        "rod-do-brejo",
+        "rod-de-micelio",
+        "rod-do-espinheiro",
+        "rod-ancestral"
+      ],
+      "sha256": "a5b615d8cf7c2c92e11b6969e69b2875bd55adf1612e4803bb24be77a78d271a"
+    },
+    "accessories-a": {
+      "file": "art/equipment-v123/accessories-a-v1.png",
+      "size": [
+        1262,
+        1246
+      ],
+      "rows": [
+        0,
+        317,
+        615,
+        913,
+        1246
+      ],
+      "items": [
+        "flecha-de-madeira",
+        "flecha-de-ferro",
+        "flecha-de-ponta-larga",
+        "flecha-equilibrada",
+        "flecha-agulha",
+        "flecha-farpada",
+        "flecha-do-cacador",
+        "flecha-ressonante",
+        "medalhao-do-vigor",
+        "pedra-da-atracao",
+        "amuleto-da-casca",
+        "talisma-do-folego",
+        "semente-do-retorno",
+        "pingente-da-vereda",
+        "no-da-persistencia",
+        "olho-de-ambar"
+      ],
+      "sha256": "df8372bfc84290c5bc5b4188c3eb6bae69ab50d04edc36d30d9e6a36c025a9fa"
+    },
+    "accessories-b": {
+      "file": "art/equipment-v123/accessories-b-v1.png",
+      "size": [
+        1262,
+        1246
+      ],
+      "rows": [
+        0,
+        319,
+        613,
+        925,
+        1246
+      ],
+      "items": [
+        "medalhao-da-cadencia",
+        "sino-de-ferro",
+        "semente-venenosa",
+        "pingente-da-brasa",
+        "olho-da-fenda",
+        "no-do-invocador",
+        "pingente-do-eco",
+        "amuleto-do-equilibrio",
+        "medalhao-do-rei-gelatinoso",
+        "espada-do-sentinela",
+        "botas-da-matriarca",
+        "wand-do-eco-profundo",
+        "capuz-do-corvo-antigo",
+        "rod-do-vigia-funebre",
+        "colar-do-comandante",
+        "arco-do-coracao-igneo"
+      ],
+      "sha256": "95443a09cf70a9e3f32ff8ece0bd81efce262ef4ee51eb62488a93689bc2ec59"
+    }
+  },
+  "items": {
+    "touca-remendada": {
+      "atlas": "basic-a",
+      "rect": [
+        61,
+        85,
+        233,
+        222
+      ],
+      "cell": [
+        0,
+        0,
+        321,
+        336
+      ],
+      "margin": 30,
+      "index": 0,
+      "name": "Touca Remendada"
+    },
+    "gibao-remendado": {
+      "atlas": "basic-a",
+      "rect": [
+        348,
+        62,
+        269,
+        253
+      ],
+      "cell": [
+        321,
+        0,
+        639,
+        336
+      ],
+      "margin": 24,
+      "index": 1,
+      "name": "Gibão Remendado"
+    },
+    "calcas-remendadas": {
+      "atlas": "basic-a",
+      "rect": [
+        662,
+        60,
+        222,
+        258
+      ],
+      "cell": [
+        639,
+        0,
+        921,
+        336
+      ],
+      "margin": 21,
+      "index": 2,
+      "name": "Calças Remendadas"
+    },
+    "botas-gastas": {
+      "atlas": "basic-a",
+      "rect": [
+        951,
+        98,
+        248,
+        209
+      ],
+      "cell": [
+        921,
+        0,
+        1262,
+        336
+      ],
+      "margin": 32,
+      "index": 3,
+      "name": "Botas Gastas"
+    },
+    "capuz-de-couro": {
+      "atlas": "basic-a",
+      "rect": [
+        69,
+        364,
+        223,
+        244
+      ],
+      "cell": [
+        0,
+        336,
+        327,
+        630
+      ],
+      "margin": 25,
+      "index": 4,
+      "name": "Capuz de Couro"
+    },
+    "armadura-de-couro": {
+      "atlas": "basic-a",
+      "rect": [
+        362,
+        355,
+        240,
+        256
+      ],
+      "cell": [
+        327,
+        336,
+        634,
+        630
+      ],
+      "margin": 22,
+      "index": 5,
+      "name": "Armadura de Couro"
+    },
+    "calcas-de-couro": {
+      "atlas": "basic-a",
+      "rect": [
+        667,
+        355,
+        214,
+        255
+      ],
+      "cell": [
+        634,
+        336,
+        923,
+        630
+      ],
+      "margin": 22,
+      "index": 6,
+      "name": "Calças de Couro"
+    },
+    "botas-de-couro": {
+      "atlas": "basic-a",
+      "rect": [
+        955,
+        375,
+        240,
+        241
+      ],
+      "cell": [
+        923,
+        336,
+        1262,
+        630
+      ],
+      "margin": 17,
+      "index": 7,
+      "name": "Botas de Couro"
+    },
+    "elmo-de-ferro": {
+      "atlas": "basic-a",
+      "rect": [
+        69,
+        651,
+        207,
+        256
+      ],
+      "cell": [
+        0,
+        630,
+        314,
+        924
+      ],
+      "margin": 20,
+      "index": 8,
+      "name": "Elmo de Ferro"
+    },
+    "armadura-de-ferro": {
+      "atlas": "basic-a",
+      "rect": [
+        353,
+        644,
+        253,
+        268
+      ],
+      "cell": [
+        314,
+        630,
+        634,
+        924
+      ],
+      "margin": 15,
+      "index": 9,
+      "name": "Armadura de Ferro"
+    },
+    "calcas-de-malha": {
+      "atlas": "basic-a",
+      "rect": [
+        663,
+        644,
+        218,
+        264
+      ],
+      "cell": [
+        634,
+        630,
+        921,
+        924
+      ],
+      "margin": 17,
+      "index": 10,
+      "name": "Calças de Malha"
+    },
+    "botas-reforcadas": {
+      "atlas": "basic-a",
+      "rect": [
+        951,
+        671,
+        247,
+        235
+      ],
+      "cell": [
+        921,
+        630,
+        1262,
+        924
+      ],
+      "margin": 21,
+      "index": 11,
+      "name": "Botas Reforçadas"
+    },
+    "elmo-de-aco": {
+      "atlas": "basic-a",
+      "rect": [
+        70,
+        945,
+        206,
+        258
+      ],
+      "cell": [
+        0,
+        924,
+        305,
+        1246
+      ],
+      "margin": 24,
+      "index": 12,
+      "name": "Elmo de Aço"
+    },
+    "armadura-de-aco": {
+      "atlas": "basic-a",
+      "rect": [
+        335,
+        945,
+        283,
+        264
+      ],
+      "cell": [
+        305,
+        924,
+        642,
+        1246
+      ],
+      "margin": 24,
+      "index": 13,
+      "name": "Armadura de Aço"
+    },
+    "grevas-de-aco": {
+      "atlas": "basic-a",
+      "rect": [
+        666,
+        937,
+        211,
+        266
+      ],
+      "cell": [
+        642,
+        924,
+        923,
+        1246
+      ],
+      "margin": 16,
+      "index": 14,
+      "name": "Grevas de Aço"
+    },
+    "botas-de-aco": {
+      "atlas": "basic-a",
+      "rect": [
+        954,
+        968,
+        244,
+        233
+      ],
+      "cell": [
+        923,
+        924,
+        1262,
+        1246
+      ],
+      "margin": 34,
+      "index": 15,
+      "name": "Botas de Aço"
+    },
+    "elmo-temperado": {
+      "atlas": "basic-b",
+      "rect": [
+        74,
+        83,
+        206,
+        244
+      ],
+      "cell": [
+        0,
+        0,
+        317,
+        343
+      ],
+      "margin": 19,
+      "index": 16,
+      "name": "Elmo Temperado"
+    },
+    "armadura-temperada": {
+      "atlas": "basic-b",
+      "rect": [
+        354,
+        71,
+        254,
+        253
+      ],
+      "cell": [
+        317,
+        0,
+        642,
+        343
+      ],
+      "margin": 22,
+      "index": 17,
+      "name": "Armadura Temperada"
+    },
+    "grevas-temperadas": {
+      "atlas": "basic-b",
+      "rect": [
+        677,
+        67,
+        195,
+        257
+      ],
+      "cell": [
+        642,
+        0,
+        920,
+        343
+      ],
+      "margin": 22,
+      "index": 18,
+      "name": "Grevas Temperadas"
+    },
+    "botas-temperadas": {
+      "atlas": "basic-b",
+      "rect": [
+        949,
+        98,
+        247,
+        226
+      ],
+      "cell": [
+        920,
+        0,
+        1262,
+        343
+      ],
+      "margin": 22,
+      "index": 19,
+      "name": "Botas Temperadas"
+    },
+    "elmo-de-prata-trabalhada": {
+      "atlas": "basic-b",
+      "rect": [
+        77,
+        369,
+        203,
+        246
+      ],
+      "cell": [
+        0,
+        343,
+        313,
+        632
+      ],
+      "margin": 20,
+      "index": 20,
+      "name": "Elmo de Prata Trabalhada"
+    },
+    "armadura-de-prata-trabalhada": {
+      "atlas": "basic-b",
+      "rect": [
+        346,
+        360,
+        266,
+        256
+      ],
+      "cell": [
+        313,
+        343,
+        645,
+        632
+      ],
+      "margin": 19,
+      "index": 21,
+      "name": "Armadura de Prata Trabalhada"
+    },
+    "grevas-de-prata-trabalhada": {
+      "atlas": "basic-b",
+      "rect": [
+        679,
+        360,
+        187,
+        252
+      ],
+      "cell": [
+        645,
+        343,
+        922,
+        632
+      ],
+      "margin": 20,
+      "index": 22,
+      "name": "Grevas de Prata Trabalhada"
+    },
+    "botas-de-prata-trabalhada": {
+      "atlas": "basic-b",
+      "rect": [
+        953,
+        374,
+        243,
+        244
+      ],
+      "cell": [
+        922,
+        343,
+        1262,
+        632
+      ],
+      "margin": 17,
+      "index": 23,
+      "name": "Botas de Prata Trabalhada"
+    },
+    "elmo-de-liga-antiga": {
+      "atlas": "basic-b",
+      "rect": [
+        70,
+        654,
+        210,
+        256
+      ],
+      "cell": [
+        0,
+        632,
+        312,
+        926
+      ],
+      "margin": 19,
+      "index": 24,
+      "name": "Elmo de Liga Antiga"
+    },
+    "armadura-de-liga-antiga": {
+      "atlas": "basic-b",
+      "rect": [
+        344,
+        649,
+        268,
+        260
+      ],
+      "cell": [
+        312,
+        632,
+        642,
+        926
+      ],
+      "margin": 20,
+      "index": 25,
+      "name": "Armadura de Liga Antiga"
+    },
+    "grevas-de-liga-antiga": {
+      "atlas": "basic-b",
+      "rect": [
+        673,
+        647,
+        200,
+        260
+      ],
+      "cell": [
+        642,
+        632,
+        921,
+        926
+      ],
+      "margin": 18,
+      "index": 26,
+      "name": "Grevas de Liga Antiga"
+    },
+    "botas-de-liga-antiga": {
+      "atlas": "basic-b",
+      "rect": [
+        950,
+        670,
+        244,
+        238
+      ],
+      "cell": [
+        921,
+        632,
+        1262,
+        926
+      ],
+      "margin": 21,
+      "index": 27,
+      "name": "Botas de Liga Antiga"
+    },
+    "elmo-de-obsidiana-forjada": {
+      "atlas": "basic-b",
+      "rect": [
+        73,
+        943,
+        206,
+        257
+      ],
+      "cell": [
+        0,
+        926,
+        308,
+        1246
+      ],
+      "margin": 20,
+      "index": 28,
+      "name": "Elmo de Obsidiana Forjada"
+    },
+    "armadura-de-obsidiana-forjada": {
+      "atlas": "basic-b",
+      "rect": [
+        337,
+        945,
+        279,
+        262
+      ],
+      "cell": [
+        308,
+        926,
+        645,
+        1246
+      ],
+      "margin": 22,
+      "index": 29,
+      "name": "Armadura de Obsidiana Forjada"
+    },
+    "grevas-de-obsidiana-forjada": {
+      "atlas": "basic-b",
+      "rect": [
+        675,
+        943,
+        195,
+        255
+      ],
+      "cell": [
+        645,
+        926,
+        923,
+        1246
+      ],
+      "margin": 20,
+      "index": 30,
+      "name": "Grevas de Obsidiana Forjada"
+    },
+    "botas-de-obsidiana-forjada": {
+      "atlas": "basic-b",
+      "rect": [
+        954,
+        968,
+        240,
+        233
+      ],
+      "cell": [
+        923,
+        926,
+        1262,
+        1246
+      ],
+      "margin": 34,
+      "index": 31,
+      "name": "Botas de Obsidiana Forjada"
+    },
+    "elmo-do-vigia": {
+      "atlas": "sets-a",
+      "rect": [
+        69,
+        64,
+        218,
+        260
+      ],
+      "cell": [
+        0,
+        0,
+        310,
+        338
+      ],
+      "margin": 17,
+      "index": 32,
+      "name": "Elmo do Vigia"
+    },
+    "couraca-do-vigia": {
+      "atlas": "sets-a",
+      "rect": [
+        333,
+        54,
+        289,
+        271
+      ],
+      "cell": [
+        310,
+        0,
+        644,
+        338
+      ],
+      "margin": 16,
+      "index": 33,
+      "name": "Couraça do Vigia"
+    },
+    "grevas-do-vigia": {
+      "atlas": "sets-a",
+      "rect": [
+        667,
+        54,
+        207,
+        273
+      ],
+      "cell": [
+        644,
+        0,
+        916,
+        338
+      ],
+      "margin": 14,
+      "index": 34,
+      "name": "Grevas do Vigia"
+    },
+    "botas-do-vigia": {
+      "atlas": "sets-a",
+      "rect": [
+        941,
+        87,
+        258,
+        237
+      ],
+      "cell": [
+        916,
+        0,
+        1262,
+        338
+      ],
+      "margin": 17,
+      "index": 35,
+      "name": "Botas do Vigia"
+    },
+    "capuz-do-batedor": {
+      "atlas": "sets-a",
+      "rect": [
+        62,
+        358,
+        231,
+        263
+      ],
+      "cell": [
+        0,
+        338,
+        322,
+        632
+      ],
+      "margin": 14,
+      "index": 36,
+      "name": "Capuz do Batedor"
+    },
+    "gibao-do-batedor": {
+      "atlas": "sets-a",
+      "rect": [
+        352,
+        349,
+        254,
+        274
+      ],
+      "cell": [
+        322,
+        338,
+        633,
+        632
+      ],
+      "margin": 12,
+      "index": 37,
+      "name": "Gibão do Batedor"
+    },
+    "calcas-do-batedor": {
+      "atlas": "sets-a",
+      "rect": [
+        661,
+        355,
+        221,
+        266
+      ],
+      "cell": [
+        633,
+        338,
+        916,
+        632
+      ],
+      "margin": 14,
+      "index": 38,
+      "name": "Calças do Batedor"
+    },
+    "botas-do-batedor": {
+      "atlas": "sets-a",
+      "rect": [
+        941,
+        371,
+        261,
+        256
+      ],
+      "cell": [
+        916,
+        338,
+        1262,
+        632
+      ],
+      "margin": 8,
+      "index": 39,
+      "name": "Botas do Batedor"
+    },
+    "diadema-de-ambar": {
+      "atlas": "sets-a",
+      "rect": [
+        57,
+        717,
+        236,
+        132
+      ],
+      "cell": [
+        0,
+        632,
+        312,
+        926
+      ],
+      "margin": 22,
+      "index": 40,
+      "name": "Diadema de Âmbar"
+    },
+    "manto-de-ambar": {
+      "atlas": "sets-a",
+      "rect": [
+        331,
+        637,
+        286,
+        283
+      ],
+      "cell": [
+        312,
+        632,
+        638,
+        926
+      ],
+      "margin": 8,
+      "index": 41,
+      "name": "Manto de Âmbar"
+    },
+    "calcas-de-ambar": {
+      "atlas": "sets-a",
+      "rect": [
+        660,
+        639,
+        224,
+        272
+      ],
+      "cell": [
+        638,
+        632,
+        915,
+        926
+      ],
+      "margin": 10,
+      "index": 42,
+      "name": "Calças de Âmbar"
+    },
+    "botas-de-ambar": {
+      "atlas": "sets-a",
+      "rect": [
+        938,
+        661,
+        263,
+        251
+      ],
+      "cell": [
+        915,
+        632,
+        1262,
+        926
+      ],
+      "margin": 17,
+      "index": 43,
+      "name": "Botas de Âmbar"
+    },
+    "capuz-do-ermitao": {
+      "atlas": "sets-a",
+      "rect": [
+        50,
+        940,
+        243,
+        263
+      ],
+      "cell": [
+        0,
+        926,
+        309,
+        1246
+      ],
+      "margin": 17,
+      "index": 44,
+      "name": "Capuz do Ermitão"
+    },
+    "tunica-do-ermitao": {
+      "atlas": "sets-a",
+      "rect": [
+        325,
+        932,
+        294,
+        275
+      ],
+      "cell": [
+        309,
+        926,
+        637,
+        1246
+      ],
+      "margin": 9,
+      "index": 45,
+      "name": "Túnica do Ermitão"
+    },
+    "calcas-do-ermitao": {
+      "atlas": "sets-a",
+      "rect": [
+        655,
+        934,
+        223,
+        269
+      ],
+      "cell": [
+        637,
+        926,
+        917,
+        1246
+      ],
+      "margin": 11,
+      "index": 46,
+      "name": "Calças do Ermitão"
+    },
+    "botas-do-ermitao": {
+      "atlas": "sets-a",
+      "rect": [
+        943,
+        965,
+        263,
+        235
+      ],
+      "cell": [
+        917,
+        926,
+        1262,
+        1246
+      ],
+      "margin": 29,
+      "index": 47,
+      "name": "Botas do Ermitão"
+    },
+    "chapeu-do-andarilho": {
+      "atlas": "sets-b",
+      "rect": [
+        32,
+        77,
+        294,
+        239
+      ],
+      "cell": [
+        0,
+        0,
+        337,
+        330
+      ],
+      "margin": 14,
+      "index": 48,
+      "name": "Chapéu do Andarilho"
+    },
+    "casaco-do-andarilho": {
+      "atlas": "sets-b",
+      "rect": [
+        349,
+        41,
+        267,
+        284
+      ],
+      "cell": [
+        337,
+        0,
+        640,
+        330
+      ],
+      "margin": 8,
+      "index": 49,
+      "name": "Casaco do Andarilho"
+    },
+    "calcas-do-andarilho": {
+      "atlas": "sets-b",
+      "rect": [
+        665,
+        46,
+        223,
+        278
+      ],
+      "cell": [
+        640,
+        0,
+        922,
+        330
+      ],
+      "margin": 9,
+      "index": 50,
+      "name": "Calças do Andarilho"
+    },
+    "botas-do-andarilho": {
+      "atlas": "sets-b",
+      "rect": [
+        952,
+        81,
+        263,
+        242
+      ],
+      "cell": [
+        922,
+        0,
+        1262,
+        330
+      ],
+      "margin": 10,
+      "index": 51,
+      "name": "Botas do Andarilho"
+    },
+    "mascara-das-cinzas": {
+      "atlas": "sets-b",
+      "rect": [
+        62,
+        354,
+        230,
+        272
+      ],
+      "cell": [
+        0,
+        330,
+        315,
+        631
+      ],
+      "margin": 8,
+      "index": 52,
+      "name": "Máscara das Cinzas"
+    },
+    "vestes-das-cinzas": {
+      "atlas": "sets-b",
+      "rect": [
+        339,
+        335,
+        276,
+        296
+      ],
+      "cell": [
+        315,
+        330,
+        640,
+        631
+      ],
+      "margin": 3,
+      "index": 53,
+      "name": "Vestes das Cinzas"
+    },
+    "calcas-das-cinzas": {
+      "atlas": "sets-b",
+      "rect": [
+        665,
+        346,
+        228,
+        277
+      ],
+      "cell": [
+        640,
+        330,
+        926,
+        631
+      ],
+      "margin": 11,
+      "index": 54,
+      "name": "Calças das Cinzas"
+    },
+    "botas-das-cinzas": {
+      "atlas": "sets-b",
+      "rect": [
+        960,
+        371,
+        241,
+        255
+      ],
+      "cell": [
+        926,
+        330,
+        1262,
+        631
+      ],
+      "margin": 8,
+      "index": 55,
+      "name": "Botas das Cinzas"
+    },
+    "coroa-de-espinhos": {
+      "atlas": "sets-b",
+      "rect": [
+        48,
+        710,
+        259,
+        148
+      ],
+      "cell": [
+        0,
+        631,
+        320,
+        922
+      ],
+      "margin": 16,
+      "index": 56,
+      "name": "Coroa de Espinhos"
+    },
+    "colete-de-espinhos": {
+      "atlas": "sets-b",
+      "rect": [
+        334,
+        632,
+        281,
+        289
+      ],
+      "cell": [
+        320,
+        631,
+        636,
+        922
+      ],
+      "margin": 4,
+      "index": 57,
+      "name": "Colete de Espinhos"
+    },
+    "calcas-de-espinhos": {
+      "atlas": "sets-b",
+      "rect": [
+        656,
+        640,
+        234,
+        272
+      ],
+      "cell": [
+        636,
+        631,
+        922,
+        922
+      ],
+      "margin": 12,
+      "index": 58,
+      "name": "Calças de Espinhos"
+    },
+    "botas-de-espinhos": {
+      "atlas": "sets-b",
+      "rect": [
+        952,
+        665,
+        267,
+        254
+      ],
+      "cell": [
+        922,
+        631,
+        1262,
+        922
+      ],
+      "margin": 6,
+      "index": 59,
+      "name": "Botas de Espinhos"
+    },
+    "elmo-da-brasa": {
+      "atlas": "sets-b",
+      "rect": [
+        59,
+        928,
+        230,
+        289
+      ],
+      "cell": [
+        0,
+        922,
+        306,
+        1246
+      ],
+      "margin": 9,
+      "index": 60,
+      "name": "Elmo da Brasa"
+    },
+    "peitoral-da-brasa": {
+      "atlas": "sets-b",
+      "rect": [
+        322,
+        923,
+        306,
+        294
+      ],
+      "cell": [
+        306,
+        922,
+        642,
+        1246
+      ],
+      "margin": 4,
+      "index": 61,
+      "name": "Peitoral da Brasa"
+    },
+    "calcas-da-brasa": {
+      "atlas": "sets-b",
+      "rect": [
+        656,
+        928,
+        232,
+        288
+      ],
+      "cell": [
+        642,
+        922,
+        921,
+        1246
+      ],
+      "margin": 9,
+      "index": 62,
+      "name": "Calças da Brasa"
+    },
+    "botas-da-brasa": {
+      "atlas": "sets-b",
+      "rect": [
+        950,
+        953,
+        261,
+        260
+      ],
+      "cell": [
+        921,
+        922,
+        1262,
+        1246
+      ],
+      "margin": 32,
+      "index": 63,
+      "name": "Botas da Brasa"
+    },
+    "espada-de-treino": {
+      "atlas": "weapons-a",
+      "rect": [
+        60,
+        72,
+        218,
+        226
+      ],
+      "cell": [
+        0,
+        0,
+        315,
+        315
+      ],
+      "margin": 20,
+      "index": 64,
+      "name": "Espada de Treino"
+    },
+    "espada-de-ferro": {
+      "atlas": "weapons-a",
+      "rect": [
+        353,
+        41,
+        247,
+        261
+      ],
+      "cell": [
+        315,
+        0,
+        631,
+        315
+      ],
+      "margin": 16,
+      "index": 65,
+      "name": "Espada de Ferro"
+    },
+    "espada-de-aco": {
+      "atlas": "weapons-a",
+      "rect": [
+        662,
+        41,
+        250,
+        262
+      ],
+      "cell": [
+        631,
+        0,
+        943,
+        315
+      ],
+      "margin": 15,
+      "index": 66,
+      "name": "Espada de Aço"
+    },
+    "lamina-da-vereda": {
+      "atlas": "weapons-a",
+      "rect": [
+        975,
+        43,
+        256,
+        260
+      ],
+      "cell": [
+        943,
+        0,
+        1262,
+        315
+      ],
+      "margin": 15,
+      "index": 67,
+      "name": "Lâmina da Vereda"
+    },
+    "arco-de-treino": {
+      "atlas": "weapons-a",
+      "rect": [
+        53,
+        344,
+        232,
+        294
+      ],
+      "cell": [
+        0,
+        315,
+        316,
+        649
+      ],
+      "margin": 14,
+      "index": 72,
+      "name": "Arco de Treino"
+    },
+    "arco-de-caca": {
+      "atlas": "weapons-a",
+      "rect": [
+        346,
+        331,
+        258,
+        307
+      ],
+      "cell": [
+        316,
+        315,
+        630,
+        649
+      ],
+      "margin": 14,
+      "index": 73,
+      "name": "Arco de Caça"
+    },
+    "arco-reforcado": {
+      "atlas": "weapons-a",
+      "rect": [
+        656,
+        328,
+        260,
+        313
+      ],
+      "cell": [
+        630,
+        315,
+        942,
+        649
+      ],
+      "margin": 11,
+      "index": 74,
+      "name": "Arco Reforçado"
+    },
+    "arco-de-junco": {
+      "atlas": "weapons-a",
+      "rect": [
+        967,
+        329,
+        254,
+        306
+      ],
+      "cell": [
+        942,
+        315,
+        1262,
+        649
+      ],
+      "margin": 17,
+      "index": 75,
+      "name": "Arco de Junco"
+    },
+    "wand-de-aprendiz": {
+      "atlas": "weapons-a",
+      "rect": [
+        61,
+        675,
+        213,
+        232
+      ],
+      "cell": [
+        0,
+        649,
+        317,
+        919
+      ],
+      "margin": 15,
+      "index": 80,
+      "name": "Wand de Aprendiz"
+    },
+    "wand-de-ambar": {
+      "atlas": "weapons-a",
+      "rect": [
+        360,
+        665,
+        223,
+        242
+      ],
+      "cell": [
+        317,
+        649,
+        627,
+        919
+      ],
+      "margin": 15,
+      "index": 81,
+      "name": "Wand de Âmbar"
+    },
+    "wand-de-quartzo": {
+      "atlas": "weapons-a",
+      "rect": [
+        671,
+        659,
+        221,
+        249
+      ],
+      "cell": [
+        627,
+        649,
+        936,
+        919
+      ],
+      "margin": 13,
+      "index": 82,
+      "name": "Wand de Quartzo"
+    },
+    "wand-de-cobre": {
+      "atlas": "weapons-a",
+      "rect": [
+        980,
+        658,
+        229,
+        251
+      ],
+      "cell": [
+        936,
+        649,
+        1262,
+        919
+      ],
+      "margin": 12,
+      "index": 83,
+      "name": "Wand de Cobre"
+    },
+    "rod-de-galho": {
+      "atlas": "weapons-a",
+      "rect": [
+        59,
+        952,
+        220,
+        243
+      ],
+      "cell": [
+        0,
+        919,
+        319,
+        1246
+      ],
+      "margin": 36,
+      "index": 88,
+      "name": "Rod de Galho"
+    },
+    "rod-de-broto": {
+      "atlas": "weapons-a",
+      "rect": [
+        359,
+        933,
+        238,
+        268
+      ],
+      "cell": [
+        319,
+        919,
+        631,
+        1246
+      ],
+      "margin": 17,
+      "index": 89,
+      "name": "Rod de Broto"
+    },
+    "rod-de-raiz": {
+      "atlas": "weapons-a",
+      "rect": [
+        666,
+        929,
+        237,
+        273
+      ],
+      "cell": [
+        631,
+        919,
+        936,
+        1246
+      ],
+      "margin": 13,
+      "index": 90,
+      "name": "Rod de Raiz"
+    },
+    "rod-de-seiva": {
+      "atlas": "weapons-a",
+      "rect": [
+        969,
+        930,
+        247,
+        269
+      ],
+      "cell": [
+        936,
+        919,
+        1262,
+        1246
+      ],
+      "margin": 14,
+      "index": 91,
+      "name": "Rod de Seiva"
+    },
+    "espada-do-bastiao": {
+      "atlas": "weapons-b",
+      "rect": [
+        42,
+        29,
+        266,
+        270
+      ],
+      "cell": [
+        0,
+        0,
+        327,
+        310
+      ],
+      "margin": 14,
+      "index": 68,
+      "name": "Espada do Bastião"
+    },
+    "lamina-serrilhada": {
+      "atlas": "weapons-b",
+      "rect": [
+        347,
+        29,
+        267,
+        273
+      ],
+      "cell": [
+        327,
+        0,
+        634,
+        310
+      ],
+      "margin": 11,
+      "index": 69,
+      "name": "Lâmina Serrilhada"
+    },
+    "espada-de-prata": {
+      "atlas": "weapons-b",
+      "rect": [
+        654,
+        28,
+        274,
+        273
+      ],
+      "cell": [
+        634,
+        0,
+        949,
+        310
+      ],
+      "margin": 12,
+      "index": 70,
+      "name": "Espada de Prata"
+    },
+    "espada-runica": {
+      "atlas": "weapons-b",
+      "rect": [
+        970,
+        28,
+        266,
+        274
+      ],
+      "cell": [
+        949,
+        0,
+        1262,
+        310
+      ],
+      "margin": 11,
+      "index": 71,
+      "name": "Espada Rúnica"
+    },
+    "arco-de-cerne": {
+      "atlas": "weapons-b",
+      "rect": [
+        44,
+        318,
+        255,
+        328
+      ],
+      "cell": [
+        0,
+        310,
+        319,
+        650
+      ],
+      "margin": 7,
+      "index": 76,
+      "name": "Arco de Cerne"
+    },
+    "arco-da-ventania": {
+      "atlas": "weapons-b",
+      "rect": [
+        340,
+        318,
+        270,
+        326
+      ],
+      "cell": [
+        319,
+        310,
+        629,
+        650
+      ],
+      "margin": 9,
+      "index": 77,
+      "name": "Arco da Ventania"
+    },
+    "arco-da-mira-longa": {
+      "atlas": "weapons-b",
+      "rect": [
+        650,
+        319,
+        269,
+        328
+      ],
+      "cell": [
+        629,
+        310,
+        945,
+        650
+      ],
+      "margin": 6,
+      "index": 78,
+      "name": "Arco da Mira Longa"
+    },
+    "arco-do-eclipse": {
+      "atlas": "weapons-b",
+      "rect": [
+        971,
+        320,
+        258,
+        324
+      ],
+      "cell": [
+        945,
+        310,
+        1262,
+        650
+      ],
+      "margin": 9,
+      "index": 79,
+      "name": "Arco do Eclipse"
+    },
+    "wand-de-obsidiana": {
+      "atlas": "weapons-b",
+      "rect": [
+        53,
+        655,
+        224,
+        261
+      ],
+      "cell": [
+        0,
+        650,
+        319,
+        920
+      ],
+      "margin": 7,
+      "index": 84,
+      "name": "Wand de Obsidiana"
+    },
+    "wand-da-ressonancia": {
+      "atlas": "weapons-b",
+      "rect": [
+        362,
+        653,
+        238,
+        264
+      ],
+      "cell": [
+        319,
+        650,
+        636,
+        920
+      ],
+      "margin": 6,
+      "index": 85,
+      "name": "Wand da Ressonância"
+    },
+    "wand-de-prata": {
+      "atlas": "weapons-b",
+      "rect": [
+        672,
+        655,
+        226,
+        263
+      ],
+      "cell": [
+        636,
+        650,
+        938,
+        920
+      ],
+      "margin": 5,
+      "index": 86,
+      "name": "Wand de Prata"
+    },
+    "wand-runica": {
+      "atlas": "weapons-b",
+      "rect": [
+        979,
+        660,
+        231,
+        256
+      ],
+      "cell": [
+        938,
+        650,
+        1262,
+        920
+      ],
+      "margin": 7,
+      "index": 87,
+      "name": "Wand Rúnica"
+    },
+    "rod-do-brejo": {
+      "atlas": "weapons-b",
+      "rect": [
+        43,
+        929,
+        235,
+        290
+      ],
+      "cell": [
+        0,
+        920,
+        312,
+        1246
+      ],
+      "margin": 12,
+      "index": 92,
+      "name": "Rod do Brejo"
+    },
+    "rod-de-micelio": {
+      "atlas": "weapons-b",
+      "rect": [
+        347,
+        928,
+        253,
+        292
+      ],
+      "cell": [
+        312,
+        920,
+        626,
+        1246
+      ],
+      "margin": 11,
+      "index": 93,
+      "name": "Rod de Micélio"
+    },
+    "rod-do-espinheiro": {
+      "atlas": "weapons-b",
+      "rect": [
+        653,
+        923,
+        254,
+        298
+      ],
+      "cell": [
+        626,
+        920,
+        937,
+        1246
+      ],
+      "margin": 6,
+      "index": 94,
+      "name": "Rod do Espinheiro"
+    },
+    "rod-ancestral": {
+      "atlas": "weapons-b",
+      "rect": [
+        968,
+        924,
+        257,
+        297
+      ],
+      "cell": [
+        937,
+        920,
+        1262,
+        1246
+      ],
+      "margin": 7,
+      "index": 95,
+      "name": "Rod Ancestral"
+    },
+    "flecha-de-madeira": {
+      "atlas": "accessories-a",
+      "rect": [
+        40,
+        47,
+        249,
+        254
+      ],
+      "cell": [
+        0,
+        0,
+        318,
+        317
+      ],
+      "margin": 19,
+      "index": 96,
+      "name": "Flecha de Madeira"
+    },
+    "flecha-de-ferro": {
+      "atlas": "accessories-a",
+      "rect": [
+        348,
+        45,
+        252,
+        257
+      ],
+      "cell": [
+        318,
+        0,
+        626,
+        317
+      ],
+      "margin": 18,
+      "index": 97,
+      "name": "Flecha de Ferro"
+    },
+    "flecha-de-ponta-larga": {
+      "atlas": "accessories-a",
+      "rect": [
+        653,
+        39,
+        264,
+        263
+      ],
+      "cell": [
+        626,
+        0,
+        942,
+        317
+      ],
+      "margin": 18,
+      "index": 98,
+      "name": "Flecha de Ponta Larga"
+    },
+    "flecha-equilibrada": {
+      "atlas": "accessories-a",
+      "rect": [
+        968,
+        41,
+        262,
+        260
+      ],
+      "cell": [
+        942,
+        0,
+        1262,
+        317
+      ],
+      "margin": 19,
+      "index": 99,
+      "name": "Flecha Equilibrada"
+    },
+    "flecha-agulha": {
+      "atlas": "accessories-a",
+      "rect": [
+        43,
+        337,
+        250,
+        259
+      ],
+      "cell": [
+        0,
+        317,
+        320,
+        615
+      ],
+      "margin": 22,
+      "index": 100,
+      "name": "Flecha Agulha"
+    },
+    "flecha-farpada": {
+      "atlas": "accessories-a",
+      "rect": [
+        347,
+        334,
+        254,
+        265
+      ],
+      "cell": [
+        320,
+        317,
+        626,
+        615
+      ],
+      "margin": 19,
+      "index": 101,
+      "name": "Flecha Farpada"
+    },
+    "flecha-do-cacador": {
+      "atlas": "accessories-a",
+      "rect": [
+        652,
+        332,
+        263,
+        267
+      ],
+      "cell": [
+        626,
+        317,
+        939,
+        615
+      ],
+      "margin": 18,
+      "index": 102,
+      "name": "Flecha do Caçador"
+    },
+    "flecha-ressonante": {
+      "atlas": "accessories-a",
+      "rect": [
+        963,
+        334,
+        262,
+        266
+      ],
+      "cell": [
+        939,
+        317,
+        1262,
+        615
+      ],
+      "margin": 18,
+      "index": 103,
+      "name": "Flecha Ressonante"
+    },
+    "medalhao-do-vigor": {
+      "atlas": "accessories-a",
+      "rect": [
+        84,
+        631,
+        172,
+        267
+      ],
+      "cell": [
+        0,
+        615,
+        315,
+        913
+      ],
+      "margin": 18,
+      "index": 104,
+      "name": "Medalhão do Vigor"
+    },
+    "pedra-da-atracao": {
+      "atlas": "accessories-a",
+      "rect": [
+        392,
+        631,
+        170,
+        261
+      ],
+      "cell": [
+        315,
+        615,
+        631,
+        913
+      ],
+      "margin": 19,
+      "index": 105,
+      "name": "Pedra da Atração"
+    },
+    "amuleto-da-casca": {
+      "atlas": "accessories-a",
+      "rect": [
+        695,
+        632,
+        179,
+        268
+      ],
+      "cell": [
+        631,
+        615,
+        946,
+        913
+      ],
+      "margin": 16,
+      "index": 106,
+      "name": "Amuleto da Casca"
+    },
+    "talisma-do-folego": {
+      "atlas": "accessories-a",
+      "rect": [
+        1006,
+        631,
+        172,
+        269
+      ],
+      "cell": [
+        946,
+        615,
+        1262,
+        913
+      ],
+      "margin": 16,
+      "index": 107,
+      "name": "Talismã do Fôlego"
+    },
+    "semente-do-retorno": {
+      "atlas": "accessories-a",
+      "rect": [
+        55,
+        926,
+        217,
+        282
+      ],
+      "cell": [
+        0,
+        913,
+        321,
+        1246
+      ],
+      "margin": 16,
+      "index": 108,
+      "name": "Semente do Retorno"
+    },
+    "pingente-da-vereda": {
+      "atlas": "accessories-a",
+      "rect": [
+        382,
+        926,
+        185,
+        282
+      ],
+      "cell": [
+        321,
+        913,
+        631,
+        1246
+      ],
+      "margin": 16,
+      "index": 109,
+      "name": "Pingente da Vereda"
+    },
+    "no-da-persistencia": {
+      "atlas": "accessories-a",
+      "rect": [
+        695,
+        926,
+        170,
+        282
+      ],
+      "cell": [
+        631,
+        913,
+        931,
+        1246
+      ],
+      "margin": 16,
+      "index": 110,
+      "name": "Nó da Persistência"
+    },
+    "olho-de-ambar": {
+      "atlas": "accessories-a",
+      "rect": [
+        971,
+        926,
+        232,
+        242
+      ],
+      "cell": [
+        931,
+        913,
+        1262,
+        1246
+      ],
+      "margin": 16,
+      "index": 111,
+      "name": "Olho de Âmbar"
+    },
+    "medalhao-da-cadencia": {
+      "atlas": "accessories-b",
+      "rect": [
+        69,
+        25,
+        183,
+        276
+      ],
+      "cell": [
+        0,
+        0,
+        315,
+        319
+      ],
+      "margin": 21,
+      "index": 112,
+      "name": "Medalhão da Cadência"
+    },
+    "sino-de-ferro": {
+      "atlas": "accessories-b",
+      "rect": [
+        388,
+        26,
+        173,
+        265
+      ],
+      "cell": [
+        315,
+        0,
+        631,
+        319
+      ],
+      "margin": 29,
+      "index": 113,
+      "name": "Sino de Ferro"
+    },
+    "semente-venenosa": {
+      "atlas": "accessories-b",
+      "rect": [
+        705,
+        26,
+        177,
+        279
+      ],
+      "cell": [
+        631,
+        0,
+        946,
+        319
+      ],
+      "margin": 17,
+      "index": 114,
+      "name": "Semente Venenosa"
+    },
+    "pingente-da-brasa": {
+      "atlas": "accessories-b",
+      "rect": [
+        1017,
+        25,
+        176,
+        284
+      ],
+      "cell": [
+        946,
+        0,
+        1262,
+        319
+      ],
+      "margin": 13,
+      "index": 115,
+      "name": "Pingente da Brasa"
+    },
+    "olho-da-fenda": {
+      "atlas": "accessories-b",
+      "rect": [
+        44,
+        332,
+        239,
+        265
+      ],
+      "cell": [
+        0,
+        319,
+        326,
+        613
+      ],
+      "margin": 16,
+      "index": 116,
+      "name": "Olho da Fenda"
+    },
+    "no-do-invocador": {
+      "atlas": "accessories-b",
+      "rect": [
+        374,
+        331,
+        202,
+        266
+      ],
+      "cell": [
+        326,
+        319,
+        631,
+        613
+      ],
+      "margin": 15,
+      "index": 117,
+      "name": "Nó do Invocador"
+    },
+    "pingente-do-eco": {
+      "atlas": "accessories-b",
+      "rect": [
+        691,
+        332,
+        198,
+        259
+      ],
+      "cell": [
+        631,
+        319,
+        937,
+        613
+      ],
+      "margin": 16,
+      "index": 118,
+      "name": "Pingente do Eco"
+    },
+    "amuleto-do-equilibrio": {
+      "atlas": "accessories-b",
+      "rect": [
+        983,
+        330,
+        242,
+        270
+      ],
+      "cell": [
+        937,
+        319,
+        1262,
+        613
+      ],
+      "margin": 14,
+      "index": 119,
+      "name": "Amuleto do Equilíbrio"
+    },
+    "medalhao-do-rei-gelatinoso": {
+      "atlas": "accessories-b",
+      "rect": [
+        43,
+        630,
+        236,
+        284
+      ],
+      "cell": [
+        0,
+        613,
+        309,
+        925
+      ],
+      "margin": 14,
+      "index": 120,
+      "name": "Medalhão do Rei Gelatinoso"
+    },
+    "espada-do-sentinela": {
+      "atlas": "accessories-b",
+      "rect": [
+        340,
+        626,
+        273,
+        282
+      ],
+      "cell": [
+        309,
+        613,
+        636,
+        925
+      ],
+      "margin": 16,
+      "index": 121,
+      "name": "Espada do Sentinela"
+    },
+    "botas-da-matriarca": {
+      "atlas": "accessories-b",
+      "rect": [
+        659,
+        644,
+        256,
+        258
+      ],
+      "cell": [
+        636,
+        613,
+        946,
+        925
+      ],
+      "margin": 26,
+      "index": 122,
+      "name": "Botas da Matriarca"
+    },
+    "wand-do-eco-profundo": {
+      "atlas": "accessories-b",
+      "rect": [
+        978,
+        626,
+        268,
+        275
+      ],
+      "cell": [
+        946,
+        613,
+        1262,
+        925
+      ],
+      "margin": 16,
+      "index": 123,
+      "name": "Wand do Eco Profundo"
+    },
+    "capuz-do-corvo-antigo": {
+      "atlas": "accessories-b",
+      "rect": [
+        33,
+        941,
+        262,
+        286
+      ],
+      "cell": [
+        0,
+        925,
+        316,
+        1246
+      ],
+      "margin": 19,
+      "index": 124,
+      "name": "Capuz do Corvo Antigo"
+    },
+    "rod-do-vigia-funebre": {
+      "atlas": "accessories-b",
+      "rect": [
+        337,
+        936,
+        277,
+        289
+      ],
+      "cell": [
+        316,
+        925,
+        649,
+        1246
+      ],
+      "margin": 14,
+      "index": 125,
+      "name": "Rod do Vigia Fúnebre"
+    },
+    "colar-do-comandante": {
+      "atlas": "accessories-b",
+      "rect": [
+        698,
+        938,
+        185,
+        288
+      ],
+      "cell": [
+        649,
+        925,
+        935,
+        1246
+      ],
+      "margin": 16,
+      "index": 126,
+      "name": "Colar do Comandante"
+    },
+    "arco-do-coracao-igneo": {
+      "atlas": "accessories-b",
+      "rect": [
+        978,
+        938,
+        259,
+        287
+      ],
+      "cell": [
+        935,
+        925,
+        1262,
+        1246
+      ],
+      "margin": 16,
+      "index": 127,
+      "name": "Arco do Coração Ígneo"
+    }
+  }
+}

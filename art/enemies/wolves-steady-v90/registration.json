@@ -1,0 +1,566 @@
+{
+  "version": 90,
+  "alphaCut": 145,
+  "runStride": 140,
+  "frames": 8,
+  "families": [
+    {
+      "id": "gray",
+      "sheet": "art/enemies/wolves-steady-v90/gray/run.png",
+      "referenceWidth": 391.2911392405063,
+      "scaleMethod": "one fixed scale per atlas; translated on thorax landmark",
+      "playbackOrder": [
+        0,
+        5,
+        7,
+        1,
+        2,
+        4,
+        3,
+        6
+      ],
+      "nose0": [
+        222,
+        328
+      ],
+      "noseTarget": [
+        0.15639542195950185,
+        50.72456294805685
+      ],
+      "frames": [
+        {
+          "rect": [
+            154,
+            14,
+            137,
+            377
+          ],
+          "anchor": [
+            221.52190513413643,
+            172.9369373170161
+          ],
+          "opaquePixels": 31972,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            222,
+            195
+          ],
+          "rawFrame": 0,
+          "matchCostPerSample": 0.0
+        },
+        {
+          "rect": [
+            597,
+            458,
+            137,
+            365
+          ],
+          "anchor": [
+            665.5219051341364,
+            614.9369373170161
+          ],
+          "opaquePixels": 31925,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            666,
+            637
+          ],
+          "rawFrame": 5,
+          "matchCostPerSample": 335.94545454545454
+        },
+        {
+          "rect": [
+            1484,
+            459,
+            137,
+            334
+          ],
+          "anchor": [
+            1552.5219051341364,
+            614.9369373170161
+          ],
+          "opaquePixels": 30853,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1553,
+            637
+          ],
+          "rawFrame": 7,
+          "matchCostPerSample": 373.5030303030303
+        },
+        {
+          "rect": [
+            597,
+            14,
+            137,
+            366
+          ],
+          "anchor": [
+            665.5219051341364,
+            172.9369373170161
+          ],
+          "opaquePixels": 32044,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            666,
+            195
+          ],
+          "rawFrame": 1,
+          "matchCostPerSample": 221.94545454545454
+        },
+        {
+          "rect": [
+            1041,
+            14,
+            137,
+            377
+          ],
+          "anchor": [
+            1108.5219051341364,
+            172.9369373170161
+          ],
+          "opaquePixels": 31725,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1109,
+            195
+          ],
+          "rawFrame": 2,
+          "matchCostPerSample": 198.5151515151515
+        },
+        {
+          "rect": [
+            154,
+            458,
+            137,
+            376
+          ],
+          "anchor": [
+            220.52190513413643,
+            614.9369373170161
+          ],
+          "opaquePixels": 32094,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            221,
+            637
+          ],
+          "rawFrame": 4,
+          "matchCostPerSample": 254.0848484848485
+        },
+        {
+          "rect": [
+            1484,
+            14,
+            137,
+            336
+          ],
+          "anchor": [
+            1551.5219051341364,
+            171.9369373170161
+          ],
+          "opaquePixels": 30605,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1552,
+            194
+          ],
+          "rawFrame": 3,
+          "matchCostPerSample": 352.8363636363636
+        },
+        {
+          "rect": [
+            1041,
+            459,
+            136,
+            378
+          ],
+          "anchor": [
+            1108.5219051341364,
+            614.9369373170161
+          ],
+          "opaquePixels": 31687,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1109,
+            637
+          ],
+          "rawFrame": 6,
+          "matchCostPerSample": 309.95151515151514
+        }
+      ]
+    },
+    {
+      "id": "white",
+      "sheet": "art/enemies/wolves-steady-v90/white/run.png",
+      "referenceWidth": 357.58730158730157,
+      "scaleMethod": "one fixed scale per atlas; translated on thorax landmark",
+      "playbackOrder": [
+        0,
+        5,
+        7,
+        1,
+        2,
+        4,
+        3,
+        6
+      ],
+      "nose0": [
+        221,
+        325
+      ],
+      "noseTarget": [
+        -0.10976697513657996,
+        53.51861969004349
+      ],
+      "frames": [
+        {
+          "rect": [
+            142,
+            14,
+            156,
+            378
+          ],
+          "anchor": [
+            221.30665059720695,
+            175.48766562781503
+          ],
+          "opaquePixels": 35699,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            221,
+            196
+          ],
+          "rawFrame": 0,
+          "matchCostPerSample": 0.0
+        },
+        {
+          "rect": [
+            588,
+            458,
+            155,
+            368
+          ],
+          "anchor": [
+            665.306650597207,
+            621.487665627815
+          ],
+          "opaquePixels": 35855,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            665,
+            642
+          ],
+          "rawFrame": 5,
+          "matchCostPerSample": 614.060606060606
+        },
+        {
+          "rect": [
+            1474,
+            458,
+            155,
+            340
+          ],
+          "anchor": [
+            1552.306650597207,
+            619.487665627815
+          ],
+          "opaquePixels": 35030,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1552,
+            640
+          ],
+          "rawFrame": 7,
+          "matchCostPerSample": 464.3636363636364
+        },
+        {
+          "rect": [
+            587,
+            13,
+            155,
+            368
+          ],
+          "anchor": [
+            665.306650597207,
+            176.48766562781503
+          ],
+          "opaquePixels": 35694,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            665,
+            197
+          ],
+          "rawFrame": 1,
+          "matchCostPerSample": 425.42424242424244
+        },
+        {
+          "rect": [
+            1031,
+            14,
+            154,
+            381
+          ],
+          "anchor": [
+            1109.306650597207,
+            175.48766562781503
+          ],
+          "opaquePixels": 35745,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1109,
+            196
+          ],
+          "rawFrame": 2,
+          "matchCostPerSample": 389.8787878787879
+        },
+        {
+          "rect": [
+            143,
+            458,
+            156,
+            378
+          ],
+          "anchor": [
+            221.30665059720695,
+            620.487665627815
+          ],
+          "opaquePixels": 36004,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            221,
+            641
+          ],
+          "rawFrame": 4,
+          "matchCostPerSample": 281.4787878787879
+        },
+        {
+          "rect": [
+            1475,
+            14,
+            153,
+            340
+          ],
+          "anchor": [
+            1551.306650597207,
+            175.48766562781503
+          ],
+          "opaquePixels": 34619,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1551,
+            196
+          ],
+          "rawFrame": 3,
+          "matchCostPerSample": 526.4060606060606
+        },
+        {
+          "rect": [
+            1030,
+            458,
+            155,
+            383
+          ],
+          "anchor": [
+            1109.306650597207,
+            620.487665627815
+          ],
+          "opaquePixels": 36093,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1109,
+            641
+          ],
+          "rawFrame": 6,
+          "matchCostPerSample": 478.08484848484846
+        }
+      ]
+    },
+    {
+      "id": "black",
+      "sheet": "art/enemies/wolves-steady-v90/black/run.png",
+      "referenceWidth": 382.4390243902439,
+      "scaleMethod": "one fixed scale per atlas; translated on thorax landmark",
+      "playbackOrder": [
+        0,
+        5,
+        7,
+        1,
+        2,
+        4,
+        3,
+        6
+      ],
+      "nose0": [
+        221,
+        323
+      ],
+      "noseTarget": [
+        -0.04746297645058917,
+        51.734522942461766
+      ],
+      "frames": [
+        {
+          "rect": [
+            153,
+            13,
+            137,
+            379
+          ],
+          "anchor": [
+            221.1418101125658,
+            168.4273399889862
+          ],
+          "opaquePixels": 32328,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            221,
+            195
+          ],
+          "rawFrame": 0,
+          "matchCostPerSample": 0.0
+        },
+        {
+          "rect": [
+            596,
+            458,
+            139,
+            367
+          ],
+          "anchor": [
+            665.1418101125657,
+            611.4273399889862
+          ],
+          "opaquePixels": 32954,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            665,
+            638
+          ],
+          "rawFrame": 5,
+          "matchCostPerSample": 305.55151515151516
+        },
+        {
+          "rect": [
+            1484,
+            458,
+            139,
+            337
+          ],
+          "anchor": [
+            1553.1418101125657,
+            611.4273399889862
+          ],
+          "opaquePixels": 32130,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1553,
+            638
+          ],
+          "rawFrame": 7,
+          "matchCostPerSample": 323.6424242424242
+        },
+        {
+          "rect": [
+            597,
+            12,
+            137,
+            367
+          ],
+          "anchor": [
+            665.1418101125657,
+            168.4273399889862
+          ],
+          "opaquePixels": 32488,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            665,
+            195
+          ],
+          "rawFrame": 1,
+          "matchCostPerSample": 232.0909090909091
+        },
+        {
+          "rect": [
+            1040,
+            13,
+            138,
+            380
+          ],
+          "anchor": [
+            1108.1418101125657,
+            168.4273399889862
+          ],
+          "opaquePixels": 32292,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1108,
+            195
+          ],
+          "rawFrame": 2,
+          "matchCostPerSample": 209.8909090909091
+        },
+        {
+          "rect": [
+            153,
+            458,
+            138,
+            378
+          ],
+          "anchor": [
+            221.1418101125658,
+            612.4273399889862
+          ],
+          "opaquePixels": 32953,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            221,
+            639
+          ],
+          "rawFrame": 4,
+          "matchCostPerSample": 227.8969696969697
+        },
+        {
+          "rect": [
+            1485,
+            13,
+            136,
+            338
+          ],
+          "anchor": [
+            1552.1418101125657,
+            168.4273399889862
+          ],
+          "opaquePixels": 31257,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1552,
+            195
+          ],
+          "rawFrame": 3,
+          "matchCostPerSample": 349.3333333333333
+        },
+        {
+          "rect": [
+            1040,
+            458,
+            138,
+            381
+          ],
+          "anchor": [
+            1109.1418101125657,
+            612.4273399889862
+          ],
+          "opaquePixels": 32758,
+          "edgeClipped": false,
+          "bodyLandmark": [
+            1109,
+            639
+          ],
+          "rawFrame": 6,
+          "matchCostPerSample": 311.2060606060606
+        }
+      ]
+    }
+  ]
+}

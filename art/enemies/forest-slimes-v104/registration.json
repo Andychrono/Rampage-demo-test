@@ -1,0 +1,2057 @@
+{
+  "version": 104,
+  "families": {
+    "sap": {
+      "sheet": "art/enemies/forest-slimes-v104/sap.png",
+      "frames": [
+        {
+          "rect": [
+            17,
+            50,
+            191,
+            150
+          ],
+          "anchor": [
+            112.0,
+            124.5
+          ],
+          "width": 187,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            238,
+            51,
+            192,
+            154
+          ],
+          "anchor": [
+            333.5,
+            127.5
+          ],
+          "width": 188,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            456,
+            51,
+            199,
+            162
+          ],
+          "anchor": [
+            555.0,
+            131.5
+          ],
+          "width": 195,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            677,
+            53,
+            199,
+            165
+          ],
+          "anchor": [
+            776.0,
+            135.0
+          ],
+          "width": 195,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            11,
+            276,
+            201,
+            165
+          ],
+          "anchor": [
+            111.0,
+            358.0
+          ],
+          "width": 197,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            234,
+            275,
+            199,
+            163
+          ],
+          "anchor": [
+            333.0,
+            356.0
+          ],
+          "width": 195,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            458,
+            275,
+            198,
+            156
+          ],
+          "anchor": [
+            556.5,
+            352.5
+          ],
+          "width": 194,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            681,
+            277,
+            197,
+            149
+          ],
+          "anchor": [
+            779.0,
+            351.0
+          ],
+          "width": 193,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            12,
+            495,
+            201,
+            155
+          ],
+          "anchor": [
+            112.0,
+            572.0
+          ],
+          "width": 197,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            242,
+            491,
+            190,
+            159
+          ],
+          "anchor": [
+            336.5,
+            570.0
+          ],
+          "width": 186,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            459,
+            494,
+            193,
+            155
+          ],
+          "anchor": [
+            555.0,
+            571.0
+          ],
+          "width": 189,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            684,
+            497,
+            188,
+            146
+          ],
+          "anchor": [
+            777.5,
+            569.5
+          ],
+          "width": 184,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            16,
+            715,
+            192,
+            150
+          ],
+          "anchor": [
+            111.5,
+            789.5
+          ],
+          "width": 188,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            237,
+            720,
+            193,
+            144
+          ],
+          "anchor": [
+            333.0,
+            791.5
+          ],
+          "width": 189,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            457,
+            723,
+            198,
+            142
+          ],
+          "anchor": [
+            555.5,
+            793.5
+          ],
+          "width": 194,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            679,
+            723,
+            195,
+            143
+          ],
+          "anchor": [
+            776.0,
+            794.0
+          ],
+          "width": 191,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            17,
+            937,
+            190,
+            148
+          ],
+          "anchor": [
+            111.5,
+            1010.5
+          ],
+          "width": 186,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            235,
+            948,
+            200,
+            139
+          ],
+          "anchor": [
+            334.5,
+            1017.0
+          ],
+          "width": 196,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            451,
+            956,
+            209,
+            130
+          ],
+          "anchor": [
+            555.0,
+            1020.5
+          ],
+          "width": 205,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            676,
+            965,
+            205,
+            117
+          ],
+          "anchor": [
+            778.0,
+            1023.0
+          ],
+          "width": 201,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            14,
+            1166,
+            199,
+            140
+          ],
+          "anchor": [
+            113.0,
+            1235.5
+          ],
+          "width": 195,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            236,
+            1149,
+            191,
+            155
+          ],
+          "anchor": [
+            331.0,
+            1226.0
+          ],
+          "width": 187,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            467,
+            1138,
+            175,
+            164
+          ],
+          "anchor": [
+            554.0,
+            1219.5
+          ],
+          "width": 171,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            693,
+            1129,
+            168,
+            172
+          ],
+          "anchor": [
+            776.5,
+            1214.5
+          ],
+          "width": 164,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            27,
+            1352,
+            169,
+            164
+          ],
+          "anchor": [
+            111.0,
+            1433.5
+          ],
+          "width": 165,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            248,
+            1346,
+            172,
+            163
+          ],
+          "anchor": [
+            333.5,
+            1427.0
+          ],
+          "width": 168,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            467,
+            1352,
+            180,
+            163
+          ],
+          "anchor": [
+            556.5,
+            1433.0
+          ],
+          "width": 176,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            680,
+            1361,
+            197,
+            159
+          ],
+          "anchor": [
+            778.0,
+            1440.0
+          ],
+          "width": 193,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            12,
+            1591,
+            201,
+            159
+          ],
+          "anchor": [
+            112.0,
+            1670.0
+          ],
+          "width": 197,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            234,
+            1595,
+            198,
+            154
+          ],
+          "anchor": [
+            332.5,
+            1671.5
+          ],
+          "width": 194,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            461,
+            1600,
+            190,
+            148
+          ],
+          "anchor": [
+            555.5,
+            1673.5
+          ],
+          "width": 186,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            682,
+            1604,
+            190,
+            146
+          ],
+          "anchor": [
+            776.5,
+            1676.5
+          ],
+          "width": 186,
+          "edgeClipped": false
+        }
+      ],
+      "referenceWidth": 197
+    },
+    "moss": {
+      "sheet": "art/enemies/forest-slimes-v104/moss.png",
+      "frames": [
+        {
+          "rect": [
+            17,
+            51,
+            193,
+            154
+          ],
+          "anchor": [
+            113.0,
+            127.5
+          ],
+          "width": 189,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            242,
+            50,
+            191,
+            158
+          ],
+          "anchor": [
+            337.0,
+            128.5
+          ],
+          "width": 187,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            457,
+            49,
+            201,
+            160
+          ],
+          "anchor": [
+            557.0,
+            128.5
+          ],
+          "width": 197,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            680,
+            47,
+            200,
+            161
+          ],
+          "anchor": [
+            779.5,
+            127.0
+          ],
+          "width": 196,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            11,
+            270,
+            204,
+            163
+          ],
+          "anchor": [
+            112.5,
+            351.0
+          ],
+          "width": 200,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            232,
+            270,
+            204,
+            163
+          ],
+          "anchor": [
+            333.5,
+            351.0
+          ],
+          "width": 200,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            453,
+            267,
+            207,
+            165
+          ],
+          "anchor": [
+            556.0,
+            349.0
+          ],
+          "width": 203,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            678,
+            266,
+            200,
+            161
+          ],
+          "anchor": [
+            777.5,
+            346.0
+          ],
+          "width": 196,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            15,
+            496,
+            197,
+            152
+          ],
+          "anchor": [
+            113.0,
+            571.5
+          ],
+          "width": 193,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            237,
+            492,
+            197,
+            160
+          ],
+          "anchor": [
+            335.0,
+            571.5
+          ],
+          "width": 193,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            457,
+            493,
+            198,
+            158
+          ],
+          "anchor": [
+            555.5,
+            571.5
+          ],
+          "width": 194,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            683,
+            493,
+            193,
+            157
+          ],
+          "anchor": [
+            779.0,
+            571.0
+          ],
+          "width": 189,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            15,
+            718,
+            194,
+            151
+          ],
+          "anchor": [
+            111.5,
+            793.0
+          ],
+          "width": 190,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            237,
+            717,
+            194,
+            152
+          ],
+          "anchor": [
+            333.5,
+            792.5
+          ],
+          "width": 190,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            460,
+            718,
+            194,
+            151
+          ],
+          "anchor": [
+            556.5,
+            793.0
+          ],
+          "width": 190,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            684,
+            718,
+            191,
+            151
+          ],
+          "anchor": [
+            779.0,
+            793.0
+          ],
+          "width": 187,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            16,
+            943,
+            196,
+            143
+          ],
+          "anchor": [
+            113.5,
+            1014.0
+          ],
+          "width": 192,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            232,
+            949,
+            204,
+            138
+          ],
+          "anchor": [
+            333.5,
+            1017.5
+          ],
+          "width": 200,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            452,
+            954,
+            210,
+            132
+          ],
+          "anchor": [
+            556.5,
+            1019.5
+          ],
+          "width": 206,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            675,
+            955,
+            206,
+            132
+          ],
+          "anchor": [
+            777.5,
+            1020.5
+          ],
+          "width": 202,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            20,
+            1156,
+            181,
+            149
+          ],
+          "anchor": [
+            110.0,
+            1230.0
+          ],
+          "width": 177,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            249,
+            1142,
+            173,
+            159
+          ],
+          "anchor": [
+            335.0,
+            1221.0
+          ],
+          "width": 169,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            472,
+            1129,
+            170,
+            169
+          ],
+          "anchor": [
+            556.5,
+            1213.0
+          ],
+          "width": 166,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            694,
+            1123,
+            169,
+            166
+          ],
+          "anchor": [
+            778.0,
+            1205.5
+          ],
+          "width": 165,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            32,
+            1341,
+            165,
+            168
+          ],
+          "anchor": [
+            114.0,
+            1424.5
+          ],
+          "width": 161,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            244,
+            1344,
+            176,
+            160
+          ],
+          "anchor": [
+            331.5,
+            1423.5
+          ],
+          "width": 172,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            463,
+            1354,
+            184,
+            157
+          ],
+          "anchor": [
+            554.5,
+            1432.0
+          ],
+          "width": 180,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            677,
+            1366,
+            201,
+            147
+          ],
+          "anchor": [
+            777.0,
+            1439.0
+          ],
+          "width": 197,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            9,
+            1596,
+            206,
+            148
+          ],
+          "anchor": [
+            111.5,
+            1669.5
+          ],
+          "width": 202,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            232,
+            1600,
+            204,
+            146
+          ],
+          "anchor": [
+            333.5,
+            1672.5
+          ],
+          "width": 200,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            455,
+            1603,
+            201,
+            148
+          ],
+          "anchor": [
+            555.0,
+            1676.5
+          ],
+          "width": 197,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            681,
+            1604,
+            195,
+            148
+          ],
+          "anchor": [
+            778.0,
+            1677.5
+          ],
+          "width": 191,
+          "edgeClipped": false
+        }
+      ],
+      "referenceWidth": 203
+    },
+    "fungal": {
+      "sheet": "art/enemies/forest-slimes-v104/fungal.png",
+      "frames": [
+        {
+          "rect": [
+            22,
+            50,
+            184,
+            153
+          ],
+          "anchor": [
+            113.5,
+            126.0
+          ],
+          "width": 180,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            243,
+            49,
+            185,
+            155
+          ],
+          "anchor": [
+            335.0,
+            126.0
+          ],
+          "width": 181,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            464,
+            48,
+            186,
+            162
+          ],
+          "anchor": [
+            556.5,
+            128.5
+          ],
+          "width": 182,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            686,
+            50,
+            185,
+            161
+          ],
+          "anchor": [
+            778.0,
+            130.0
+          ],
+          "width": 181,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            16,
+            272,
+            194,
+            159
+          ],
+          "anchor": [
+            112.5,
+            351.0
+          ],
+          "width": 190,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            234,
+            273,
+            201,
+            159
+          ],
+          "anchor": [
+            334.0,
+            352.0
+          ],
+          "width": 197,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            456,
+            272,
+            202,
+            160
+          ],
+          "anchor": [
+            556.5,
+            351.5
+          ],
+          "width": 198,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            677,
+            273,
+            203,
+            162
+          ],
+          "anchor": [
+            778.0,
+            353.5
+          ],
+          "width": 199,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            11,
+            498,
+            205,
+            157
+          ],
+          "anchor": [
+            113.0,
+            576.0
+          ],
+          "width": 201,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            234,
+            496,
+            202,
+            156
+          ],
+          "anchor": [
+            334.5,
+            573.5
+          ],
+          "width": 198,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            462,
+            496,
+            189,
+            155
+          ],
+          "anchor": [
+            556.0,
+            573.0
+          ],
+          "width": 185,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            685,
+            497,
+            187,
+            152
+          ],
+          "anchor": [
+            778.0,
+            572.5
+          ],
+          "width": 183,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            20,
+            717,
+            188,
+            151
+          ],
+          "anchor": [
+            113.5,
+            792.0
+          ],
+          "width": 184,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            238,
+            719,
+            193,
+            150
+          ],
+          "anchor": [
+            334.0,
+            793.5
+          ],
+          "width": 189,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            461,
+            720,
+            192,
+            147
+          ],
+          "anchor": [
+            556.5,
+            793.0
+          ],
+          "width": 188,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            680,
+            724,
+            197,
+            142
+          ],
+          "anchor": [
+            778.0,
+            794.5
+          ],
+          "width": 193,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            14,
+            944,
+            201,
+            138
+          ],
+          "anchor": [
+            114.0,
+            1012.5
+          ],
+          "width": 197,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            235,
+            943,
+            199,
+            139
+          ],
+          "anchor": [
+            334.0,
+            1012.0
+          ],
+          "width": 195,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            457,
+            945,
+            200,
+            138
+          ],
+          "anchor": [
+            556.5,
+            1013.5
+          ],
+          "width": 196,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            681,
+            943,
+            196,
+            139
+          ],
+          "anchor": [
+            778.5,
+            1012.0
+          ],
+          "width": 192,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            29,
+            1150,
+            175,
+            150
+          ],
+          "anchor": [
+            116.0,
+            1224.5
+          ],
+          "width": 171,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            251,
+            1125,
+            170,
+            169
+          ],
+          "anchor": [
+            335.5,
+            1209.0
+          ],
+          "width": 166,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            474,
+            1113,
+            167,
+            172
+          ],
+          "anchor": [
+            557.0,
+            1198.5
+          ],
+          "width": 163,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            693,
+            1114,
+            172,
+            173
+          ],
+          "anchor": [
+            778.5,
+            1200.0
+          ],
+          "width": 168,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            33,
+            1346,
+            161,
+            169
+          ],
+          "anchor": [
+            113.0,
+            1430.0
+          ],
+          "width": 157,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            250,
+            1352,
+            167,
+            168
+          ],
+          "anchor": [
+            333.0,
+            1435.5
+          ],
+          "width": 163,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            469,
+            1359,
+            175,
+            162
+          ],
+          "anchor": [
+            556.0,
+            1439.5
+          ],
+          "width": 171,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            687,
+            1367,
+            185,
+            153
+          ],
+          "anchor": [
+            779.0,
+            1443.0
+          ],
+          "width": 181,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            16,
+            1597,
+            195,
+            154
+          ],
+          "anchor": [
+            113.0,
+            1673.5
+          ],
+          "width": 191,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            238,
+            1599,
+            194,
+            153
+          ],
+          "anchor": [
+            334.5,
+            1675.0
+          ],
+          "width": 190,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            464,
+            1600,
+            187,
+            150
+          ],
+          "anchor": [
+            557.0,
+            1674.5
+          ],
+          "width": 183,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            686,
+            1600,
+            188,
+            151
+          ],
+          "anchor": [
+            779.5,
+            1675.0
+          ],
+          "width": 184,
+          "edgeClipped": false
+        }
+      ],
+      "referenceWidth": 201
+    },
+    "hive": {
+      "sheet": "art/enemies/forest-slimes-v104/hive.png",
+      "frames": [
+        {
+          "rect": [
+            12,
+            39,
+            198,
+            163
+          ],
+          "anchor": [
+            110.5,
+            120.0
+          ],
+          "width": 194,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            235,
+            39,
+            198,
+            166
+          ],
+          "anchor": [
+            333.5,
+            121.5
+          ],
+          "width": 194,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            456,
+            39,
+            199,
+            173
+          ],
+          "anchor": [
+            555.0,
+            125.0
+          ],
+          "width": 195,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            679,
+            39,
+            200,
+            173
+          ],
+          "anchor": [
+            778.5,
+            125.0
+          ],
+          "width": 196,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            11,
+            262,
+            203,
+            173
+          ],
+          "anchor": [
+            112.0,
+            348.0
+          ],
+          "width": 199,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            233,
+            262,
+            203,
+            172
+          ],
+          "anchor": [
+            334.0,
+            347.5
+          ],
+          "width": 199,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            456,
+            264,
+            198,
+            167
+          ],
+          "anchor": [
+            554.5,
+            347.0
+          ],
+          "width": 194,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            681,
+            263,
+            197,
+            167
+          ],
+          "anchor": [
+            779.0,
+            346.0
+          ],
+          "width": 193,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            18,
+            486,
+            189,
+            167
+          ],
+          "anchor": [
+            112.0,
+            569.0
+          ],
+          "width": 185,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            239,
+            485,
+            188,
+            165
+          ],
+          "anchor": [
+            332.5,
+            567.0
+          ],
+          "width": 184,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            463,
+            485,
+            185,
+            163
+          ],
+          "anchor": [
+            555.0,
+            566.0
+          ],
+          "width": 181,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            681,
+            485,
+            194,
+            163
+          ],
+          "anchor": [
+            777.5,
+            566.0
+          ],
+          "width": 190,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            15,
+            707,
+            197,
+            158
+          ],
+          "anchor": [
+            113.0,
+            785.5
+          ],
+          "width": 193,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            236,
+            706,
+            196,
+            160
+          ],
+          "anchor": [
+            333.5,
+            785.5
+          ],
+          "width": 192,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            458,
+            705,
+            195,
+            161
+          ],
+          "anchor": [
+            555.0,
+            785.0
+          ],
+          "width": 191,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            681,
+            705,
+            196,
+            161
+          ],
+          "anchor": [
+            778.5,
+            785.0
+          ],
+          "width": 192,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            8,
+            930,
+            209,
+            156
+          ],
+          "anchor": [
+            112.0,
+            1007.5
+          ],
+          "width": 205,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            229,
+            934,
+            209,
+            154
+          ],
+          "anchor": [
+            333.0,
+            1010.5
+          ],
+          "width": 205,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            453,
+            937,
+            208,
+            151
+          ],
+          "anchor": [
+            556.5,
+            1012.0
+          ],
+          "width": 204,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            673,
+            939,
+            211,
+            149
+          ],
+          "anchor": [
+            778.0,
+            1013.0
+          ],
+          "width": 207,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            18,
+            1139,
+            187,
+            164
+          ],
+          "anchor": [
+            111.0,
+            1220.5
+          ],
+          "width": 183,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            247,
+            1118,
+            176,
+            177
+          ],
+          "anchor": [
+            334.5,
+            1206.0
+          ],
+          "width": 172,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            471,
+            1109,
+            169,
+            181
+          ],
+          "anchor": [
+            555.0,
+            1199.0
+          ],
+          "width": 165,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            689,
+            1112,
+            180,
+            175
+          ],
+          "anchor": [
+            778.5,
+            1199.0
+          ],
+          "width": 176,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            24,
+            1338,
+            176,
+            175
+          ],
+          "anchor": [
+            111.5,
+            1425.0
+          ],
+          "width": 172,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            240,
+            1344,
+            187,
+            172
+          ],
+          "anchor": [
+            333.0,
+            1429.5
+          ],
+          "width": 183,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            460,
+            1355,
+            196,
+            173
+          ],
+          "anchor": [
+            557.5,
+            1441.0
+          ],
+          "width": 192,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            677,
+            1365,
+            204,
+            164
+          ],
+          "anchor": [
+            778.5,
+            1446.5
+          ],
+          "width": 200,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            9,
+            1589,
+            206,
+            161
+          ],
+          "anchor": [
+            111.5,
+            1669.0
+          ],
+          "width": 202,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            233,
+            1592,
+            204,
+            158
+          ],
+          "anchor": [
+            334.5,
+            1670.5
+          ],
+          "width": 200,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            458,
+            1592,
+            198,
+            159
+          ],
+          "anchor": [
+            556.5,
+            1671.0
+          ],
+          "width": 194,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            681,
+            1594,
+            198,
+            158
+          ],
+          "anchor": [
+            779.5,
+            1672.5
+          ],
+          "width": 194,
+          "edgeClipped": false
+        }
+      ],
+      "referenceWidth": 199
+    }
+  },
+  "fx": {
+    "sheet": "art/enemies/forest-slimes-v104/fx-v2.png",
+    "frames": [
+      {
+        "rect": [
+          143,
+          153,
+          69,
+          64
+        ],
+        "anchor": [
+          158.5,
+          155.0
+        ],
+        "width": 65,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          389,
+          111,
+          165,
+          137
+        ],
+        "anchor": [
+          475.5,
+          155.0
+        ],
+        "width": 161,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          702,
+          116,
+          149,
+          123
+        ],
+        "anchor": [
+          792.0,
+          155.0
+        ],
+        "width": 145,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          1021,
+          127,
+          133,
+          106
+        ],
+        "anchor": [
+          1108.5,
+          155.0
+        ],
+        "width": 129,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          132,
+          436,
+          88,
+          86
+        ],
+        "anchor": [
+          158.5,
+          465.0
+        ],
+        "width": 84,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          383,
+          389,
+          173,
+          175
+        ],
+        "anchor": [
+          475.5,
+          465.0
+        ],
+        "width": 169,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          701,
+          409,
+          150,
+          135
+        ],
+        "anchor": [
+          792.0,
+          465.0
+        ],
+        "width": 146,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          1036,
+          426,
+          106,
+          98
+        ],
+        "anchor": [
+          1108.5,
+          465.0
+        ],
+        "width": 102,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          133,
+          732,
+          76,
+          64
+        ],
+        "anchor": [
+          158.5,
+          775.5
+        ],
+        "width": 72,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          394,
+          706,
+          153,
+          123
+        ],
+        "anchor": [
+          475.5,
+          775.5
+        ],
+        "width": 149,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          673,
+          681,
+          202,
+          166
+        ],
+        "anchor": [
+          792.0,
+          775.5
+        ],
+        "width": 198,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          1016,
+          714,
+          145,
+          112
+        ],
+        "anchor": [
+          1108.5,
+          775.5
+        ],
+        "width": 141,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          142,
+          993,
+          68,
+          124
+        ],
+        "anchor": [
+          158.5,
+          1086.0
+        ],
+        "width": 64,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          411,
+          991,
+          125,
+          126
+        ],
+        "anchor": [
+          475.5,
+          1086.0
+        ],
+        "width": 121,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          689,
+          994,
+          170,
+          123
+        ],
+        "anchor": [
+          792.0,
+          1086.0
+        ],
+        "width": 166,
+        "edgeClipped": false
+      },
+      {
+        "rect": [
+          1028,
+          990,
+          121,
+          127
+        ],
+        "anchor": [
+          1108.5,
+          1086.0
+        ],
+        "width": 117,
+        "edgeClipped": false
+      }
+    ],
+    "referenceWidth": 198,
+    "rowWidths": [
+      161,
+      169,
+      198,
+      166
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+/* The two new illustrations use the edge of an existing v53 card. */
+.power-card-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #151417;
+}
+.album-spell-art .power-card-frame {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+.power-card-frame > img, #book-detail .power-card-frame > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  transform: scale(1.12);
+}
+.power-card-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-image: url('../art/run-cards-20261126/cards/royal-protection-v53.png') 14 / 2.75% stretch;
+}
+
+.passive-card-frame > img, #book-detail .passive-card-frame > img {
+  transform: scale(1.08);
+}

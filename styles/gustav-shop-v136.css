@@ -1,0 +1,16 @@
+/* Desktop merchant: one shelf, one pull cord, compact information. */
+#gustav-shop{padding-top:12px}.gustav-stock-heading{margin-bottom:10px}.gustav-stock-heading h3{margin:0}#gustav-wallet{display:none}
+.gustav-display{position:relative}#gustav-offers{padding-right:11%}
+#gustav-rope{position:absolute;z-index:2;right:5px;top:24px;width:39px;height:207px;padding:0;border:0;background:transparent;cursor:grab;color:#f2d49c;touch-action:none;--rope-pull:0px;font-family:inherit}
+#gustav-rope:active{cursor:grabbing}#gustav-rope:focus-visible{outline:1px dashed #e6bd6b;outline-offset:2px}
+.gustav-rope-line{position:absolute;top:0;left:17px;width:5px;height:calc(145px + var(--rope-pull));background:repeating-linear-gradient(145deg,#e0b374 0 2px,#71502d 2px 4px,#af8049 4px 6px);box-shadow:2px 1px #1a0f09}
+.gustav-rope-handle{position:absolute;top:139px;left:8px;width:24px;height:24px;border:4px solid #b78950;border-radius:45%;box-shadow:inset 2px 2px #3e2513,2px 2px 0 #1a0f09;transform:translateY(var(--rope-pull));background:#1e120a66}
+.gustav-rope-tag{position:absolute;top:176px;left:0;right:0;text-align:center;font-size:6px;text-shadow:1px 2px #160e09;transform:translateY(var(--rope-pull))}
+#gustav-rope[aria-disabled=true]{opacity:.6}#gustav-rope.rope-ready .gustav-rope-handle{border-color:#e0bb6d;box-shadow:inset 2px 2px #3e2513,2px 2px #1a0f09,0 0 5px #ba8e3d66}
+#gustav-rope.is-pulled .gustav-rope-handle,#gustav-rope.is-pulled .gustav-rope-tag{animation:gustav-rope-tug .35s ease-out}
+@keyframes gustav-rope-tug{0%,100%{transform:translateY(0)}40%{transform:translateY(18px)}}
+.gustav-rope-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0 12px;border-bottom:1px solid #463a2c;color:#c9b486;font:7px/1.9 'Press Start 2P',monospace}#gustav-rope-time{font-size:6px;color:#9eaaa9}
+#gustav-inspect{border:0;min-height:100px;margin:12px 0 0;padding-bottom:8px;align-items:flex-start}#gustav-inspect>div{min-width:0;flex:1}#gustav-inspect button{flex-shrink:0;margin-top:3px}#gustav-inspect p{font-size:8px;line-height:1.9}#gustav-inspect strong{font-size:10px}.gustav-item-details{font-size:7px;line-height:1.8;color:#afa89a}.gustav-item-details summary{cursor:pointer;margin-top:9px}
+#gustav-message:not(.is-error){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0;min-height:0}#gustav-message.is-error{font-size:8px;color:#dfb085}
+.bag-storage-info details{margin-bottom:12px}.bag-storage-info summary{cursor:pointer;color:#bcb19b}.bag-storage-info #bag-sell{margin-left:8px}
+@media(prefers-reduced-motion:reduce){#gustav-rope.is-pulled .gustav-rope-handle,#gustav-rope.is-pulled .gustav-rope-tag{animation:none}}

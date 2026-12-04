@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-24",
+  "authorization": "User explicitly requested reuse of Bow Rampage sounds. Visual authority stays current game.",
+  "credits": "CREDITS-SOURCE.md copied intact; retain attribution on distribution.",
+  "items": [
+    {
+      "id": "sword",
+      "file": "sword.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_sword.wav",
+      "seconds": 0.514,
+      "sha256": "5dedbc9c41364d7ba6acaddf7039de0e25a8d482890f13a318c30816f2d8ce8b"
+    },
+    {
+      "id": "bow",
+      "file": "bow.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_bow-release.wav",
+      "seconds": 0.505,
+      "sha256": "8f5fca76c5f6e136503c5a78fc9389d06ab1209831aca9bbac4e5685f418ec65"
+    },
+    {
+      "id": "magic",
+      "file": "magic.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_magic-shot.wav",
+      "seconds": 0.7,
+      "sha256": "e1a1d814451fc5164d851358028f3a6338319a49a68b12de246716cd620216b4"
+    },
+    {
+      "id": "arrow-hit",
+      "file": "arrow-hit.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_arrow-impact.wav",
+      "seconds": 0.289,
+      "sha256": "5a13c63f2431f225aabf3500d5f89654e7dc5f9cce3a0121ff40e5c971dbb840"
+    },
+    {
+      "id": "hit",
+      "file": "hit.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_slime-damage.wav",
+      "seconds": 0.5,
+      "sha256": "435774e96d7aa93201b16f576a8424ee74e8a6c311db1106d2a7be8ee1403ca9"
+    },
+    {
+      "id": "hurt",
+      "file": "hurt.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_player-damage.wav",
+      "seconds": 0.495,
+      "sha256": "781e568963d76310e72e2ee6d05665e89f5cc1ee81d54c633cd6b8a6e08fea01"
+    },
+    {
+      "id": "death",
+      "file": "death.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_slime-death.wav",
+      "seconds": 0.454,
+      "sha256": "4f45434b3747fb73395e5fba34b2c35f83f39a256a0b25ce89db7c2d988c6597"
+    },
+    {
+      "id": "dash",
+      "file": "dash.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_dodge.wav",
+      "seconds": 0.356,
+      "sha256": "ae895e2f66cb71b6b887c1f4640b316f417ffab0e873325ddfc501c3d2c7e2a1"
+    },
+    {
+      "id": "zap",
+      "file": "zap.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_electric-link.wav",
+      "seconds": 0.45,
+      "sha256": "a71371dee6797024160b4d88554cde8cd64db152ce2cd18034b17928e34de28d"
+    },
+    {
+      "id": "freeze",
+      "file": "freeze.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_shield-break.wav",
+      "seconds": 0.388,
+      "sha256": "726e2fe650a60bd46cb03bc5747383d8af40fef3a784c5cbfdeefaff7501e2b9"
+    },
+    {
+      "id": "roots",
+      "file": "roots.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_forest-roots.wav",
+      "seconds": 1.734,
+      "sha256": "ab0413509497cdd4e05d11281b6e00d85d7fc1693ed356ccb50591053d41c42d"
+    },
+    {
+      "id": "xp",
+      "file": "xp.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_orb.wav",
+      "seconds": 0.231,
+      "sha256": "66d9f04655557774224a397c0ea70f5f6569976c583f2690767b06074cde892a"
+    },
+    {
+      "id": "step",
+      "file": "step.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_forest-footstep.wav",
+      "seconds": 0.775,
+      "sha256": "9447087386ed9afbd4c27f0158f3aef6e84e74e9ab8b55fb426ce40c3b650432"
+    },
+    {
+      "id": "confirm",
+      "file": "confirm.wav",
+      "source": "Dev\\assets\\sounds\\effects\\ui_confirm.wav",
+      "seconds": 1.48,
+      "sha256": "329b581d9a54c0d647c8b44ac98e1d5820a391693ee6c0d5ca9f0c9973c29f69"
+    },
+    {
+      "id": "select",
+      "file": "select.wav",
+      "source": "Dev\\assets\\sounds\\effects\\ui_select.wav",
+      "seconds": 0.4,
+      "sha256": "260ba96ae03f40dd57c92bbd79188b40b3fa3920f16c7c2800b59257b8425998"
+    },
+    {
+      "id": "level",
+      "file": "level.wav",
+      "source": "Dev\\assets\\sounds\\effects\\upgrade.wav",
+      "seconds": 1.48,
+      "sha256": "329b581d9a54c0d647c8b44ac98e1d5820a391693ee6c0d5ca9f0c9973c29f69"
+    },
+    {
+      "id": "defeat",
+      "file": "defeat.wav",
+      "source": "Dev\\assets\\sounds\\effects\\chosen_defeat.wav",
+      "seconds": 0.67,
+      "sha256": "4f0c5b0430a632dd7b1f15957ea363e586fe8ffee27078940d0a30617b8bd910"
+    },
+    {
+      "id": "victory",
+      "file": "victory.wav",
+      "source": "Dev\\assets\\sounds\\effects\\victory.wav",
+      "seconds": 1.48,
+      "sha256": "329b581d9a54c0d647c8b44ac98e1d5820a391693ee6c0d5ca9f0c9973c29f69"
+    }
+  ]
+}

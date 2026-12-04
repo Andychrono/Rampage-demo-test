@@ -1,0 +1,1057 @@
+{
+  "version": 87,
+  "alphaCut": 145,
+  "cycles": {
+    "idle": {
+      "start": 0,
+      "count": 4,
+      "seconds": 1.6
+    },
+    "walk": {
+      "start": 4,
+      "count": 8,
+      "stride": 52
+    },
+    "run": {
+      "start": 12,
+      "count": 8,
+      "stride": 88
+    },
+    "bite": {
+      "start": 20,
+      "count": 4,
+      "seconds": 0.7
+    }
+  },
+  "families": [
+    {
+      "id": "gray",
+      "sheet": "art/enemies/wolves-v87/gray/gray-atlas-v2.png",
+      "referenceWidth": 256.0,
+      "frames": [
+        {
+          "rect": [
+            80,
+            10,
+            96,
+            225
+          ],
+          "anchor": [
+            127.687209156081,
+            114.5508741038863
+          ],
+          "opaquePixels": 13725,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            337,
+            10,
+            94,
+            225
+          ],
+          "anchor": [
+            383.89210092557374,
+            114.50196525928743
+          ],
+          "opaquePixels": 13750,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            594,
+            12,
+            94,
+            223
+          ],
+          "anchor": [
+            640.2833804990995,
+            114.4250064316954
+          ],
+          "opaquePixels": 13701,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            850,
+            12,
+            94,
+            221
+          ],
+          "anchor": [
+            896.4045695531431,
+            114.54721030042919
+          ],
+          "opaquePixels": 13771,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            80,
+            261,
+            96,
+            233
+          ],
+          "anchor": [
+            127.49875899726979,
+            369.9692231322909
+          ],
+          "opaquePixels": 13978,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            337,
+            262,
+            95,
+            239
+          ],
+          "anchor": [
+            384.3641102010424,
+            369.9287664432862
+          ],
+          "opaquePixels": 13982,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            593,
+            262,
+            96,
+            237
+          ],
+          "anchor": [
+            640.2925644538548,
+            370.34001743679164
+          ],
+          "opaquePixels": 13887,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            852,
+            262,
+            93,
+            244
+          ],
+          "anchor": [
+            897.6031950528214,
+            369.7862664261788
+          ],
+          "opaquePixels": 13458,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            84,
+            520,
+            93,
+            236
+          ],
+          "anchor": [
+            129.5202142583854,
+            625.7848488713174
+          ],
+          "opaquePixels": 13612,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            340,
+            518,
+            92,
+            237
+          ],
+          "anchor": [
+            384.58423493044825,
+            625.7174137042762
+          ],
+          "opaquePixels": 13401,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            594,
+            518,
+            92,
+            245
+          ],
+          "anchor": [
+            639.7181020226434,
+            625.5302124411652
+          ],
+          "opaquePixels": 13763,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            852,
+            518,
+            92,
+            233
+          ],
+          "anchor": [
+            896.8901639344263,
+            624.6809583858765
+          ],
+          "opaquePixels": 13737,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            81,
+            773,
+            96,
+            222
+          ],
+          "anchor": [
+            128.70802192326855,
+            881.284379671151
+          ],
+          "opaquePixels": 13607,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            341,
+            773,
+            88,
+            248
+          ],
+          "anchor": [
+            384.4176789868183,
+            880.9130266218662
+          ],
+          "opaquePixels": 14663,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            595,
+            765,
+            90,
+            259
+          ],
+          "anchor": [
+            638.9640354356736,
+            880.4951738728018
+          ],
+          "opaquePixels": 15036,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            854,
+            756,
+            83,
+            272
+          ],
+          "anchor": [
+            894.514686731298,
+            881.1124294602807
+          ],
+          "opaquePixels": 15006,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            82,
+            1024,
+            90,
+            254
+          ],
+          "anchor": [
+            126.98222811671087,
+            1138.7694960212202
+          ],
+          "opaquePixels": 15185,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            337,
+            1029,
+            96,
+            247
+          ],
+          "anchor": [
+            384.70993361782837,
+            1137.8291844476055
+          ],
+          "opaquePixels": 15265,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            593,
+            1033,
+            96,
+            220
+          ],
+          "anchor": [
+            640.435141366339,
+            1137.856449460017
+          ],
+          "opaquePixels": 13893,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            848,
+            1035,
+            97,
+            207
+          ],
+          "anchor": [
+            895.9142787761049,
+            1137.2293589120932
+          ],
+          "opaquePixels": 12978,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            80,
+            1292,
+            99,
+            227
+          ],
+          "anchor": [
+            128.82868050584585,
+            1394.5652588880935
+          ],
+          "opaquePixels": 15438,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            334,
+            1292,
+            100,
+            223
+          ],
+          "anchor": [
+            384.61708253358927,
+            1395.3051823416506
+          ],
+          "opaquePixels": 14936,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            593,
+            1293,
+            96,
+            228
+          ],
+          "anchor": [
+            640.8477391956033,
+            1396.1041718710967
+          ],
+          "opaquePixels": 14955,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            846,
+            1290,
+            100,
+            223
+          ],
+          "anchor": [
+            895.8203541969917,
+            1395.3605046094128
+          ],
+          "opaquePixels": 14807,
+          "edgeClipped": false
+        }
+      ]
+    },
+    {
+      "id": "white",
+      "sheet": "art/enemies/wolves-v87/white/white-atlas-v1.png",
+      "referenceWidth": 256.0,
+      "frames": [
+        {
+          "rect": [
+            71,
+            7,
+            115,
+            230
+          ],
+          "anchor": [
+            128.21953395027316,
+            114.96276061991303
+          ],
+          "opaquePixels": 16792,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            327,
+            7,
+            115,
+            230
+          ],
+          "anchor": [
+            384.1520598414648,
+            114.98984034833092
+          ],
+          "opaquePixels": 16935,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            583,
+            7,
+            115,
+            230
+          ],
+          "anchor": [
+            640.1373337803107,
+            115.03508771929825
+          ],
+          "opaquePixels": 16985,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            840,
+            7,
+            113,
+            230
+          ],
+          "anchor": [
+            896.3571110120374,
+            114.9450512706197
+          ],
+          "opaquePixels": 16972,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            72,
+            259,
+            112,
+            240
+          ],
+          "anchor": [
+            127.9940159574468,
+            370.4297429078014
+          ],
+          "opaquePixels": 16865,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            328,
+            261,
+            112,
+            241
+          ],
+          "anchor": [
+            384.08864509051017,
+            369.90883159626986
+          ],
+          "opaquePixels": 16556,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            584,
+            261,
+            112,
+            241
+          ],
+          "anchor": [
+            639.8523667659715,
+            369.9598366986649
+          ],
+          "opaquePixels": 16528,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            845,
+            261,
+            108,
+            245
+          ],
+          "anchor": [
+            895.9226482389656,
+            370.16127953633526
+          ],
+          "opaquePixels": 16170,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            76,
+            519,
+            107,
+            242
+          ],
+          "anchor": [
+            128.39617002435244,
+            626.1019481957051
+          ],
+          "opaquePixels": 16277,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            332,
+            517,
+            107,
+            241
+          ],
+          "anchor": [
+            384.2627165397771,
+            625.9895178197065
+          ],
+          "opaquePixels": 16609,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            585,
+            517,
+            110,
+            246
+          ],
+          "anchor": [
+            639.8328530259366,
+            625.6771225892263
+          ],
+          "opaquePixels": 16565,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            842,
+            518,
+            108,
+            236
+          ],
+          "anchor": [
+            895.9113262974649,
+            625.4856925252965
+          ],
+          "opaquePixels": 16712,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            74,
+            774,
+            110,
+            222
+          ],
+          "anchor": [
+            128.02316728301065,
+            881.7764846639112
+          ],
+          "opaquePixels": 16613,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            332,
+            774,
+            104,
+            246
+          ],
+          "anchor": [
+            383.8304475661549,
+            881.3722095175868
+          ],
+          "opaquePixels": 17596,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            586,
+            765,
+            108,
+            258
+          ],
+          "anchor": [
+            639.7222651506789,
+            881.3888950215255
+          ],
+          "opaquePixels": 18522,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            842,
+            758,
+            107,
+            268
+          ],
+          "anchor": [
+            895.107923818481,
+            881.8121326122737
+          ],
+          "opaquePixels": 18277,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            72,
+            1018,
+            111,
+            261
+          ],
+          "anchor": [
+            127.76281327613457,
+            1138.375028223075
+          ],
+          "opaquePixels": 18205,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            329,
+            1028,
+            111,
+            251
+          ],
+          "anchor": [
+            383.99028916702633,
+            1137.4442166594736
+          ],
+          "opaquePixels": 17922,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            585,
+            1033,
+            110,
+            224
+          ],
+          "anchor": [
+            640.0261373578303,
+            1137.7684820647419
+          ],
+          "opaquePixels": 16422,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            840,
+            1034,
+            112,
+            210
+          ],
+          "anchor": [
+            896.1403622952598,
+            1137.2191127020285
+          ],
+          "opaquePixels": 15403,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            68,
+            1288,
+            121,
+            232
+          ],
+          "anchor": [
+            128.12751531058618,
+            1394.189523184602
+          ],
+          "opaquePixels": 18391,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            323,
+            1288,
+            121,
+            228
+          ],
+          "anchor": [
+            384.3044483593922,
+            1394.469830433825
+          ],
+          "opaquePixels": 17609,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            577,
+            1290,
+            125,
+            231
+          ],
+          "anchor": [
+            640.2467962881132,
+            1394.6395271763147
+          ],
+          "opaquePixels": 18178,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            835,
+            1284,
+            122,
+            232
+          ],
+          "anchor": [
+            896.0724224827435,
+            1394.2585734633506
+          ],
+          "opaquePixels": 18080,
+          "edgeClipped": false
+        }
+      ]
+    },
+    {
+      "id": "black",
+      "sheet": "art/enemies/wolves-v87/black/black-atlas-v1.png",
+      "referenceWidth": 256.0,
+      "frames": [
+        {
+          "rect": [
+            79,
+            10,
+            98,
+            225
+          ],
+          "anchor": [
+            128.09492595290118,
+            114.53095411507647
+          ],
+          "opaquePixels": 14191,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            334,
+            9,
+            99,
+            226
+          ],
+          "anchor": [
+            383.80743243243245,
+            114.6335666023166
+          ],
+          "opaquePixels": 14334,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            591,
+            9,
+            99,
+            226
+          ],
+          "anchor": [
+            640.130303030303,
+            114.54812121212122
+          ],
+          "opaquePixels": 14434,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            847,
+            10,
+            99,
+            225
+          ],
+          "anchor": [
+            896.0734728234728,
+            114.52729677729678
+          ],
+          "opaquePixels": 14480,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            77,
+            260,
+            99,
+            235
+          ],
+          "anchor": [
+            126.75429120153643,
+            369.9190973472572
+          ],
+          "opaquePixels": 14605,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            336,
+            262,
+            97,
+            241
+          ],
+          "anchor": [
+            384.2004325883201,
+            369.59613073780343
+          ],
+          "opaquePixels": 14676,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            590,
+            262,
+            100,
+            239
+          ],
+          "anchor": [
+            639.5860023724792,
+            369.95954922894424
+          ],
+          "opaquePixels": 14536,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            849,
+            261,
+            98,
+            246
+          ],
+          "anchor": [
+            897.1886884446611,
+            369.68746952706
+          ],
+          "opaquePixels": 14236,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            81,
+            521,
+            97,
+            238
+          ],
+          "anchor": [
+            128.8161863887186,
+            625.823911710607
+          ],
+          "opaquePixels": 14350,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            336,
+            519,
+            96,
+            240
+          ],
+          "anchor": [
+            384.6032835089439,
+            625.5679980396961
+          ],
+          "opaquePixels": 14384,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            589,
+            518,
+            99,
+            244
+          ],
+          "anchor": [
+            638.823365953848,
+            625.7355321976562
+          ],
+          "opaquePixels": 14270,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            848,
+            519,
+            97,
+            235
+          ],
+          "anchor": [
+            896.1958227695279,
+            625.3717252203307
+          ],
+          "opaquePixels": 14367,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            80,
+            774,
+            97,
+            220
+          ],
+          "anchor": [
+            128.25224781377017,
+            881.4394629880527
+          ],
+          "opaquePixels": 13791,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            337,
+            774,
+            94,
+            248
+          ],
+          "anchor": [
+            384.2398851148851,
+            880.7343906093906
+          ],
+          "opaquePixels": 15118,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            593,
+            767,
+            95,
+            258
+          ],
+          "anchor": [
+            639.3081807994023,
+            880.295106462458
+          ],
+          "opaquePixels": 15975,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            851,
+            755,
+            88,
+            274
+          ],
+          "anchor": [
+            894.9727285000675,
+            880.8243553395437
+          ],
+          "opaquePixels": 15928,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            79,
+            1023,
+            96,
+            256
+          ],
+          "anchor": [
+            127.20690502518737,
+            1138.3185895073104
+          ],
+          "opaquePixels": 16187,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            335,
+            1028,
+            99,
+            249
+          ],
+          "anchor": [
+            384.29347826086956,
+            1137.4444958371878
+          ],
+          "opaquePixels": 15713,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            590,
+            1033,
+            101,
+            221
+          ],
+          "anchor": [
+            639.8285049447353,
+            1138.170564281559
+          ],
+          "opaquePixels": 14608,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            846,
+            1035,
+            101,
+            208
+          ],
+          "anchor": [
+            896.0904717202535,
+            1137.4281858718612
+          ],
+          "opaquePixels": 13651,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            77,
+            1292,
+            103,
+            228
+          ],
+          "anchor": [
+            128.24585062240664,
+            1394.7467727063163
+          ],
+          "opaquePixels": 16008,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            333,
+            1292,
+            102,
+            225
+          ],
+          "anchor": [
+            384.0790462767207,
+            1395.059314070942
+          ],
+          "opaquePixels": 15537,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            590,
+            1292,
+            101,
+            229
+          ],
+          "anchor": [
+            640.181369089626,
+            1395.1649023759117
+          ],
+          "opaquePixels": 15844,
+          "edgeClipped": false
+        },
+        {
+          "rect": [
+            845,
+            1289,
+            103,
+            225
+          ],
+          "anchor": [
+            896.279284545242,
+            1394.952419920505
+          ],
+          "opaquePixels": 15414,
+          "edgeClipped": false
+        }
+      ]
+    }
+  ]
+}
