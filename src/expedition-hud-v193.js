@@ -79,6 +79,10 @@ function renderBuild(container,run){
 }
 root.ExpeditionHud193={
  drawMap,
+ refreshBuild(session){
+  const build=document.querySelector(".expedition-pause-build");
+  if(build)renderBuild(build,session.run);
+ },
  updateLocation(forest){
   const amount=String(forest.gold);
   if(goldCount.textContent!==amount)goldCount.textContent=amount;

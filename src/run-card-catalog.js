@@ -13,7 +13,7 @@
   {
     "id": "marsh-bell",
     "name": "Sino do Brejo",
-    "description": "Quando um inimigo se aproxima, o sino emite uma onda que causa dano leve e empurra. Recarga base de 9 s. Níveis aumentam alcance, dano e empurrão.",
+    "description": "A cada 3,2 s, lança notas coloridas em direções diferentes. Cada nota causa dano e empurra ao acertar. Do nível 1 ao 5, lança 2, 3, 4, 5 e 7 notas.",
     "group": "Controle",
     "kind": "power",
     "image": "art/ui/sino-do-brejo-v187.svg",
@@ -289,7 +289,7 @@
   {
     "id": "pickup-range",
     "name": "Atração",
-    "description": "Recolha experiência ao se aproximar de mais longe.",
+    "description": "Puxa gemas de XP de mais longe e mais rápido. Cada nível aumenta o alcance da coleta em 36.",
     "group": "Utilidade",
     "kind": "passive",
     "image": "art/run-cards-20261126/cards/pickup-range-v53.png",

@@ -5,8 +5,20 @@ const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const frostLevels=Object.freeze([{count:1,radius:62,life:3.8},{count:1,radius:67,life:4.2},{count:2,radius:72,life:4.6},{count:2,radius:77,life:5},{count:3,radius:82,life:5.4}].map(Object.freeze));
 const frostLevel=rank=>frostLevels[clamp(Math.floor(rank),1,5)-1];
 const stormRadii=Object.freeze([46,50,54,58,62]);
-const settings=Object.freeze({'marsh-bell':{interval:9},'arrow-rain':{interval:9,damage:16,radius:25},knives:{interval:1.6,damage:17,speed:420,radius:8,life:1.8},'royal-protection':{interval:0,damage:17},'arcane-spark':{interval:1.9,damage:25,speed:500,radius:12,life:1.7},'poison-spores':{interval:2.8,damage:8,speed:275,radius:14,life:2.6},'returning-axe':{interval:4.8,damage:25,speed:560,radius:40,life:4.1},'astral-spear':{interval:3.6,damage:32,speed:720,radius:11,life:1.35},'storm-call':{interval:3.4,damage:32,radius:46},'wandering-flames':{interval:3.3,damage:15,speed:240,radius:15,life:2.2},'frost-crystals':{interval:6,damage:10,radius:62},'hungry-roots':{interval:5,damage:7,radius:128},meteor:{interval:7.5,damage:65,radius:78,magmaDamage:10},'guardian-totem':{interval:10,damage:14},'spectral-ravens':{interval:9,damage:13},'repulsion-seal':{interval:18,damage:16,radius:140}});
+const settings=Object.freeze({'marsh-bell':{interval:3.2},'arrow-rain':{interval:9,damage:16,radius:25},knives:{interval:1.6,damage:17,speed:420,radius:8,life:1.8},'royal-protection':{interval:0,damage:17},'arcane-spark':{interval:1.9,damage:25,speed:500,radius:12,life:1.7},'poison-spores':{interval:2.8,damage:8,speed:275,radius:14,life:2.6},'returning-axe':{interval:4.8,damage:25,speed:560,radius:40,life:4.1},'astral-spear':{interval:3.6,damage:32,speed:720,radius:11,life:1.35},'storm-call':{interval:3.4,damage:32,radius:46},'wandering-flames':{interval:3.3,damage:15,speed:240,radius:15,life:2.2},'frost-crystals':{interval:6,damage:10,radius:62},'hungry-roots':{interval:5,damage:7,radius:128},meteor:{interval:7.5,damage:65,radius:78,magmaDamage:10},'guardian-totem':{interval:10,damage:14},'spectral-ravens':{interval:9,damage:13},'repulsion-seal':{interval:18,damage:16,radius:140}});
 function segment(a,b,e,r=0){const dx=b.x-a.x,dy=b.y-a.y,q=clamp(((e.x-a.x)*dx+(e.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);return{q,hit:Math.hypot(e.x-a.x-dx*q,e.y-a.y-dy*q)<=e.radius+r};}
+// Sweep the projectile in the target's frame of reference for this tick.
+function movingSegment(a,b,target,radius=0){
+ const px=target.previousX??target.x,py=target.previousY??target.y;
+ const x=a.x-px,y=a.y-py,dx=b.x-target.x-x,dy=b.y-target.y-y;
+ const reach=target.radius+radius,c=x*x+y*y-reach*reach;
+ if(c<=0)return{hit:true,q:0};
+ const speed=dx*dx+dy*dy,approach=x*dx+y*dy;
+ const discriminant=approach*approach-speed*c;
+ if(speed===0||approach>=0||discriminant<0)return{hit:false,q:1};
+ const q=c/(-approach+Math.sqrt(discriminant));
+ return{hit:q<=1,q};
+}
 // The hedge follows the player; contact is the annulus, not its empty center.
 const rootRadii=Object.freeze([128,136,144,152,160]);
 function bloodDemonActors(z,elapsed=z.age-z.delay){const area=z.visualArea||1,box=z.view||{x:z.x-960,y:z.y-540,width:1920,height:1080},actors=[];for(let i=0;i<16;i++){const direction=i*TAU/16,dx=Math.cos(direction),dy=Math.sin(direction),tx=Math.abs(dx)<1e-6?Infinity:((dx>0?box.x+box.width:box.x)-z.x)/dx,ty=Math.abs(dy)<1e-6?Infinity:((dy>0?box.y+box.height:box.y)-z.y)/dy,reach=(Math.max(100,Math.min(tx,ty))+80)*area,offset=((i*7)%16)*.012,localAge=elapsed-offset,q=clamp((localAge-.22)/(z.life-offset-.22),0,1);
@@ -18,7 +30,7 @@ function axePosition(o,age){const u=clamp(age/o.life,0,1),reach=o.reach||1100,wi
 
 class RunPowers {
  constructor(session){this.session=session;this.reset();}
- reset(){for(const b of this.burns?.values()||[])b.enemy.burn=0;this.burns=new Map();this.dashTrails=[];this.activeTrail=null;this.bellWaves=[];this.time=0;this.finalPowerEvents=[];this.orbitIntroAt=null;this.royals=[];this.royalNext=0;this.royalCenter=null;this.vfxEvents=[];this.pilotEvents=[];this.poisonEvents=[];this.flameEvents=[];this.ravenEvents=[];this.cooldowns={};this.objects=[];this.zones=[];this.summons=[];this.flashes=[];this.rains=[];this.orbitHits=new Map();this.activations={};this.hits={};this.serial=0;}
+ reset(){for(const b of this.burns?.values()||[])b.enemy.burn=0;this.burns=new Map();this.dashTrails=[];this.activeTrail=null;this.bellNotes=[];this.bellImpacts=[];this.time=0;this.finalPowerEvents=[];this.orbitIntroAt=null;this.royals=[];this.royalNext=0;this.royalCenter=null;this.vfxEvents=[];this.pilotEvents=[];this.poisonEvents=[];this.flameEvents=[];this.ravenEvents=[];this.cooldowns={};this.objects=[];this.zones=[];this.summons=[];this.flashes=[];this.rains=[];this.orbitHits=new Map();this.activations={};this.hits={};this.serial=0;}
  get build(){return this.session.run;}
  get stats(){return this.build.stats();}
  center(){const p=this.session.ctx.bodyCenter();return{x:p[0],y:p[1]};}
@@ -85,43 +97,94 @@ class RunPowers {
    }
   }
   this.dashTrails=this.dashTrails.filter(path=>path===this.activeTrail||path.segments.length);
-  this.bellWaves=this.bellWaves.filter(wave=>(wave.age+=dt)<.42);
+  this.updateBellNotes(dt);
  }
  castMarshBell(rank,p){
-  const radius=(100+10*(rank-1))*this.build.powerStats('marsh-bell').area;
-  const nearby=this.session.enemies.filter(enemy=>!enemy.dead&&!enemy.environment&&
-   Math.hypot(enemy.x-p.x,enemy.y-p.y)<=radius+(enemy.radius||0));
-  if(!nearby.length)return false;
-  for(const enemy of nearby)this.hurt(enemy,7,'marsh-bell',rank,{
-   origin:[p.x,p.y],knockback:38+9*(rank-1),canCrit:false
-  });
-  this.bellWaves.push({...p,radius,age:0});
-  this.activations['marsh-bell']=(this.activations['marsh-bell']||0)+1;
+  const count=[2,3,4,5,7][rank-1],{area}=this.build.powerStats('marsh-bell');
+  const cast=this.activations['marsh-bell']||0,start=this.forward()+cast*2.399963;
+  for(let note=0;note<count;note++){
+   const angle=start+note*TAU/count;
+   this.bellNotes.push({...p,note,angle,rank,age:0,life:.9+.07*(rank-1),size:12*area});
+  }
+  root.GameAudio?.bell?.(Array.from({length:count},(_,note)=>({note,delay:note*.064})));
+  this.activations['marsh-bell']=cast+1;
   return true;
  }
+ updateBellNotes(dt){
+  this.bellImpacts=this.bellImpacts.filter(impact=>(impact.age+=dt)<.3);
+  if(!this.bellNotes.length)return;
+  const targets=this.enemies().filter(enemy=>!enemy.environment||enemy.kind==='king-puzzle');
+  this.bellNotes=this.bellNotes.filter(note=>{
+   const move=Math.min(dt,note.life-note.age)*290;
+   const next={x:note.x+Math.cos(note.angle)*move,y:note.y+Math.sin(note.angle)*move};
+   let target=null,first=Infinity;
+   for(const enemy of targets){
+    if(enemy.dead)continue;
+    const impact=movingSegment(note,next,enemy,note.size*.7);
+    if(impact.hit&&impact.q<first){target=enemy;first=impact.q;}
+   }
+   if(target){
+    this.hurt(target,7,'marsh-bell',note.rank,{origin:[note.x,note.y],knockback:38+9*(note.rank-1),canCrit:false});
+    this.bellImpacts.push({x:target.x,y:target.y,note:note.note,age:0});
+    root.GameAudio?.bell?.([{note:note.note,delay:0,accent:true}]);
+    return false;
+   }
+   Object.assign(note,next);note.age+=dt;
+   return note.age<note.life;
+  });
+ }
  drawNewPowers(ctx){
-  if(!this.dashTrails.length&&!this.bellWaves.length)return;
+  if(!this.dashTrails.length&&!this.bellNotes.length&&!this.bellImpacts.length)return;
   ctx.save();
-  ctx.lineCap='round';
-  for(const trail of this.dashTrails){
-   if(!trail.segments.length)continue;
-   const first=trail.segments[0];
-   ctx.globalAlpha=.34*Math.min(1,(trail.segments.at(-1).end-this.time)/.45);
-   ctx.strokeStyle='#65b54d';
-   ctx.lineWidth=trail.radius*2;
-   ctx.beginPath();
-   ctx.moveTo(first.a.x,first.a.y);
-   for(const {b} of trail.segments)ctx.lineTo(b.x,b.y);
-   ctx.stroke();
-  }
-  for(const wave of this.bellWaves){
-   const t=wave.age/.42;
-   ctx.globalAlpha=(1-t)*.85;
-   ctx.strokeStyle='#ffd68d';
-   ctx.lineWidth=3;
-   ctx.beginPath();ctx.arc(wave.x,wave.y,Math.max(2,wave.radius*(.18+.82*t)),0,Math.PI*2);ctx.stroke();
-  }
+  const mist=this.session.forest?.sporeMist;
+  if(mist?.length)for(const trail of this.dashTrails)this.drawVenomMist(ctx,trail,mist);
+  for(const note of this.bellNotes)this.drawBellNote(ctx,note);
+  for(const impact of this.bellImpacts)this.drawBellImpact(ctx,impact);
   ctx.restore();
+ }
+ drawVenomMist(ctx,trail,mist){
+  const size=trail.radius*4.4,spacing=trail.radius*.82;
+  let carry=0,index=0;
+  for(const {a,b,end} of trail.segments){
+   const length=Math.hypot(b.x-a.x,b.y-a.y);
+   const age=Math.max(0,this.time-(end-trail.life));
+   for(let at=carry;at<length;at+=spacing){
+    const t=at/length,frame=(Math.floor(age*10)+index++*3)%mist.length;
+    const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
+    ctx.globalAlpha=.76*Math.min(1,(end-this.time)/.52);
+    ctx.drawImage(mist[frame],x-size/2,y-size/2,size,size);
+   }
+   carry=((carry-length)%spacing+spacing)%spacing;
+  }
+ }
+ drawBellNote(ctx,note){
+  const colors=['#ff787e','#ffb34c','#ffe371','#92ed8b','#52e0ed','#8e9eff','#e995ff'];
+  const color=colors[note.note],fade=Math.min(1,(note.life-note.age)*7);
+  ctx.save();
+  ctx.translate(note.x,note.y);
+  ctx.globalAlpha=fade*.75;
+  const dx=Math.cos(note.angle),dy=Math.sin(note.angle);
+  const trail=ctx.createLinearGradient(0,0,-dx*37,-dy*37);
+  trail.addColorStop(0,color);trail.addColorStop(1,'transparent');
+  ctx.strokeStyle=trail;ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-dx*17-dy*7,-dy*17+dx*7,-dx*37,-dy*37);ctx.stroke();
+  ctx.rotate(.18*Math.sin(note.age*12)+dx*.27);
+  ctx.scale(note.size/12,note.size/12);
+  ctx.globalAlpha=fade;
+  ctx.shadowColor=color;ctx.shadowBlur=12;
+  ctx.strokeStyle='#1a132a';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(4,7);ctx.lineTo(4,-13);ctx.quadraticCurveTo(8,-8,14,-6);ctx.stroke();
+  ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(-1,8,6,4.3,-.43,0,TAU);ctx.fill();
+  ctx.shadowBlur=0;ctx.fillStyle='#fff7de';ctx.beginPath();ctx.ellipse(-2,7,2.5,1.2,-.43,0,TAU);ctx.fill();
+  ctx.restore();
+ }
+ drawBellImpact(ctx,impact){
+  const colors=['#ff787e','#ffb34c','#ffe371','#92ed8b','#52e0ed','#8e9eff','#e995ff'];
+  const t=impact.age/.3;
+  ctx.globalAlpha=1-t;
+  ctx.strokeStyle=colors[impact.note];ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(impact.x,impact.y,7+25*t,0,TAU);ctx.stroke();
  }
  update(dt){this._updating=true;try{return this.updateStep(dt);}finally{this._updating=false;this._updateTargets=null;}}
  updateStep(dt){this.session.follow?.();this.time+=dt;root.ArcanePilot?.step(this,dt);root.PoisonPowerArt?.step(this,dt);root.FlamePowerArt?.step(this,dt);root.RavenPowerArt?.step(this,dt);root.RemainingPowerArt?.step(this,dt);this.updateBurns(dt);const p=this.center();
@@ -130,7 +193,7 @@ class RunPowers {
  this.updateRain(dt);
  for(const o of this.objects){const s=this.build.powerStats(o.id==='demon-fire'?'repulsion-seal':o.id);o.age+=dt;const before={x:o.x,y:o.y};o.trail.push(before);if(o.trail.length>7)o.trail.shift();
   if(o.id==='returning-axe'){if(!o.returning)o.reach=.8*this.rayReach(o.origin,o.angle);o.backReach=this.rayReach(o.origin,o.angle+Math.PI)+160*(o.visualScale||1);if(o.age>=o.life*.5&&!o.returning){o.returning=true;o.hit.clear();}Object.assign(o,axePosition(o,o.age));}else{o.x+=Math.cos(o.angle)*o.speed*dt;o.y+=Math.sin(o.angle)*o.speed*dt;}
-  const impacts=[];for(const e of this.enemies()){if(o.hit.has(e.id))continue;const reach=o.radius+e.radius;if(e.x<Math.min(before.x,o.x)-reach||e.x>Math.max(before.x,o.x)+reach||e.y<Math.min(before.y,o.y)-reach||e.y>Math.max(before.y,o.y)+reach)continue;const h=segment(before,o,e,o.radius);if(h.hit)impacts.push({e,...h});}impacts.sort((a,b)=>a.q-b.q);
+  const impacts=[];for(const e of this.enemies()){if(o.hit.has(e.id))continue;const reach=o.radius+e.radius;const ex=e.previousX??e.x,ey=e.previousY??e.y;if(Math.max(ex,e.x)<Math.min(before.x,o.x)-reach||Math.min(ex,e.x)>Math.max(before.x,o.x)+reach||Math.max(ey,e.y)<Math.min(before.y,o.y)-reach||Math.min(ey,e.y)>Math.max(before.y,o.y)+reach)continue;const h=movingSegment(before,o,e,o.radius);if(h.hit)impacts.push({e,...h});}impacts.sort((a,b)=>a.q-b.q);
   for(const h of impacts){o.hit.add(h.e.id);if(['astral-spear','returning-axe','knives'].includes(o.id))root.RemainingPowerArt?.contact(this,o.id,h.e.x,h.e.y,o.angle);this.hurt(h.e,o.damage,o.id==='totem-bolt'?'guardian-totem':o.id==='demon-fire'?'repulsion-seal':o.id,o.rank,{origin:[before.x,before.y]});if(o.id==='poison-spores')root.PoisonPowerArt?.contact(this,h.e.x,h.e.y,o.angle);if(o.id==='wandering-flames'||o.id==='demon-fire')root.FlamePowerArt?.contact(this,h.e.x,h.e.y,o.angle);if(!['arcane-spark','poison-spores','wandering-flames','demon-fire','astral-spear','returning-axe','knives'].includes(o.id))this.flash(h.e.x,h.e.y,o.id==='poison-spores'?'#a3ef80':'#e9d2fc');if(o.id==='demon-fire'&&!h.e.dead)this.applyBurn(h.e,o.rank);if(o.id==='poison-spores'&&!h.e.dead)this.session.poison(h.e,4.5*s.duration,5*(1+.28*(o.rank-1))*s.damage);if(!o.pierce&&(!h.e.environment||h.e.kind==='king-puzzle')){o.expired=true;break;}}
   if(o.id==='poison-spores')root.PoisonPowerArt?.trail(this,o);
   if(!o.expired&&(o.screenBounded?this.outsideView(o):o.age>=o.life)){if(o.id==='poison-spores')root.PoisonPowerArt?.fade(this,o);if(o.id==='arcane-spark')root.ArcanePilot?.fade(this,o.x,o.y,o.angle);o.expired=true;}if(o.id==='arcane-spark'&&o.expired)root.ArcanePilot?.fadeWake(this,o);if(o.id==='wandering-flames'&&o.age>=o.trailAt){o.trailAt=o.age+.18;this.zone('wandering-flames',o.rank,o.x,o.y,{radius:23*s.area,life:2.3*s.duration,damage:6,delay:0});}
@@ -207,5 +270,5 @@ class RunPowers {
  }
  snapshot(){return{rains:this.rains.map(r=>({rank:r.rank,bounds:r.bounds,drops:r.drops.length})),activations:{...this.activations},hits:{...this.hits},burns:this.burns.size,objects:this.objects.length,zones:this.zones.length,summons:this.summons.length};}
 }
-RunPowers.bloodDemonActors=bloodDemonActors;RunPowers.settings=settings;RunPowers.frostLevels=frostLevels;RunPowers.stormRadii=stormRadii;RunPowers.rootGeometry=rootGeometry;RunPowers.rootContact=rootContact;RunPowers.rootRadii=rootRadii;RunPowers.segment=segment;RunPowers.axePosition=axePosition;root.RunPowers=RunPowers;if(typeof module!=='undefined')module.exports=RunPowers;
+RunPowers.bloodDemonActors=bloodDemonActors;RunPowers.settings=settings;RunPowers.frostLevels=frostLevels;RunPowers.stormRadii=stormRadii;RunPowers.rootGeometry=rootGeometry;RunPowers.rootContact=rootContact;RunPowers.rootRadii=rootRadii;RunPowers.segment=segment;RunPowers.movingSegment=movingSegment;RunPowers.axePosition=axePosition;root.RunPowers=RunPowers;if(typeof module!=='undefined')module.exports=RunPowers;
 })(typeof window!=='undefined'?window:globalThis);

@@ -22,7 +22,7 @@ root.ForestScene=class extends Base{
   const d=Math.hypot(e.goal.x-e.x,e.goal.y-e.y);if(d<14){e.goal=null;e.state='rest';e.wait=e.flee>0?0:2+this.frogRandom(e)*3;e.frogFrame=0;this.blendWitch121(e,dt);return;}
   const waypoint=e.goal;if(!waypoint){e.goal=null;return;}const dx=waypoint.x-e.x,dy=waypoint.y-e.y,len=Math.hypot(dx,dy)||1,delta=wrap(Math.atan2(dy,dx)-Math.PI/2-e.angle);e.angle+=clamp(delta,-4*dt,4*dt);
   if(e.flee>0&&Math.abs(delta)<.2&&len>85){const reach=Math.min(135,len),to={x:e.x+dx/len*reach,y:e.y+dy/len*reach};if(s.terrain.canStand(to.x,to.y,15)&&s.navigation.clear(e,to,15)){e.from={x:e.x,y:e.y};e.goal=to;e.state='hop';e.hopAge=0;e.hopDuration=.48;this.blendWitch121(e,dt);return;}}
-  const speed=(e.flee>0?205:48)*Math.max(0,Math.cos(delta)),travel=Math.min(len,speed*dt),x=e.x,y=e.y;s.terrain.move(e,Math.cos(e.angle+Math.PI/2)*travel,Math.sin(e.angle+Math.PI/2)*travel);const moved=Math.hypot(e.x-x,e.y-y);e.frogDistance+=moved;e.frogWalkPhase=((e.frogWalkPhase||0)+moved/(e.flee>0?100:48))%1;e.frogFrame=Math.floor(e.frogWalkPhase*8);this.blendWitch121(e,dt);
+  const speed=(e.flee>0?175:48)*Math.max(0,Math.cos(delta)),travel=Math.min(len,speed*dt),x=e.x,y=e.y;s.terrain.move(e,Math.cos(e.angle+Math.PI/2)*travel,Math.sin(e.angle+Math.PI/2)*travel);const moved=Math.hypot(e.x-x,e.y-y);e.frogDistance+=moved;e.frogWalkPhase=((e.frogWalkPhase||0)+moved/(e.flee>0?100:48))%1;e.frogFrame=Math.floor(e.frogWalkPhase*8);this.blendWitch121(e,dt);
  }
  blendWitch121(e,dt){const a=e.frogBlend;if(a.to!==e.frogFrame){a.from=a.mix<.5?a.from:a.to;a.to=e.frogFrame;a.age=0;}a.age+=dt;a.mix=clamp(a.age/.045,0,1);a.mix=a.mix*a.mix*(3-2*a.mix);}
 };

@@ -1,17 +1,49 @@
-/* Border arrivals and finite encounter patterns for the current three-minute test. */
+/* Gradual arrivals and adaptive invasions for the forest expedition. */
 (function(root){'use strict';
 // Same original green22-frame animation used by mini/normal/big in Bow Rampage.
 const profiles={mini:{slimeType:'mini',renderSize:36,radius:11,hp:14,maxHp:14,speed:108,touchDamage:8,knockbackMult:1.3,xp:4,hopDuration:.72,hopBoost:1.75,jumpRest:3,jumpSpread:2},normal:{slimeType:'normal',renderSize:58,radius:18,hp:40,maxHp:40,speed:68,touchDamage:10,knockbackMult:1,xp:8,hopDuration:.88,hopBoost:1.6,jumpRest:4,jumpSpread:2.5},big:{slimeType:'big',renderSize:91,radius:28,hp:120,maxHp:120,speed:40,touchDamage:22,knockbackMult:.35,xp:20,hopDuration:1.1,hopBoost:1.35,jumpRest:6,jumpSpread:3}};
 Object.assign(profiles,root.SlimeEncounterProfiles);root.SlimeProfiles=profiles;
 class SurvivalDirector{
  constructor(session){this.session=session;this.reset();}
- reset(){this.nextEvent=40;this.eventIndex=0;this.pending=null;this.history=[];this.notice=null;this.bigIntroduced=false;this.lastHit=0;this.recoveryUntil=0;this.comfortSince=null;this.nextSample=0;this.samples=[];this.state=null;this.returnClock=0;this.nextPopulation=0;this.nextReplacement=0;this.replacements=0;this.lastMotion=null;this.heading=null;this.arrivalEdges=[];this.returnHistory=[];this.pursuitMetrics={retired:0,replaced:0,returned:0,deferred:0};this.topology=null;}
+ reset(){this.nextEvent=360;this.introducedTypes=new Set();this.eventIndex=0;this.pending=null;this.history=[];this.notice=null;this.lastHit=0;this.recoveryUntil=0;this.comfortSince=null;this.nextSample=0;this.samples=[];this.state=null;this.returnClock=0;this.nextPopulation=0;this.replacements=0;this.lastMotion=null;this.heading=null;this.arrivalEdges=[];this.returnHistory=[];this.pursuitMetrics={retired:0,replaced:0,returned:0,deferred:0};this.topology=null;}
  count(){return this.session.enemies.filter(e=>!e.dead).length;}
  outside(x,y,margin=42){const s=this.session,c=s.camera;return x<c.x-margin||x>c.x+s.viewport.width+margin||y<c.y-margin||y>c.y+s.viewport.height+margin;}
- cap(type){return {big:2,spitter:2,volatile:3,guardian:1,blue:3,purple:3,red:3}[type]||46;}
- chooseType(){const t=this.session.elapsed,pool=[['normal',65],['mini',25]];if(t>=20)pool.push(['big',4]);if(t>=45)pool.push(['blue',10]);if(t>=65)pool.push(['purple',9]);if(t>=80)pool.push(['spitter',9]);if(t>=105)pool.push(['volatile',11]);if(t>=130)pool.push(['red',8]);if(t>=145)pool.push(['guardian',3]);const eligible=pool.filter(([type])=>this.session.enemies.filter(e=>!e.dead&&e.slimeType===type).length<this.cap(type));let n=this.session.random()*eligible.reduce((sum,e)=>sum+e[1],0);for(const [type,w]of eligible){n-=w;if(n<=0)return type;}return 'normal';}
- place(x,y,options={}){const s=this.session,type=options.slimeType||this.chooseType(),profile=profiles[type];if(!profile)return null;const gap=profile.radius+30;if(this.count()>=80||s.enemies.filter(e=>!e.dead&&e.slimeType===type).length>=this.cap(type)||!this.outside(x,y)||!s.terrain.canStand(x,y,profile.radius+4)||this.protectedArea(x,y)||!this.connected(x,y,profile.radius+3)||Math.hypot(x-s.ctx.bodyCenter()[0],y-s.ctx.bodyCenter()[1])<360||s.enemies.some(e=>!e.dead&&Math.hypot(e.x-x,e.y-y)<e.radius+gap))return null;const hp=Math.round(profile.hp*(1+s.elapsed*.003));return s.spawn(x,y,{...profile,hp,maxHp:hp,jumpCooldown:1.8+s.random()*3,...options});}
- ambient(options={}){const s=this.session,c=s.camera,w=s.viewport.width,h=s.viewport.height;for(let i=0;i<64;i++){const margin=110+s.random()*90,edge=this.arrivalEdge(),q=s.random();let x,y;if(edge===0){x=c.x+q*w;y=c.y-margin;}else if(edge===1){x=c.x+w+margin;y=c.y+q*h;}else if(edge===2){x=c.x+q*w;y=c.y+h+margin;}else{x=c.x-margin;y=c.y+q*h;}const type=options.slimeType||this.chooseType(),profile=profiles[type];if(!profile||!this.safeArrival(x,y,profile.radius,profile.renderSize))continue;if(this.place(x,y,{...options,slimeType:type})){this.recordEdge(edge);return true;}}return false;}
+ cap(type){return {mini:3,big:2,spitter:2,volatile:3,guardian:1,blue:3,purple:3,red:3}[type]||46;}
+ populationLimit(){
+  const t=this.session.elapsed;
+  if(this.session.training)return 46;
+  if(t<60)return 5+Math.floor(t/12);
+  if(t<180)return 10+Math.floor((t-60)/30);
+  if(t<420)return 14+Math.floor((t-180)/12);
+  return Math.min(46,34+Math.floor((t-420)/15));
+ }
+ ambientPace(){
+  const t=this.session.elapsed;
+  return t<60?{count:1,interval:8}:t<180?{count:1,interval:6}:t<240?{count:1,interval:4.5}:t<420?{count:2,interval:3.6}:{count:2,interval:2.6};
+ }
+ chooseType(){
+  const t=this.session.elapsed,pool=[['normal',65],['mini',10]];
+  const introductions=[[90,'blue',12],[180,'purple',10],[210,'big',4],[240,'red',9],[285,'spitter',8],[330,'volatile',9],[390,'guardian',3]];
+  for(const [at,type,weight] of introductions){
+   if(t<at)break;
+   if(!this.introducedTypes.has(type))return type;
+   pool.push([type,weight*Math.min(1,.35+(t-at)/120)]);
+  }
+  const eligible=pool.filter(([type])=>this.session.enemies.filter(e=>!e.dead&&e.slimeType===type).length<this.cap(type));
+  let n=this.session.random()*eligible.reduce((sum,e)=>sum+e[1],0);
+  for(const [type,w] of eligible){n-=w;if(n<=0)return type;}
+  return 'normal';
+ }
+ place(x,y,options={}){const s=this.session,type=options.slimeType||this.chooseType(),profile=profiles[type];if(!profile)return null;const gap=profile.radius+30;if(this.count()>=this.populationLimit()||s.enemies.filter(e=>!e.dead&&e.slimeType===type).length>=this.cap(type)||!this.outside(x,y)||!s.terrain.canStand(x,y,profile.radius+4)||this.protectedArea(x,y)||!this.connected(x,y,profile.radius+3)||Math.hypot(x-s.ctx.bodyCenter()[0],y-s.ctx.bodyCenter()[1])<360||s.enemies.some(e=>!e.dead&&Math.hypot(e.x-x,e.y-y)<e.radius+gap))return null;const hp=Math.round(profile.hp*(1+s.elapsed*.003));const enemy=s.spawn(x,y,{...profile,hp,maxHp:hp,jumpCooldown:1.8+s.random()*3,...options});if(enemy)this.introducedTypes.add(type);return enemy;}
+ ambient(options={}){const s=this.session,c=s.camera,w=s.viewport.width,h=s.viewport.height,type=options.slimeType||this.chooseType(),profile=profiles[type];if(!profile)return false;for(let i=0;i<64;i++){const margin=110+s.random()*90,edge=this.arrivalEdge(),q=s.random();let x,y;if(edge===0){x=c.x+q*w;y=c.y-margin;}else if(edge===1){x=c.x+w+margin;y=c.y+q*h;}else if(edge===2){x=c.x+q*w;y=c.y+h+margin;}else{x=c.x-margin;y=c.y+q*h;}if(!this.safeArrival(x,y,profile.radius,profile.renderSize))continue;if(this.place(x,y,{...options,slimeType:type})){this.recordEdge(edge);return true;}}return false;}
+ replenish(){
+  const arrived=this.ambient();
+  if(arrived&&this.replacements>0){
+   this.replacements--;
+   this.pursuitMetrics.replaced++;
+  }
+  return arrived;
+ }
  persistent(e){return !!(e.elite||e.boss||e.persistentPursuer||e.slimeType==='big'||e.slimeType==='guardian');}
  recordEdge(edge){this.arrivalEdges.push(edge);if(this.arrivalEdges.length>2)this.arrivalEdges.shift();}
  arrivalEdge(){const normals=[[0,-1],[1,0],[0,1],[-1,0]],h=this.heading,weights=normals.map(([x,y],edge)=>{let w=1+(h?2*Math.max(0,x*h.x+y*h.y):0);if(this.arrivalEdges.length===2&&this.arrivalEdges.every(e=>e===edge))w*=.12;return w;});let roll=this.session.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<4;i++){roll-=weights[i];if(roll<=0)return i;}return 3;}
@@ -30,19 +62,45 @@ class SurvivalDirector{
    if(this.persistent(e)){if(t-e.offscreenSince<2||t<(e.repositionAfter||0)||t<this.returnClock||t<(e.retryReturnAt||0)||e.jumping||e.action||e.freeze>0||e.stun>0||e.root>0)continue;this.returnElite(e,t);}
    else if(retired<2&&e.behaviour!=='rush'&&t-e.offscreenSince>=6&&!e.action&&!e.jumping){e.dead=true;e.death=0;e.retired=true;retired++;this.replacements=Math.min(8,this.replacements+1);this.pursuitMetrics.retired++;}
   }
-  if(this.replacements>0&&t>=this.nextReplacement&&this.count()<46){this.nextReplacement=t+.85;if(this.ambient()){this.replacements--;this.pursuitMetrics.replaced++;}}
  }
 
  onPlayerHit(){const t=this.session.elapsed;this.lastHit=t;this.recoveryUntil=t+24;this.comfortSince=null;if(this.pending){this.pending.record.cancelled=true;this.pending=null;}this.nextEvent=Math.max(this.nextEvent,t+38);}
  comfort(){const s=this.session,t=s.elapsed,p=s.ctx.bodyCenter(),hp=s.hp/s.run.stats().maxHp;let near=0,around=0,gap=Infinity;for(const e of s.enemies)if(!e.dead){const d=Math.hypot(e.x-p[0],e.y-p[1]);gap=Math.min(gap,d-e.radius-30);if(d<170)near++;if(d<320)around++;}this.samples.push({time:t,kills:s.kills});this.samples=this.samples.filter(x=>x.time>=t-16);const kills=s.kills-(this.samples[0]?.kills??s.kills);let exits=0;for(let i=0;i<8;i++){const a=i*Math.PI/4;if([75,150].every(r=>s.terrain.canStand(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r,31)))exits++;}const safe=hp>=.85&&t-this.lastHit>=14&&near<=1&&around<=5&&gap>=90&&this.count()<=48&&exits>=3&&s.terrain.boundaryClearance(p[0],p[1])>280,doingWell=safe&&(kills>=3||t-this.lastHit>=24);if(doingWell){if(this.comfortSince===null)this.comfortSince=t;}else this.comfortSince=null;return this.state={time:t,hp,near,around,nearestGap:Number.isFinite(gap)?gap:null,kills16s:kills,exits,comfortable:doingWell,comfortableFor:this.comfortSince===null?0:t-this.comfortSince};}
  // Encounters are staged beyond the view, never announced or dropped on the player.
  beginEncounter(type){const s=this.session,c={...s.camera},w=s.viewport.width,h=s.viewport.height,p=s.ctx.bodyCenter(),queue=[];
+  const limit=Math.min(this.populationLimit()-this.count(),s.elapsed<240?5:s.elapsed<420?7:9);
+  if(limit<3)return false;
   if(type==='rush'){const sides=[0,1,2,3].filter(k=>k===0?c.x>280:k===1?c.x+w<s.terrain.width-280:k===2?c.y>280:c.y+h<s.terrain.height-280);if(!sides.length)return false;const side=sides[Math.floor(s.random()*sides.length)],horizontal=side<2,ux=side===0?1:side===1?-1:0,uy=side===2?1:side===3?-1:0,offset=(s.random()-.5)*100;for(let row=0;row<2;row++)for(let lane=0;lane<5;lane++){const spread=(lane-2)*76+offset,x=horizontal?(side===0?c.x-110-row*70:c.x+w+110+row*70):p[0]+spread,y=horizontal?p[1]+spread:(side===2?c.y-110-row*70:c.y+h+110+row*70);queue.push({x,y,at:s.elapsed+row*.6+Math.abs(lane-2)*.09,options:{slimeType:'mini',behaviour:'rush',speed:185,rushX:ux,rushY:uy,rushAge:0,rushLife:(horizontal?w:h)/185+5,jumpCooldown:0}});}}
   else if(['poison-flank','volatile-gap','guarded-pack'].includes(type)){const side=s.random()<.5?-1:1,baseX=side<0?c.x-140:c.x+w+140;const types=type==='poison-flank'?['normal','spitter','normal','mini','normal']:type==='volatile-gap'?['normal','volatile','normal','volatile','normal']:['normal','guardian','normal','purple','normal'];for(let i=0;i<types.length;i++)queue.push({x:baseX-Math.abs(i-2)*side*60,y:p[1]+(i-2)*140,at:s.elapsed+i*.45,options:{slimeType:types[i],formation:type,jumpCooldown:2}});}
   else{const cx=c.x+w/2,cy=c.y+h/2,r=Math.hypot(w/2,h/2)+110,a=s.random()*Math.PI*2;for(let i=0;i<16;i++){if(i>=13)continue;const angle=a+i*Math.PI/8;queue.push({x:cx+Math.cos(angle)*r,y:cy+Math.sin(angle)*r,at:s.elapsed+(i%4)*.4,options:{formation:'encirclement',slimeType:'normal'}});}}
-  queue.sort((a,b)=>a.at-b.at);const record={type,at:s.elapsed,spawned:0,planned:queue.length,comfort:{...this.state},cancelled:false};this.history.push(record);this.history=this.history.slice(-12);this.pending={queue,record};this.comfortSince=null;this.nextEvent=s.elapsed+48+s.random()*18;return true;
+  queue.sort((a,b)=>a.at-b.at);queue.splice(limit);queue.forEach((arrival,i)=>{arrival.at=s.elapsed+i*.85;});const record={type,at:s.elapsed,spawned:0,planned:queue.length,comfort:{...this.state},cancelled:false};this.history.push(record);this.history=this.history.slice(-12);this.pending={queue,record};this.comfortSince=null;this.nextEvent=s.elapsed+85+s.random()*22;return true;
  }
- update(){const s=this.session;if(s.active===false||s.training||s.exploration)return;const t=s.elapsed,p=s.ctx.bodyCenter();this.refreshPopulation(t,p);if(!this.bigIntroduced&&t>=20&&this.count()<46)this.bigIntroduced=this.ambient({slimeType:'big'});if(t<this.nextSample)return;this.nextSample=t+.25;const state=this.comfort();if(this.pending){if(!state.comfortable||t<this.recoveryUntil){this.pending.record.cancelled=true;this.pending=null;}else{while(this.pending.queue.length&&this.pending.queue[0].at<=t){const q=this.pending.queue.shift();if(this.place(q.x,q.y,q.options))this.pending.record.spawned++;}if(!this.pending.queue.length)this.pending=null;}return;}if(t<this.nextEvent||t<this.recoveryUntil)return;if(!state.comfortable||state.comfortableFor<10)return;this.nextEvent=t+5+s.random()*4;const patterns=t>=105?['rush','ring','poison-flank','volatile-gap',...(t>=145?['guarded-pack']:[])]:t>=80?['rush','ring','poison-flank']:['rush','ring'];if(s.random()<.55&&this.beginEncounter(patterns[this.eventIndex%patterns.length]))this.eventIndex++;}
+ update(){
+  const s=this.session;
+  if(!s.active||s.training||s.exploration)return;
+  const t=s.elapsed,p=s.ctx.bodyCenter();
+  this.refreshPopulation(t,p);
+  if(t<this.nextSample)return;
+  this.nextSample=t+.25;
+  const state=this.comfort();
+  if(this.pending){
+   const {queue,record}=this.pending;
+   if(!state.comfortable||t<this.recoveryUntil){record.cancelled=true;this.pending=null;return;}
+   if(queue[0]?.at<=t){
+    const arrival=queue.shift();
+    if(this.place(arrival.x,arrival.y,arrival.options))record.spawned++;
+    s.nextSpawn=t+this.ambientPace().interval;
+    if(queue.length)queue[0].at=Math.max(queue[0].at,s.nextSpawn);
+    else this.pending=null;
+   }
+   return;
+  }
+  if(t<this.nextEvent||t<this.recoveryUntil||t<240&&s.run.level<3)return;
+  if(!state.comfortable||state.comfortableFor<10)return;
+  this.nextEvent=t+12;
+  const patterns=['rush','ring','poison-flank','volatile-gap','guarded-pack'];
+  if(this.beginEncounter(patterns[this.eventIndex%patterns.length]))this.eventIndex++;
+ }
  draw(){} // No banner, timer, sound cue or other announcement.
 }
 root.SurvivalDirector=SurvivalDirector;

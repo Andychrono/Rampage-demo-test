@@ -4,8 +4,19 @@
 root.ForestScene=class extends Base{
  async prepare(){await super.prepare();await(root.WitchFrogStar?.readyPromise||root.FrogArt.readyPromise);this.frogSitesReady=true;this.resetFrogs();return this;}
  reset(){super.reset();if(this.frogSitesReady)this.resetFrogs();}
- resetFrogs(){this.ambientFrogs=[];const sites=[[3980,3190]];
-  for(const [i,[sx,sy]]of sites.entries()){let found=null;for(let r=0;r<=150&&!found;r+=20)for(let j=0;j<16;j++){const x=sx+Math.cos(j*Math.PI/8)*r,y=sy+Math.sin(j*Math.PI/8)*r;if(this.terrain.canStand(x,y,15)&&this.obstacleClearance(x,y)>=15){found={x,y};break;}}if(found)this.ambientFrogs.push({...found,id:'ambient-frog-'+i,renderSize:34,radius:10,frogSkin:'green',angle:i*.8,age:0,wait:1+i*.3,state:'rest',frogDistance:0,jumpZ:0,seed:9023+i*197});}
+ resetFrogs(){
+  this.ambientFrogs=[];
+  const site={x:1750,y:3190};
+  const clear=({x,y})=>this.terrain.canStand(x,y,15)&&this.obstacleClearance(x,y)>=15;
+  const cover=(this.trees||[]).map(tree=>({x:tree.x,y:tree.crownY}))
+   .filter(point=>Math.hypot(point.x-site.x,point.y-site.y)<230)
+   .sort((a,b)=>Math.hypot(a.x-site.x,a.y-site.y)-Math.hypot(b.x-site.x,b.y-site.y));
+  let found=cover.find(clear);
+  for(let r=0;r<=150&&!found;r+=20)for(let j=0;j<16;j++){
+   const point={x:site.x+Math.cos(j*Math.PI/8)*r,y:site.y+Math.sin(j*Math.PI/8)*r};
+   if(clear(point)){found=point;break;}
+  }
+  if(found)this.ambientFrogs.push({...found,id:'ambient-frog-0',renderSize:34,radius:10,frogSkin:'green',angle:0,age:0,wait:1,state:'rest',frogDistance:0,jumpZ:0,seed:9023});
  }
  frogRandom(e){e.seed=(Math.imul(e.seed,1664525)+1013904223)>>>0;return e.seed/4294967296;}
  stepAmbientFrog(e,dt,s){e.age+=dt;const p=s.ctx.bodyCenter(),near=Math.hypot(e.x-p[0],e.y-p[1])<95;
