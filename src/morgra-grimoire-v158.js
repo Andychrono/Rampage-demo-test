@@ -15,7 +15,8 @@ const descriptions={
  speed:'Cada estrela aumenta em 2% a velocidade ao andar e correr.',
  health:'Cada estrela acrescenta 6 pontos à sua vida máxima.',
  recovery:'Cada estrela aumenta em 5% a recuperação de stamina ao caminhar.',
- pickup:'Cada estrela aumenta em 6% o alcance para recolher XP e ouro.'
+ pickup:'Cada estrela aumenta em 6% o alcance para recolher XP e ouro.',
+ reroll:'Cada estrela concede um novo sorteio na tela de escolha de habilidades. Os usos são renovados no início da próxima partida.'
 };
 const tips={
  dash:'Com Fôlego Renovado e este bônus no máximo, a recarga chega a 4 s.',
@@ -23,7 +24,8 @@ const tips={
  speed:'A velocidade extra ajuda a abrir distância enquanto você recupera stamina.',
  health:'Você começa a próxima expedição com a reserva de vida maior.',
  recovery:'Combine com Fôlego da Floresta para correr por mais tempo entre caminhadas.',
- pickup:'Recolha gemas e moedas do chão mantendo distância dos inimigos.'
+ pickup:'Recolha gemas e moedas do chão mantendo distância dos inimigos.',
+ reroll:'Um novo sorteio troca as ofertas disponíveis sem gastar a melhoria.'
 };
 const rankEffects={
  dash:n=>(20-2*n)+' s de recarga',

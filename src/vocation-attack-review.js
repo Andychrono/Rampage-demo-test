@@ -5,7 +5,24 @@ function placeTarget(){if(!ready)return;const a=api(),r=fx.release('knight',play
 function choose(v){if(session&&!session.allowClassChange()){ $('vocation').value=player.vocation;return false;}player.vocation=v;$('vocation').value=v;if(v!=='knight')casters.chooseVocation(v,false);player.attackTime=null;player.attackTarget=null;player.attackAngle=null;player.queuedTarget=null;player.queuedAngle=null;player.released=false;world.clear();player.knightTrail=[];player.dashTrail=[];dash.reset();facingState.reset(directionAngle(player.direction));nextAuto=now;if(v==='knight'&&!targets.length)placeTarget();}
 function directionFrom(x,y){const angle=Math.atan2(y,x),i=(Math.round(angle/(Math.PI/4))+8)%8;return['east','southeast','south','southwest','west','northwest','north','northeast'][i];}
 function trigger(resume=true,target=player.aimTarget,angle=player.aimAngle){if(!ready||session&&!session.active||player.attackTime!==null)return false;if(session?.beginAttack&&!session.beginAttack())return false;player.attackTime=0;player.attackTarget=target?[...target]:null;player.attackAngle=target?(typeof angle==='number'?angle:CharacterAim.angle(player.x,player.y,target,0)):null;player.released=false;player.knightTrail=[];facingState.aim(player.attackAngle??directionAngle(player.direction));nextAuto=now+.9;if(resume){playing=true;if(!document.documentElement.classList.contains('expedition-viewport'))$('play').textContent='Pausar';}return true;}
-function aimAt(x,y,resume=true){player.aimTarget=[x,y];player.aimAngle=CharacterAim.angle(player.x,player.y,player.aimTarget,player.aimAngle??(Math.atan2(vectors[player.direction][1],vectors[player.direction][0])-Math.PI/2));if(player.attackTime!==null){player.queuedTarget=[x,y];player.queuedAngle=player.aimAngle;return true;}return trigger(resume,player.aimTarget,player.aimAngle);}
+function aimAt(x,y,resume=true){
+ const target=[x,y],direction=vectors[player.direction];
+ const angle=CharacterAim.angle(player.x,player.y,target,player.aimAngle??(Math.atan2(direction[1],direction[0])-Math.PI/2));
+ if(session){
+  if(!trigger(resume,target,angle))return false;
+  player.aimTarget=target;
+  player.aimAngle=angle;
+  return true;
+ }
+ player.aimTarget=target;
+ player.aimAngle=angle;
+ if(player.attackTime!==null){
+  player.queuedTarget=target;
+  player.queuedAngle=angle;
+  return true;
+ }
+ return trigger(resume,target,angle);
+}
 function movementIntent(preview=false){const selected=$('mode').value;if(selected!=='free'){const v=preview&&selected!=='idle'?vectors[player.direction]:[0,0];return{dx:v[0],dy:v[1],mode:selected};}let dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),dy=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));const n=Math.hypot(dx,dy);if(n){dx/=n;dy/=n;}return{dx,dy,mode:n?(keys.has('ShiftLeft')||keys.has('ShiftRight')?'run':'walk'):'idle'};}
 function triggerDash(resume=true,render=true){if(!ready||session&&!session.active)return false;const intent=movementIntent(true);if(session?.canDash&&!session.canDash(intent))return false;if(!dash.start(intent.dx,intent.dy))return false;session?.onDash?.();player.direction=directionFrom(intent.dx,intent.dy);$('direction').value=player.direction;player.mode='run';player.dashTrail=[];if(resume){playing=true;if(!document.documentElement.classList.contains('expedition-viewport'))$('play').textContent='Pausar';}if(render)draw();return true;}
 function substep(dt){if(session&&!session.active)return;now+=dt;world.step(dt);for(const target of targets)target.flash=Math.max(0,(target.flash||0)-dt);const wasDashing=dash.active,intent=session?.motion?session.motion(movementIntent(),dt,wasDashing):movementIntent(),dashTime=Math.min(dt,dash.remaining),mode=wasDashing?'run':intent.mode;if(wasDashing||intent.dx||intent.dy){const direction=wasDashing?dash.direction:[intent.dx,intent.dy];player.direction=directionFrom(...direction);$('direction').value=player.direction;}player.mode=mode;const prev={x:player.x,y:player.y,phase:player.phase,dashElapsed:dash.elapsed},a=api();if(mode!=='idle')player.phase=(player.phase+dt/a.cycle[mode])%1;const impulse=dash.step(dt),normalTime=wasDashing?Math.max(0,dt-dashTime):dt,speed=(intent.mode==='run'?190:110)*(session?.movementScale??1);const moveX=impulse.dx+intent.dx*speed*normalTime,moveY=impulse.dy+intent.dy*speed*normalTime;if(session)session.move(player,moveX,moveY);else{player.x=Math.max(85,Math.min(canvas.width-85,player.x+moveX));player.y=Math.max(90,Math.min(canvas.height-100,player.y+moveY));}player.dashTrail=player.dashTrail.filter(p=>now-p.t<.22);facingState.step(dt,mode==='idle'?null:directionAngle(player.direction),player.attackTime!==null?(player.attackAngle??directionAngle(player.direction)):null);

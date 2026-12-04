@@ -34,20 +34,36 @@ class SlimeCombat{
    if(a.kind==='evade'){this.session.terrain.move(e,a.vx*dt,a.vy*dt);}
    if(a.kind==='stomp-air'){const q=clamp(a.age/a.duration),t=q*q*(3-2*q);this.session.terrain.move(e,a.from[0]+(a.to[0]-a.from[0])*t-e.x,a.from[1]+(a.to[1]-a.from[1])*t-e.y);e.jumping=true;e.jumpTimer=a.age;e.jumpDuration=a.duration;e.jumpZ=Math.sin(clamp(a.age/a.duration)*Math.PI);}
    if(a.age<a.duration)return a.kind==='fury'||a.kind==='inflate';
-   if(a.kind==='stomp-prep'){this.begin(e,'stomp-air',.95,{from:[e.x,e.y],to:this.leapTarget(e,p,240)});e.jumping=true;return false;}
-   if(a.kind==='stomp-air'){e.jumping=false;e.jumpZ=0;this.wave(e,'stomp',138,22);this.zone(e.x,e.y,108,2.4,'slime',0);this.metrics.stomps++;this.begin(e,'recover',.85,{after:'stomp'});return false;}
-   if(a.kind==='spit'){const dx=a.target[0]-e.x,dy=a.target[1]-e.y,n=Math.hypot(dx,dy)||1,mouth=(e.renderSize||63)*.32;if(this.shots.length<6)this.shots.push({from:[e.x+dx/n*mouth,e.y+dy/n*mouth],to:a.target,age:0,life:.8,owner:e.id});this.metrics.spits++;e.specialCooldown=4.8;this.begin(e,'recover',.4);return false;}
+   if(a.kind==='stomp-prep'){this.begin(e,'stomp-air',e.milestoneElite?.76:.95,{from:[e.x,e.y],to:a.to||this.leapTarget(e,p,240)});e.jumping=true;return false;}
+   if(a.kind==='stomp-air'){e.jumping=false;e.jumpZ=0;this.wave(e,'stomp',e.milestoneElite?200:138,e.milestoneElite?27:22);this.zone(e.x,e.y,e.milestoneElite?150:108,2.4,'slime',0);this.metrics.stomps++;this.begin(e,'recover',e.milestoneElite?.48:.85,{after:'stomp'});return false;}
+   if(a.kind==='spit'){const dx=a.target[0]-e.x,dy=a.target[1]-e.y,n=Math.hypot(dx,dy)||1,mouth=(e.renderSize||63)*.32;const side=[-dy/n,dx/n];
+    const offsets=e.milestoneElite?[0,-85,85]:[0];
+    for(const [index,offset] of offsets.entries()){
+     const to=a.target.map((value,i)=>value+side[i]*offset);
+     if(this.shots.length>=(e.milestoneElite?12:6))break;
+     if(this.session.terrain.canStand(to[0],to[1],12))this.shots.push({from:[e.x+dx/n*mouth,e.y+dy/n*mouth],to,age:-index*.12,life:e.milestoneElite?.65:.8,owner:e.id,elite:e.milestoneElite});
+    }this.metrics.spits++;e.specialCooldown=e.milestoneElite?2.2:4.8;this.begin(e,'recover',.4);return false;}
    if(a.kind==='inflate'){const dx=p[0]-e.x,dy=p[1]-e.y,n=Math.hypot(dx,dy)||1;let reach=0;for(let d=8;d<=Math.min(210,n);d+=8){if(!this.session.terrain.canStand(e.x+dx/n*d,e.y+dy/n*d,e.radius+3))break;reach=d;}const to=[e.x+dx/n*reach,e.y+dy/n*reach];e.angle=Math.atan2(dy,dx)-Math.PI/2;this.begin(e,'bomb-air',.52,{from:[e.x,e.y],to});e.jumping=true;e.jumpTimer=0;e.jumpDuration=.52;return false;}
    if(a.kind==='bomb-air'){e.jumping=false;e.jumpZ=0;this.wave(e,'explosion',112,20);this.metrics.detonations++;e.dead=true;e.death=.22;e.selfDetonated=true;e.action=null;e.actionLocked=false;return false;}
-   if(a.kind==='fury-prep'){e.speed=e.baseSpeed*1.7;e.jumpCooldown=Math.max(e.jumpCooldown,1.6);this.begin(e,'fury',1.5);e.actionLocked=false;return true;}
-   if(a.kind==='fury'){e.speed=e.baseSpeed;this.begin(e,'recover',.65);e.specialCooldown=6;return false;}
+   if(a.kind==='fury-prep'){e.speed=e.baseSpeed*(e.milestoneElite?1.95:1.7);e.jumpCooldown=Math.max(e.jumpCooldown,1.6);this.begin(e,'fury',e.milestoneElite?2.1:1.5);e.actionLocked=false;return true;}
+   if(a.kind==='fury'){e.speed=e.baseSpeed;this.begin(e,'recover',.65);e.specialCooldown=e.milestoneElite?2.6:6;return false;}
    e.action=null;e.actionLocked=false;e.jumpCooldown=Math.max(e.jumpCooldown,1);return true;
   }
   if(e.jumping)return true;
   const d=Math.hypot(e.x-p[0],e.y-p[1]);
   if(e.specialCooldown<=0){
-   if(e.slimeType==='big'&&d<310){e.specialCooldown=7;this.begin(e,'stomp-prep',.75);return false;}
-   if(e.slimeType==='spitter'&&d>135&&d<680&&this.canSee(e,p)&&this.session.terrain.canStand(p[0],p[1],20)){e.angle=Math.atan2(p[1]-e.y,p[0]-e.x)-Math.PI/2;this.begin(e,'spit',.8,{target:[...p]});return false;}
+   if(e.slimeType==='big'&&d<(e.milestoneElite?420:310)){
+    e.specialCooldown=e.milestoneElite?2.8:7;
+    const to=e.milestoneElite?this.leapTarget(e,this.projectPlayer(p,.82),480):null;
+    this.begin(e,'stomp-prep',e.milestoneElite?.5:.75,{to});
+    return false;
+   }
+   if(e.milestoneElite&&e.slimeType==='red'&&d<420&&this.canSee(e,p)){
+    e.baseSpeed=e.speed;
+    this.begin(e,'fury-prep',.38);
+    return false;
+   }
+   if(e.slimeType==='spitter'&&d>135&&d<680&&this.canSee(e,p)&&this.session.terrain.canStand(p[0],p[1],20)){e.angle=Math.atan2(p[1]-e.y,p[0]-e.x)-Math.PI/2;this.begin(e,'spit',e.milestoneElite?.55:.8,{target:e.milestoneElite?this.projectPlayer(p,.5):[...p]});return false;}
    if(e.slimeType==='volatile'&&d<360){e.bombBaseSpeed=e.speed;e.jumpCooldown=Math.max(e.jumpCooldown,2);this.begin(e,'inflate',1.05);e.actionLocked=false;return true;}
   }
   return true;
@@ -85,13 +101,18 @@ class SlimeCombat{
    if(along>=0&&along<speed*.26&&cross<e.radius+8&&this.tryEvade(e,{...a,origin:a.origin||[x,y],direction:[ux,uy]}))return true;
   }return false;
  }
+ projectPlayer(p,seconds){
+  const velocity=this.session.playerVelocity||[0,0];
+  const scale=Math.min(seconds,165/(Math.hypot(...velocity)||1));
+  return p.map((value,i)=>value+velocity[i]*scale);
+ }
  leapTarget(e,p,max){const dx=p[0]-e.x,dy=p[1]-e.y,n=Math.hypot(dx,dy)||1;let reach=0;for(let d=4;d<=Math.min(max,n);d+=4){if(!this.session.terrain.canStand(e.x+dx/n*d,e.y+dy/n*d,e.radius+3))break;reach=d;}return[e.x+dx/n*reach,e.y+dy/n*reach];}
  hurt(amount,source,x,y){const s=this.session;if(s.devGodMode||!s.active||s.hurt>0||s.ctx.dash.active)return false;const p=s.ctx.bodyCenter(),damage=Math.max(1,Math.round(amount*s.run.stats().incoming));s.hp=Math.max(0,s.hp-damage);s.hurt=.7;s.director.onPlayerHit();s.feedback.emit('player-hit',p[0],p[1],{angle:Math.atan2(y-p[1],x-p[0]),life:.24});s.number(p[0],p[1]-45,'−'+damage,source==='acid'?'#bbc779':'#ffad83');root.GameAudio?.play('hurt',{volume:.7,cooldown:.4});this.metrics.playerHits++;if(s.hp<=0)s.end('dead');return true;}
  wave(e,kind,radius,damage){this.waves.push({x:e.x,y:e.y,age:0,life:.38,radius,damage,kind,hit:false});this.session.feedback.emit('push',e.x,e.y,{size:2,life:.3});root.GameAudio?.play('hit',{x:e.x,y:e.y,volume:.6,cooldown:.12});}
  zone(x,y,radius,life,kind,damage){if(this.zones.filter(z=>z.kind===kind).length>=6)return;this.zones.push({x,y,radius,life,age:0,kind,damage,tick:0});}
  update(dt){
   const s=this.session,p=s.ctx.bodyCenter();this.playerSlow=1;
-  for(const shot of this.shots){shot.age+=dt;if(shot.age>=shot.life){this.zone(...shot.to,54,3.2,'acid',4);s.feedback.emit('poison-hit',...shot.to,{size:2,life:.3});shot.done=true;}}
+  for(const shot of this.shots){shot.age+=dt;if(shot.age>=shot.life){this.zone(...shot.to,shot.elite?65:54,shot.elite?4:3.2,'acid',shot.elite?7:4);s.feedback.emit('poison-hit',...shot.to,{size:2,life:.3});shot.done=true;}}
   this.shots=this.shots.filter(x=>!x.done);
   for(const z of this.zones){z.age+=dt;z.tick=Math.max(0,z.tick-dt);if(Math.hypot(z.x-p[0],z.y-p[1])<z.radius+16){if(z.kind==='slime')this.playerSlow=Math.min(this.playerSlow,.78);if(z.damage&&z.tick<=0){this.hurt(z.damage,'acid',z.x,z.y);z.tick=.75;}}}
   this.zones=this.zones.filter(z=>z.age<z.life);
@@ -101,7 +122,7 @@ class SlimeCombat{
  drawGround(g){
   for(const z of this.zones){const fade=Math.min(1,z.age/.18,(z.life-z.age)/.65),dry=z.age>z.life-.65,row=z.kind==='acid'?1:0,frame=dry?3:z.age<.2?0:z.kind==='acid'?1+Math.floor(z.age*6)%2:2;root.SlimeEncounterVfx.draw(g,row,frame,z.x,z.y,z.radius*2,fade*.9);}
  }
- draw(g){for(const shot of this.shots){const q=clamp(shot.age/shot.life),x=shot.from[0]+(shot.to[0]-shot.from[0])*q,y=shot.from[1]+(shot.to[1]-shot.from[1])*q,z=Math.sin(q*Math.PI)*75;g.fillStyle='#07180e55';g.beginPath();g.ellipse(x,y+5,8,4,0,0,TAU);g.fill();root.SlimeEncounterVfx.draw(g,3,Math.floor(shot.age*12)%4,x,y-z,25,1,Math.atan2(shot.to[1]-shot.from[1],shot.to[0]-shot.from[0])-Math.PI*.6);}
+ draw(g){for(const shot of this.shots){if(shot.age<0)continue;const q=clamp(shot.age/shot.life),x=shot.from[0]+(shot.to[0]-shot.from[0])*q,y=shot.from[1]+(shot.to[1]-shot.from[1])*q,z=Math.sin(q*Math.PI)*75;if(!shot.elite){g.fillStyle='#07180e55';g.beginPath();g.ellipse(x,y+5,8,4,0,0,TAU);g.fill();}root.SlimeEncounterVfx.draw(g,3,Math.floor(shot.age*12)%4,x,y-z,25,1,Math.atan2(shot.to[1]-shot.from[1],shot.to[0]-shot.from[0])-Math.PI*.6);}
   for(const w of this.waves){const u=clamp(w.age/w.life),r=w.radius*u;root.SlimeEncounterVfx.draw(g,w.kind==='explosion'?2:0,Math.min(3,Math.floor(u*4)),w.x,w.y,Math.max(10,r*2),1-u*.5);}
  }
  drawEnemy(g,e){

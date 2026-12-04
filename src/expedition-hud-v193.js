@@ -4,7 +4,10 @@ function inExpedition(){
  return ['playing','paused','choosing','library'].includes(root.IslandSession?.phase);
 }
 for(const type of ['contextmenu','dragstart','selectstart']){
- document.addEventListener(type,event=>{if(inExpedition())event.preventDefault();},true);
+ document.addEventListener(type,event=>{
+  if(type==='dragstart'&&event.target.closest?.('.loot-grid button[draggable=true]'))return;
+  if(inExpedition())event.preventDefault();
+ },true);
 }
 root.addEventListener('keydown',event=>{
  if(!inExpedition())return;

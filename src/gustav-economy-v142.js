@@ -9,7 +9,7 @@ function create({catalog,storage,seed=Date.now()>>>0,onChange=()=>{}}){const byI
 function grade(id){return LOW.has(id)?'simple':BEST.has(id)?'great':'good';}
 function rng(m){m.seed=(Math.imul(m.seed,1664525)+1013904223)>>>0;return m.seed/4294967296;}
 function offers(m,previous=[]){const used=new Set(),old=new Set(previous.map(o=>o.model)),rows=[];const great=m.drought>=2||rng(m)<.22;for(let n=0;n<5;n++){const g=n===0?'simple':n===1||n===2?'good':n===4&&great?'great':rng(m)<.72?'good':'simple';let candidates=pool.filter(i=>!used.has(i.id)&&grade(i.id)===g&&(n!==1||slot(i)==='weapon')&&(n!==0||slot(i)!=='weapon'));let fresh=candidates.filter(i=>!old.has(i.id));if(fresh.length)candidates=fresh;if(!candidates.length)candidates=pool.filter(i=>!used.has(i.id)&&grade(i.id)===g);if(!candidates.length)candidates=pool.filter(i=>!used.has(i.id));const item=candidates[Math.floor(rng(m)*candidates.length)];if(!item)throw Error('Catálogo insuficiente');used.add(item.id);const category=slot(item),mult={weapon:1.2,chest:1.35,boots:.8,arrows:.55,neck:1.1}[category]||1,price=Math.max(1,Math.round(({simple:5,good:16,great:34}[grade(item.id)])*mult*(.9+rng(m)*.2)));rows.push({id:'r'+m.rotation+'-'+n,model:item.id,grade:grade(item.id),price,sold:false});}m.drought=rows.some(o=>o.grade==='great')?0:m.drought+1;return rows;}
-function read(){let s;try{s=JSON.parse(storage.getItem(KEY)||'null');}catch{s=null;}if(!s||s.version!==1)s={version:1,gold:0,materials:{},items:[]};s.gold=integer(s.gold);s.materials=s.materials&&typeof s.materials==='object'&&!Array.isArray(s.materials)?s.materials:{};const seen=new Set();s.items=(Array.isArray(s.items)?s.items:[]).filter(i=>i&&typeof i.uid==='string'&&!seen.has(i.uid)&&byId.has(i.model)&&(seen.add(i.uid),true)).slice(0,CAPACITY);let m=s.merchant;if(!m||m.version!==132)m=s.merchant={version:132,seed:seed>>>0,rotation:0,meter:0,totalMs:0,freeReady:false,dryChecks:0,paidCount:0,drought:0,counter:0,runs:{},offers:[]};for(const k of ['rotation','meter','totalMs','dryChecks','paidCount','drought','counter'])m[k]=integer(m[k]);m.seed=(Number(m.seed)||seed)>>>0;m.freeReady=!!m.freeReady;m.runs=m.runs&&typeof m.runs==='object'&&!Array.isArray(m.runs)?m.runs:{};if(!Array.isArray(m.offers)||m.offers.length!==5||new Set(m.offers.map(o=>o.id)).size!==5||m.offers.some(o=>!pool.some(i=>i.id===o.model)||!Number.isSafeInteger(o.price)||o.price<1||!['simple','good','great'].includes(o.grade)))m.offers=offers(m);return s;}
+function read(){let s;try{s=JSON.parse(storage.getItem(KEY)||'null');}catch{s=null;}if(!s||s.version!==1)s={version:1,gold:0,materials:{},items:[]};s.gold=integer(s.gold);s.materials=s.materials&&typeof s.materials==='object'&&!Array.isArray(s.materials)?s.materials:{};const seen=new Set();s.items=(Array.isArray(s.items)?s.items:[]).filter(i=>i&&typeof i.uid==='string'&&!seen.has(i.uid)&&byId.has(i.model)&&(seen.add(i.uid),true));let m=s.merchant;if(!m||m.version!==132)m=s.merchant={version:132,seed:seed>>>0,rotation:0,meter:0,totalMs:0,freeReady:false,dryChecks:0,paidCount:0,drought:0,counter:0,runs:{},offers:[]};for(const k of ['rotation','meter','totalMs','dryChecks','paidCount','drought','counter'])m[k]=integer(m[k]);m.seed=(Number(m.seed)||seed)>>>0;m.freeReady=!!m.freeReady;m.runs=m.runs&&typeof m.runs==='object'&&!Array.isArray(m.runs)?m.runs:{};if(!Array.isArray(m.offers)||m.offers.length!==5||new Set(m.offers.map(o=>o.id)).size!==5||m.offers.some(o=>!pool.some(i=>i.id===o.model)||!Number.isSafeInteger(o.price)||o.price<1||!['simple','good','great'].includes(o.grade)))m.offers=offers(m);return s;}
 function write(s){try{storage.setItem(KEY,JSON.stringify(s));onChange();return{ok:true};}catch{return{ok:false,error:'save',message:'Não foi possível salvar. Nenhum ouro foi gasto.'};}}
 function snapshot(){const s=read();return JSON.parse(JSON.stringify({...s,merchant:{...s.merchant,paidPrice:Math.min(60,12+s.merchant.paidCount*8),untilCheckMs:s.merchant.freeReady?0:Math.max(0,INTERVAL-s.merchant.meter)}}));}
 const starters=['touca-remendada','gibao-remendado','calcas-remendadas','botas-gastas','espada-de-treino','arco-de-treino','wand-de-aprendiz','rod-de-galho'];
@@ -23,10 +23,15 @@ function rotate(mode,rotation){const s=read();if(!forestState(s).gustavUnlocked)
 function recordRun({id,ms,gold}){if(typeof id!=='string'||!/^run-[a-z0-9-]{1,120}$/.test(id))return{ok:false,error:'run'};ms=integer(ms,1800000);gold=integer(gold,1e6);const s=read(),m=s.merchant,old=m.runs[id]||{ms:0,gold:0},delta=Math.max(0,ms-integer(old.ms)),gain=Math.max(0,gold-integer(old.gold));if(!delta&&!gain)return{ok:true,unchanged:true};m.runs[id]={ms:Math.max(ms,integer(old.ms)),gold:Math.max(gold,integer(old.gold))};s.gold+=gain;m.totalMs+=delta;if(!m.freeReady){m.meter+=delta;while(m.meter>=INTERVAL&&!m.freeReady){m.meter-=INTERVAL;const success=rng(m)<.65||m.dryChecks>=1;if(success){m.freeReady=true;m.meter=0;m.dryChecks=0;m.paidCount=0;}else m.dryChecks++;}}const ids=Object.keys(m.runs);if(ids.length>512)for(const k of ids.slice(0,ids.length-512))delete m.runs[k];return write(s);}
 function beginQuest(){const s=read(),f=forestState(s);f.questStarted=true;const delivered=f.bagFound&&!f.gustavUnlocked;if(delivered)f.gustavUnlocked=true;const result=write(s);return result.ok?{ok:true,delivered,unlocked:f.gustavUnlocked}:result;}
 function chestSnapshot(){return JSON.parse(JSON.stringify(forestState(read())));}
-function openChest({runId,chestId}){if(!/^run-[a-z0-9-]{1,120}$/.test(runId||'')||!['maze','oldwood','marsh','ruins'].includes(chestId))return{ok:false,error:'chest',message:'Expedição inválida.'};const s=read(),f=forestState(s),m=s.merchant;const journal=f.runs[runId]||(f.runs[runId]={});let entry=journal[chestId];if(entry?.claimed)return{ok:false,error:'claimed',message:'Este baú já foi aberto nesta expedição.'};
+function openChest({runId,chestId,lootBag=false}){if(!/^run-[a-z0-9-]{1,120}$/.test(runId||'')||!['maze','oldwood','marsh','ruins'].includes(chestId))return{ok:false,error:'chest',message:'Expedição inválida.'};const s=read(),f=forestState(s),m=s.merchant;const journal=f.runs[runId]||(f.runs[runId]={});if(lootBag&&journal.lootResult)return{ok:false,error:"ended"};let entry=journal[chestId];if(entry?.claimed)return{ok:false,error:'claimed',message:'Este baú já foi aberto nesta expedição.'};
 if(!entry){let kind;if(chestId==='maze'&&!f.mapUnlocked)kind='map';else if(!f.bagFound&&f.bagMisses>=3)kind='bag';else{const choices=[['gold',45],['item',40],...(!f.mapUnlocked?[['map',7]]:[]),...(!f.bagFound?[['bag',18]]:[])];let n=rng(m)*choices.reduce((a,v)=>a+v[1],0);kind=choices.at(-1)[0];for(const[k,w]of choices){n-=w;if(n<0){kind=k;break;}}}entry={kind,claimed:false};if(kind==='item'){entry.model=pool[Math.floor(rng(m)*pool.length)].id;const rarity=typeof ItemRarity142!=='undefined'?ItemRarity142:require('./item-rarity-v142.js');entry.rarity=rarity.roll(()=>rng(m));entry.uid='chest-'+runId+'-'+chestId;}if(kind==='gold')entry.gold=12+Math.floor(rng(m)*19);journal[chestId]=entry;if(kind!=='map'&&!f.bagFound)f.bagMisses=kind==='bag'?0:f.bagMisses+1;}
-if(entry.kind==='item'&&s.items.length>=CAPACITY){const saved=write(s);return saved.ok?{ok:false,error:'full',message:'Mochila cheia. Libere um espaço; a mesma peça ficará neste baú.',pending:JSON.parse(JSON.stringify(entry))}:saved;}
-if(entry.kind==='item')s.items.push({uid:entry.uid,model:entry.model,rarity:entry.rarity,source:'forest-chest',quantity:1});else if(entry.kind==='gold')s.gold+=entry.gold;else if(entry.kind==='map')f.mapUnlocked=true;else if(entry.kind==='bag')f.bagFound=true;entry.claimed=true;const ids=Object.keys(f.runs);if(ids.length>256)for(const id of ids.slice(0,ids.length-256))delete f.runs[id];const saved=write(s);return saved.ok?{ok:true,reward:JSON.parse(JSON.stringify(entry)),mapUnlocked:f.mapUnlocked,bagFound:f.bagFound}:saved;}
+if(entry.kind==='item'&&!lootBag&&s.items.length>=CAPACITY){const saved=write(s);return saved.ok?{ok:false,error:'full',message:'Mochila cheia. Libere um espaço; a mesma peça ficará neste baú.',pending:JSON.parse(JSON.stringify(entry))}:saved;}
+if(lootBag&&entry.kind==='item'){
+ const slots=journal.lootSlots||(journal.lootSlots=Array(6).fill(null));
+ const index=freeLootSlot(slots);
+ if(index<0)return{ok:false,error:'full',message:'Sacolinha de saque cheia.'};
+ slots[index]={...entry};
+}else if(entry.kind==='item')s.items.push({uid:entry.uid,model:entry.model,rarity:entry.rarity,source:'forest-chest',quantity:1});else if(entry.kind==='gold'&&!lootBag)s.gold+=entry.gold;else if(entry.kind==='map')f.mapUnlocked=true;else if(entry.kind==='bag')f.bagFound=true;entry.claimed=true;if(lootBag&&entry.kind==='gold'){entry.inLootBag=true;mergeLootGold(journal);}const ids=Object.keys(f.runs);if(ids.length>256)for(const id of ids.slice(0,ids.length-256))delete f.runs[id];const saved=write(s);return saved.ok?{ok:true,reward:JSON.parse(JSON.stringify(entry)),mapUnlocked:f.mapUnlocked,bagFound:f.bagFound}:saved;}
 function inscribeBuff(id,expectedRank){
  const config=root.MorgraBuffs157;
  if(!config||!Object.hasOwn(config.buffs,id)||storage.getItem('bow-rampage.demo.slime-forest.witch-quest.v146')!=='complete')return{ok:false,message:'Conclua a missão da Morgra.'};
@@ -51,7 +56,56 @@ function refundBuff(id,expectedRank){
  if(s.morgraPrices161?.[id])delete s.morgraPrices161[id][rank-1];
  return write(s);
 }
-return{inscribeBuff,refundBuff,beginQuest,chestSnapshot,openChest,key:KEY,intervalMs:INTERVAL,capacity:CAPACITY,starters,resale,referencePrice,sell,pool:pool.map(i=>i.id),grade,slot,initialize,snapshot,buy,rotate,recordRun};}
+function freeLootSlot(slots){return [3,4,5,1,2,0].find(i=>!slots[i])??-1;}
+function mergeLootGold(journal,groundGold){
+ const slots=journal.lootSlots||(journal.lootSlots=Array(6).fill(null));
+ const previous=slots.filter(v=>v?.kind==='gold');
+ const chestGold=Object.values(journal).reduce((sum,v)=>sum+(v?.inLootBag&&v.claimed&&v.kind==='gold'?v.gold:0),0);
+ const legacyGold=previous.reduce((sum,v)=>sum+(v.chestGold===undefined&&!v.ground?v.gold:0),integer(journal.legacyLootGold));
+ journal.legacyLootGold=legacyGold;
+ const ground=Math.max(integer(groundGold,1000000),integer(journal.groundLootGold),...previous.map(v=>v.ground?integer(v.gold):0));
+ journal.groundLootGold=ground;
+ const gold=ground+chestGold+legacyGold;
+ if(!gold)return;
+ const existing=slots.findIndex(v=>v?.kind==='gold');
+ const target=existing>=0?existing:freeLootSlot(slots);
+ if(target<0)return;
+ for(let i=0;i<slots.length;i++)if(slots[i]?.kind==='gold')slots[i]=null;
+ slots[target]={kind:'gold',gold,chestGold};
+}
+function lootState(runId){const journal=forestState(read()).runs[runId];return {slots:journal?.lootSlots||Array(6).fill(null),result:journal?.lootResult||null};}
+function arrangeLoot({runId,groundGold,from,to,finish=false,forfeit=false}){
+ if(!/^run-[a-z0-9-]{1,120}$/.test(runId||''))return{ok:false,error:'run'};
+ const s=read(),runs=forestState(s).runs,journal=runs[runId]||(runs[runId]={});
+ if(journal.lootResult)return{ok:true,slots:journal.lootSlots,result:journal.lootResult};
+ const slots=journal.lootSlots||(journal.lootSlots=Array(6).fill(null));
+ if(slots.length>6){
+  for(const loot of slots.splice(6)){
+   const target=freeLootSlot(slots);
+   if(loot&&target>=0)slots[target]=loot;
+  }
+ }
+ mergeLootGold(journal,groundGold);
+ if(Number.isInteger(from)&&Number.isInteger(to)&&from>=0&&from<6&&to>=0&&to<6){
+  [slots[from],slots[to]]=[slots[to],slots[from]];
+ }
+ if(finish){
+  journal.lootResult=slots.map((loot,i)=>{
+   if(!loot)return null;
+   const saved=!forfeit&&(i===0||rng(s.merchant)<(i<=2?.76:.50));
+   if(loot.kind==='gold'){
+    const kept=forfeit?0:saved?loot.gold:Math.floor(loot.gold/2);
+    s.gold+=kept;
+    return {...loot,kept};
+   }
+   if(saved)s.items.push({uid:loot.uid,model:loot.model,rarity:loot.rarity,source:'forest-chest',quantity:1});
+   return {...loot,kept:saved?1:0};
+  });
+ }
+ const saved=write(s);
+ return saved.ok?{ok:true,slots,result:journal.lootResult||null}:saved;
+}
+return{lootState,arrangeLoot,inscribeBuff,refundBuff,beginQuest,chestSnapshot,openChest,key:KEY,intervalMs:INTERVAL,capacity:CAPACITY,starters,resale,referencePrice,sell,pool:pool.map(i=>i.id),grade,slot,initialize,snapshot,buy,rotate,recordRun};}
 if(typeof module!=='undefined'&&module.exports)module.exports={create,KEY,INTERVAL};
 if(root.document){const api=root.GustavEconomy142=root.GustavEconomy133=root.GustavEconomy132={};api.ready=(async()=>{const catalog=await(await fetch('design/catalogo-equipamentos-proposta.json')).json();const seed=(root.crypto?.getRandomValues(new Uint32Array(1))[0]||Date.now())>>>0;api.model=create({catalog:catalog.itens,storage:root.localStorage,seed,onChange:()=>root.dispatchEvent(new Event('gustav-economy'))});const result=api.model.initialize();if(!result.ok)api.error=result.message;return api.model;})();api.act=async(method,...args)=>{const model=await api.ready;const go=()=>model[method](...args);return root.navigator?.locks?root.navigator.locks.request(KEY,go):go();};}
 })(typeof window!=='undefined'?window:globalThis);

@@ -55,7 +55,11 @@ root.ForestScene=class extends Base{
  async prepare(){await super.prepare();await Promise.all([Art.loadKing(),Boss.prepare()]);return this;}
  reset(){
   super.reset();
-  this.kingEncounter=null;this.padKing=null;this.padKingNav=null;hud.hidden=true;
+  this.clearKingEncounter();
+ }
+ clearKingEncounter(){
+  this.kingEncounter=null;this.padKing=null;this.padKingNav=null;this.padImpact=null;
+  this.padInvasions=[];this.kingPads?.reset();hud.hidden=true;
  }
  startKingEncounter(s){
   this.padKing=Boss.make();
@@ -73,7 +77,7 @@ root.ForestScene=class extends Base{
  enterKingPhase(s,phase){
   const b=this.padKing,e=this.kingEncounter,q=this.kingPads;
   Object.assign(e,{phase,wave:[],pending:phase===3?chaosSize:0,exposed:0,time:0,nextSummon:1,nextSpawn:0});
-  Object.assign(b,{maxHp:phaseHealth[phase-1],hp:phaseHealth[phase-1],speed:[145,220,195][phase-1],jumpOnly:phase===1,jumpEvery:phase===2?11:0,actionDelay:phase===2?2.4:undefined,dashSpeed:phase===2?820:620});
+  Object.assign(b,{maxHp:phaseHealth[phase-1],hp:phaseHealth[phase-1],speed:[145,195,195][phase-1],jumpOnly:phase===1,jumpEvery:phase===2?13:0,actionDelay:phase===2?3.6:undefined,dashSpeed:phase===2?740:620,slamRecovery:phase===2?2.6:0,dashRecovery:phase===2?1.7:0});
   q.reset();q.deferVulnerability=phase===2;
   this.padInvasions=[];
   if(phase===2)q.start();
@@ -118,7 +122,9 @@ root.ForestScene=class extends Base{
   if(target!==this.padKing||!this.kingEncounter)return super.hit(target,damage,s,source);
   const e=this.kingEncounter;
   if(target.dead||!Number.isFinite(damage)||damage<=0||!(e.phase===3?e.exposed>0:this.kingPads.phase==='vulnerable'))return;
+  const effectiveDamage=Math.min(target.hp,damage);
   target.hp=Math.max(0,target.hp-damage);
+  s.applyLifesteal?.(effectiveDamage,source,target);
   s.feedback.impact(source||'knight',target.x,target.y,s.ctx.bodyCenter());
   if(target.hp>0)return;
   if(e.phase<3){this.enterKingPhase(s,e.phase+1);return;}

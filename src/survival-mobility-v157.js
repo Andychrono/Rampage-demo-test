@@ -39,7 +39,9 @@ session.restart=function(...args){
  stamina=maxStamina;
  exhausted=false;
  hud();
- return restart.apply(this,args);
+ const result=restart.apply(this,args);
+ this.rerollsRemaining=this.training||this.exploration?0:level(levels,'reroll');
+ return result;
 };
 const motion=session.motion;
 session.motion=function(intent,dt,dashing){

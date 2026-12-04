@@ -3,23 +3,30 @@
 // Same original green22-frame animation used by mini/normal/big in Bow Rampage.
 const profiles={mini:{slimeType:'mini',renderSize:36,radius:11,hp:14,maxHp:14,speed:108,touchDamage:8,knockbackMult:1.3,xp:4,hopDuration:.72,hopBoost:1.75,jumpRest:3,jumpSpread:2},normal:{slimeType:'normal',renderSize:58,radius:18,hp:40,maxHp:40,speed:68,touchDamage:10,knockbackMult:1,xp:8,hopDuration:.88,hopBoost:1.6,jumpRest:4,jumpSpread:2.5},big:{slimeType:'big',renderSize:91,radius:28,hp:120,maxHp:120,speed:40,touchDamage:22,knockbackMult:.35,xp:20,hopDuration:1.1,hopBoost:1.35,jumpRest:6,jumpSpread:3}};
 Object.assign(profiles,root.SlimeEncounterProfiles);root.SlimeProfiles=profiles;
+const eliteMilestones=[
+ {at:300,slimeType:'big',milestoneElite:'Brutamontes Verde',renderSize:190,radius:52,hp:780,speed:104,touchDamage:17,eliteDefense:0.25,xp:75},
+ {at:600,slimeType:'spitter',milestoneElite:'Cuspidora Ácida',renderSize:202,radius:50,hp:1100,speed:77,touchDamage:13,eliteDefense:0.28,xp:100},
+ {at:900,slimeType:'red',milestoneElite:'Fúria Rubra',renderSize:214,radius:53,hp:1500,speed:108,touchDamage:19,eliteDefense:0.30,xp:130},
+ {at:1200,slimeType:'prism',milestoneElite:'Gigante Prismático',renderSize:226,radius:55,hp:2000,speed:86,touchDamage:18,eliteDefense:0.33,xp:160},
+ {at:1500,slimeType:'hive',milestoneElite:'Colmeia Anciã',renderSize:240,radius:58,hp:2600,speed:86,touchDamage:20,eliteDefense:0.36,xp:200}
+];
 class SurvivalDirector{
  constructor(session){this.session=session;this.reset();}
- reset(){this.nextEvent=360;this.introducedTypes=new Set();this.eventIndex=0;this.pending=null;this.history=[];this.notice=null;this.lastHit=0;this.recoveryUntil=0;this.comfortSince=null;this.nextSample=0;this.samples=[];this.state=null;this.returnClock=0;this.nextPopulation=0;this.replacements=0;this.lastMotion=null;this.heading=null;this.arrivalEdges=[];this.returnHistory=[];this.pursuitMetrics={retired:0,replaced:0,returned:0,deferred:0};this.topology=null;}
+ reset(){this.nextElite=0;this.eliteRetryAt=0;this.nextEvent=360;this.introducedTypes=new Set();this.eventIndex=0;this.pending=null;this.history=[];this.notice=null;this.lastHit=0;this.recoveryUntil=0;this.comfortSince=null;this.nextSample=0;this.samples=[];this.state=null;this.returnClock=0;this.nextPopulation=0;this.replacements=0;this.lastMotion=null;this.heading=null;this.arrivalEdges=[];this.returnHistory=[];this.pursuitMetrics={retired:0,replaced:0,returned:0,deferred:0};this.topology=null;}
  count(){return this.session.enemies.filter(e=>!e.dead).length;}
  outside(x,y,margin=42){const s=this.session,c=s.camera;return x<c.x-margin||x>c.x+s.viewport.width+margin||y<c.y-margin||y>c.y+s.viewport.height+margin;}
- cap(type){return {mini:3,big:2,spitter:2,volatile:3,guardian:1,blue:3,purple:3,red:3}[type]||46;}
+ cap(type){return {mini:3,big:2,spitter:2,volatile:3,guardian:1,blue:3,purple:3,red:3}[type]||(type==="normal"?Math.max(46,this.populationLimit()-18):46);}
  populationLimit(){
   const t=this.session.elapsed;
   if(this.session.training)return 46;
-  if(t<60)return 5+Math.floor(t/12);
-  if(t<180)return 10+Math.floor((t-60)/30);
-  if(t<420)return 14+Math.floor((t-180)/12);
-  return Math.min(46,34+Math.floor((t-420)/15));
+  if(t<60)return 8+Math.floor(t/12);
+  if(t<180)return 13+Math.floor((t-60)/10);
+  return Math.min(100,25+Math.floor((t-180)/21.6));
  }
  ambientPace(){
   const t=this.session.elapsed;
-  return t<60?{count:1,interval:8}:t<180?{count:1,interval:6}:t<240?{count:1,interval:4.5}:t<420?{count:2,interval:3.6}:{count:2,interval:2.6};
+  // Shorten the interval smoothly while keeping every arrival separate.
+  return {count:1,interval:0.55+3.35/(1+t/140)};
  }
  chooseType(){
   const t=this.session.elapsed,pool=[['normal',65],['mini',10]];
@@ -34,8 +41,8 @@ class SurvivalDirector{
   for(const [type,w] of eligible){n-=w;if(n<=0)return type;}
   return 'normal';
  }
- place(x,y,options={}){const s=this.session,type=options.slimeType||this.chooseType(),profile=profiles[type];if(!profile)return null;const gap=profile.radius+30;if(this.count()>=this.populationLimit()||s.enemies.filter(e=>!e.dead&&e.slimeType===type).length>=this.cap(type)||!this.outside(x,y)||!s.terrain.canStand(x,y,profile.radius+4)||this.protectedArea(x,y)||!this.connected(x,y,profile.radius+3)||Math.hypot(x-s.ctx.bodyCenter()[0],y-s.ctx.bodyCenter()[1])<360||s.enemies.some(e=>!e.dead&&Math.hypot(e.x-x,e.y-y)<e.radius+gap))return null;const hp=Math.round(profile.hp*(1+s.elapsed*.003));const enemy=s.spawn(x,y,{...profile,hp,maxHp:hp,jumpCooldown:1.8+s.random()*3,...options});if(enemy)this.introducedTypes.add(type);return enemy;}
- ambient(options={}){const s=this.session,c=s.camera,w=s.viewport.width,h=s.viewport.height,type=options.slimeType||this.chooseType(),profile=profiles[type];if(!profile)return false;for(let i=0;i<64;i++){const margin=110+s.random()*90,edge=this.arrivalEdge(),q=s.random();let x,y;if(edge===0){x=c.x+q*w;y=c.y-margin;}else if(edge===1){x=c.x+w+margin;y=c.y+q*h;}else if(edge===2){x=c.x+q*w;y=c.y+h+margin;}else{x=c.x-margin;y=c.y+q*h;}if(!this.safeArrival(x,y,profile.radius,profile.renderSize))continue;if(this.place(x,y,{...options,slimeType:type})){this.recordEdge(edge);return true;}}return false;}
+ place(x,y,options={}){const s=this.session,type=options.slimeType||this.chooseType(),profile=profiles[type];if(!profile)return null;const radius=options.radius??profile.radius,gap=radius+30;if((!options.milestoneElite&&(this.count()>=this.populationLimit()||s.enemies.filter(e=>!e.dead&&e.slimeType===type).length>=this.cap(type)))||!this.outside(x,y)||!s.terrain.canStand(x,y,radius+4)||this.protectedArea(x,y)||!this.connected(x,y,radius+3)||Math.hypot(x-s.ctx.bodyCenter()[0],y-s.ctx.bodyCenter()[1])<360||s.enemies.some(e=>!e.dead&&Math.hypot(e.x-x,e.y-y)<e.radius+gap))return null;const hp=Math.round(profile.hp*(1+s.elapsed*.003));const enemy=s.spawn(x,y,{...profile,hp,maxHp:hp,jumpCooldown:1.8+s.random()*3,...options});if(enemy){this.introducedTypes.add(type);enemy.arrivalGraceUntil=s.elapsed+24;}return enemy;}
+ ambient(options={}){const s=this.session,c=s.camera,w=s.viewport.width,h=s.viewport.height,type=options.slimeType||this.chooseType(),profile=profiles[type];if(!profile)return false;for(let i=0;i<64;i++){const margin=100+(options.renderSize??profile.renderSize)*.5+s.random()*90,edge=this.arrivalEdge(),q=s.random();let x,y;if(edge===0){x=c.x+q*w;y=c.y-margin;}else if(edge===1){x=c.x+w+margin;y=c.y+q*h;}else if(edge===2){x=c.x+q*w;y=c.y+h+margin;}else{x=c.x-margin;y=c.y+q*h;}if(!this.safeArrival(x,y,options.radius??profile.radius,options.renderSize??profile.renderSize))continue;if(this.place(x,y,{...options,slimeType:type})){this.recordEdge(edge);return true;}}return false;}
  replenish(){
   const arrived=this.ambient();
   if(arrived&&this.replacements>0){
@@ -60,11 +67,11 @@ class SurvivalDirector{
  refreshPopulation(t,p){if(t<this.nextPopulation)return;this.nextPopulation=t+.25;this.observeMotion(t,p);let retired=0;
   for(const e of this.session.enemies){if(e.dead)continue;const margin=this.persistent(e)?300:350;if(!this.outside(e.x,e.y,margin+(e.renderSize||58)*.5)){e.offscreenSince=null;continue;}e.offscreenSince??=t;
    if(this.persistent(e)){if(t-e.offscreenSince<2||t<(e.repositionAfter||0)||t<this.returnClock||t<(e.retryReturnAt||0)||e.jumping||e.action||e.freeze>0||e.stun>0||e.root>0)continue;this.returnElite(e,t);}
-   else if(retired<2&&e.behaviour!=='rush'&&t-e.offscreenSince>=6&&!e.action&&!e.jumping){e.dead=true;e.death=0;e.retired=true;retired++;this.replacements=Math.min(8,this.replacements+1);this.pursuitMetrics.retired++;}
+   else if(retired<2&&e.behaviour!=='rush'&&t>=(e.arrivalGraceUntil||0)&&t-e.offscreenSince>=6&&!e.action&&!e.jumping){e.dead=true;e.death=0;e.retired=true;retired++;this.replacements=Math.min(8,this.replacements+1);this.pursuitMetrics.retired++;}
   }
  }
 
- onPlayerHit(){const t=this.session.elapsed;this.lastHit=t;this.recoveryUntil=t+24;this.comfortSince=null;if(this.pending){this.pending.record.cancelled=true;this.pending=null;}this.nextEvent=Math.max(this.nextEvent,t+38);}
+ onPlayerHit(){const t=this.session.elapsed;this.lastHit=t;this.recoveryUntil=t+24;this.comfortSince=null;if(this.pending&&!this.pending.dev){this.pending.record.cancelled=true;this.pending=null;}this.nextEvent=Math.max(this.nextEvent,t+38);}
  comfort(){const s=this.session,t=s.elapsed,p=s.ctx.bodyCenter(),hp=s.hp/s.run.stats().maxHp;let near=0,around=0,gap=Infinity;for(const e of s.enemies)if(!e.dead){const d=Math.hypot(e.x-p[0],e.y-p[1]);gap=Math.min(gap,d-e.radius-30);if(d<170)near++;if(d<320)around++;}this.samples.push({time:t,kills:s.kills});this.samples=this.samples.filter(x=>x.time>=t-16);const kills=s.kills-(this.samples[0]?.kills??s.kills);let exits=0;for(let i=0;i<8;i++){const a=i*Math.PI/4;if([75,150].every(r=>s.terrain.canStand(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r,31)))exits++;}const safe=hp>=.85&&t-this.lastHit>=14&&near<=1&&around<=5&&gap>=90&&this.count()<=48&&exits>=3&&s.terrain.boundaryClearance(p[0],p[1])>280,doingWell=safe&&(kills>=3||t-this.lastHit>=24);if(doingWell){if(this.comfortSince===null)this.comfortSince=t;}else this.comfortSince=null;return this.state={time:t,hp,near,around,nearestGap:Number.isFinite(gap)?gap:null,kills16s:kills,exits,comfortable:doingWell,comfortableFor:this.comfortSince===null?0:t-this.comfortSince};}
  // Encounters are staged beyond the view, never announced or dropped on the player.
  beginEncounter(type){const s=this.session,c={...s.camera},w=s.viewport.width,h=s.viewport.height,p=s.ctx.bodyCenter(),queue=[];
@@ -75,17 +82,39 @@ class SurvivalDirector{
   else{const cx=c.x+w/2,cy=c.y+h/2,r=Math.hypot(w/2,h/2)+110,a=s.random()*Math.PI*2;for(let i=0;i<16;i++){if(i>=13)continue;const angle=a+i*Math.PI/8;queue.push({x:cx+Math.cos(angle)*r,y:cy+Math.sin(angle)*r,at:s.elapsed+(i%4)*.4,options:{formation:'encirclement',slimeType:'normal'}});}}
   queue.sort((a,b)=>a.at-b.at);queue.splice(limit);queue.forEach((arrival,i)=>{arrival.at=s.elapsed+i*.85;});const record={type,at:s.elapsed,spawned:0,planned:queue.length,comfort:{...this.state},cancelled:false};this.history.push(record);this.history=this.history.slice(-12);this.pending={queue,record};this.comfortSince=null;this.nextEvent=s.elapsed+85+s.random()*22;return true;
  }
+ introduceElite(t){
+  const milestone=eliteMilestones[this.nextElite];
+  if(!milestone||t<milestone.at||t<this.eliteRetryAt)return false;
+  this.eliteRetryAt=t+1.25;
+  if(!this.ambient({...milestone,maxHp:milestone.hp,elite:true,persistentPursuer:true,
+   specialCooldown:1.8,knockbackMult:.22}))return false;
+  this.nextElite++;
+  const interval=this.ambientPace().interval;
+  this.eliteRetryAt=t+interval;
+  this.session.nextSpawn=t+interval;
+  if(this.pending?.queue.length)this.pending.queue[0].at=Math.max(this.pending.queue[0].at,t+interval);
+  return true;
+ }
+ get milestones(){return eliteMilestones;}
+ setTestTime(t){
+  this.reset();
+  const index=eliteMilestones.findIndex(elite=>elite.at>=t);
+  this.nextElite=index<0?eliteMilestones.length:index;
+  this.nextEvent=Math.max(360,t);
+ }
  update(){
   const s=this.session;
   if(!s.active||s.training||s.exploration)return;
   const t=s.elapsed,p=s.ctx.bodyCenter();
   this.refreshPopulation(t,p);
+  if(!s.devManualSpawns&&this.introduceElite(t))return;
+  if(s.devManualSpawns&&!this.pending?.dev)return;
   if(t<this.nextSample)return;
   this.nextSample=t+.25;
   const state=this.comfort();
   if(this.pending){
    const {queue,record}=this.pending;
-   if(!state.comfortable||t<this.recoveryUntil){record.cancelled=true;this.pending=null;return;}
+   if(!this.pending.dev&&(!state.comfortable||t<this.recoveryUntil)){record.cancelled=true;this.pending=null;return;}
    if(queue[0]?.at<=t){
     const arrival=queue.shift();
     if(this.place(arrival.x,arrival.y,arrival.options))record.spawned++;

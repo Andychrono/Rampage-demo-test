@@ -2,7 +2,17 @@
 (function(root){'use strict';const s=root.IslandSession,j=root.AdventureJournal;if(!s||!j)return;
 function running(){return ['playing','paused','choosing','library'].includes(s.phase);}
 function leave(){if(running())s.end('abandoned');j.flush();return true;}
-function button(id){const a=document.createElement('a');a.id=id;a.href='index.html?camp=1';a.textContent='Voltar ao acampamento';a.className='camp-menu-return';a.onclick=leave;return a;}
+function button(id){const a=document.createElement('a');a.id=id;a.href='index.html?camp=1';a.textContent=id==='pause-camp-return'?'Abandonar sem o saque':'Voltar ao acampamento';a.className='camp-menu-return';a.onclick=navigate;return a;}
+async function navigate(event){
+ const a=event.currentTarget;
+ event.preventDefault();
+ if(a.dataset.leaving)return;
+ a.dataset.leaving='true';
+ leave();
+ const outcome=await root.ExpeditionLoot?.settle();
+ if(outcome?.ok===false){delete a.dataset.leaving;return;}
+ location.href=a.href;
+}
 const style=document.createElement('style');style.textContent='.camp-menu-return{display:inline-block;margin:14px 8px 0;padding:10px 18px;color:#efd199;background:#17291e;border:1px solid #9a824d;border-radius:5px;text-decoration:none;font:14px/1.5 system-ui}.run-copy-controls[hidden],.run-copy-controls textarea[hidden]{display:none}.run-copy-controls button{cursor:pointer}.run-copy-feedback{margin:5px 0;font:13px system-ui}.run-copy-feedback:empty{display:none}.run-copy-controls textarea{display:block;max-width:100%;width:100%;box-sizing:border-box;margin-top:6px;resize:none}.camp-menu-return:hover,.camp-menu-return:focus-visible{background:#32452b;outline:2px solid #efd199}';document.head.append(style);
 function defeatReport(){
  const build=s.run.snapshot();
@@ -89,5 +99,5 @@ const start=()=>{
  };
 };
 requestAnimationFrame(start);
-root.CampFlow127={leave};
+root.CampFlow127={leave,navigate};
 })(window);

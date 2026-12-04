@@ -4,7 +4,7 @@ class SlimeCombat extends Base{
  reset(){super.reset();this.gooTrail=[];this.trailClock=0;}
  init(e){super.init(e);e.inPlaceJump=false;e.trailDistance=0;e.trailAt=0;return e;}
  tryEvade(e,attack,validEnd){if(e.jumping)return false;const success=super.tryEvade(e,attack,validEnd);if(success)e.evadeCooldown=2.4;return success;}
- before(e,p,pace,dt){const result=super.before(e,p,pace,dt);if(pace>0&&['stomp-prep','inflate','stomp-air','bomb-air'].includes(e.action?.kind)){const desired=Math.atan2(p[1]-e.y,p[0]-e.x)-Math.PI/2,delta=Math.atan2(Math.sin(desired-e.angle),Math.cos(desired-e.angle));e.angle+=delta*(1-Math.exp(-18*dt));}return result;}
+ before(e,p,pace,dt){const result=super.before(e,p,pace,dt);if(pace>0&&['stomp-prep','inflate','stomp-air','bomb-air'].includes(e.action?.kind)){const target=e.milestoneElite?e.action.to||p:p;const desired=Math.atan2(target[1]-e.y,target[0]-e.x)-Math.PI/2,delta=Math.atan2(Math.sin(desired-e.angle),Math.cos(desired-e.angle));e.angle+=delta*(1-Math.exp(-18*dt));}return result;}
  after(e,dx,dy,dt){const wasAir=e.previousAir||0;super.after(e,dx,dy,dt);if(e.dead||e.freeze>0||e.stun>0||e.root>0)return;const p=this.session.ctx?.bodyCenter?.();if(p&&Math.hypot(e.x-p[0],e.y-p[1])>1250)return;
   const landed=wasAir>.001&&(e.jumpZ||0)<=.001;if(landed)this.addTrail(e,.85);else if(!e.jumping&&!e.actionLocked){e.trailDistance+=Math.hypot(dx,dy);if(e.trailDistance>22&&this.trailClock-e.trailAt>.18){e.trailDistance=0;e.trailAt=this.trailClock;this.addTrail(e,.58);}}
  }

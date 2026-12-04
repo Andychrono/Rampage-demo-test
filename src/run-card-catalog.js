@@ -234,7 +234,7 @@
   {
     "id": "quantity",
     "name": "Multiplicação",
-    "description": "Adiciona projéteis, lâminas orbitais ou criaturas aos poderes compatíveis.",
+    "description": "Adiciona uma unidade por nível aos poderes compatíveis. Tem dois níveis e pode até dobrar a quantidade original.",
     "group": "Ofensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/quantity.webp",
@@ -349,6 +349,15 @@
     "icon": "art/passive-icons-20261124/icons/defense-v3-256.png",
     "scalesWith": [],
     "originalImage": "art/passive-icons-20261124/cards/defense-v3.png"
+  },
+  {
+    "id": "lifesteal",
+    "name": "Roubo de Vida",
+    "description": "Recupera 1% do dano efetivo por nível, com limite de 1,1 a 2,5 PV por segundo. O veneno aplicado pelo Druid também cura, com metade da eficácia.",
+    "group": "Defensiva",
+    "kind": "passive",
+    "image": "art/ui/roubo-de-vida-v218.webp",
+    "icon": "art/ui/roubo-de-vida-v218.webp"
   },
   {
     "id": "health-recovery",
