@@ -44,7 +44,7 @@ class SlimeCombat{
     const dx=e.x-x,dy=e.y-y;
     const t=clamp(((p[0]-x)*dx+(p[1]-y)*dy)/(dx*dx+dy*dy||1));
     if(!a.hit&&Math.hypot(x+dx*t-p[0],y+dy*t-p[1])<e.radius+17&&this.canSee(e,p)){
-     a.hit=this.hurt(e.milestoneElite?22:14,'fury',e.x,e.y);
+     a.hit=this.hurt(e.milestoneElite?22:14,'fury',e.x,e.y,e.milestoneElite||e.slimeType);
     }
     if(a.age<a.duration&&(travel<=0||Math.hypot(dx,dy)>travel*.15))return false;
     this.begin(e,a.remaining>1?'fury-reset':'recover',a.remaining>1?.38:.65,{remaining:a.remaining-1});
@@ -53,7 +53,7 @@ class SlimeCombat{
    }
    if(a.age<a.duration)return a.kind==='inflate';
    if(a.kind==='stomp-prep'){this.begin(e,'stomp-air',e.milestoneElite?.76:.95,{from:[e.x,e.y],to:a.to||this.leapTarget(e,p,240)});e.jumping=true;return false;}
-   if(a.kind==='stomp-air'){e.jumping=false;e.jumpZ=0;this.wave(e,'stomp',e.milestoneElite?200:138,e.milestoneElite?27:22);this.zone(e.x,e.y,e.milestoneElite?150:108,2.4,'slime',0);this.metrics.stomps++;this.begin(e,'recover',e.milestoneElite?.48:.85,{after:'stomp'});return false;}
+   if(a.kind==='stomp-air'){e.jumping=false;e.jumpZ=0;this.wave(e,'stomp',e.milestoneElite?200:138,e.milestoneElite?27:22);this.zone(e.x,e.y,e.milestoneElite?150:108,2.4,'slime',0);this.metrics.stomps++;if(e.milestoneElite){e.specialCooldown=5.2;e.jumpCooldown=Math.max(e.jumpCooldown,5.2);}this.begin(e,'recover',e.milestoneElite?1.15:.85,{after:'stomp'});return false;}
    if(a.kind==='spit'){const dx=a.target[0]-e.x,dy=a.target[1]-e.y,n=Math.hypot(dx,dy)||1,mouth=(e.renderSize||63)*.32;
     for(const [index,to] of a.landings.entries()){
      if(this.shots.length>=(e.milestoneElite?12:6))break;
@@ -72,9 +72,9 @@ class SlimeCombat{
   const d=Math.hypot(e.x-p[0],e.y-p[1]);
   if(e.specialCooldown<=0){
    if(e.slimeType==='big'&&d<(e.milestoneElite?420:310)){
-    e.specialCooldown=e.milestoneElite?2.8:7;
+    if(!e.milestoneElite)e.specialCooldown=7;
     const to=this.leapTarget(e,e.milestoneElite?this.projectPlayer(p,.82):p,e.milestoneElite?480:240);
-    this.begin(e,'stomp-prep',e.milestoneElite?.5:.75,{to});
+    this.begin(e,'stomp-prep',e.milestoneElite?.8:.75,{to});
     return false;
    }
    if(e.slimeType==='red'&&d<(e.milestoneElite?335:180)&&this.canSee(e,p)){
@@ -128,8 +128,8 @@ class SlimeCombat{
   return p.map((value,i)=>value+velocity[i]*scale);
  }
  leapTarget(e,p,max){const dx=p[0]-e.x,dy=p[1]-e.y,n=Math.hypot(dx,dy)||1;let reach=0;for(let d=4;d<=Math.min(max,n);d+=4){if(!this.session.terrain.canStand(e.x+dx/n*d,e.y+dy/n*d,e.radius+3))break;reach=d;}return[e.x+dx/n*reach,e.y+dy/n*reach];}
- hurt(amount,source,x,y){const s=this.session;if(s.devGodMode||!s.active||s.hurt>0||s.ctx.dash.active)return false;const p=s.ctx.bodyCenter(),damage=Math.max(1,Math.round(amount*s.run.stats().incoming));s.hp=Math.max(0,s.hp-damage);s.hurt=.7;s.director.onPlayerHit();s.feedback.emit('player-hit',p[0],p[1],{angle:Math.atan2(y-p[1],x-p[0]),life:.24});s.number(p[0],p[1]-45,'−'+damage,source==='acid'?'#bbc779':'#ffad83');root.GameAudio?.play('hurt',{volume:.7,cooldown:.4});this.metrics.playerHits++;if(s.hp<=0)s.resolveLethalHit();return true;}
- wave(e,kind,radius,damage){this.waves.push({x:e.x,y:e.y,age:0,life:.38,radius,damage,kind,hit:false});this.session.feedback.emit('push',e.x,e.y,{size:2,life:.3});root.GameAudio?.play('hit',{x:e.x,y:e.y,volume:.6,cooldown:.12});}
+ hurt(amount,source,x,y,attacker=null){const s=this.session;if(s.devGodMode||!s.active||s.hurt>0||s.ctx.dash.active)return false;const p=s.ctx.bodyCenter(),damage=Math.max(1,Math.round(amount*s.run.stats().incoming));s.hp=Math.max(0,s.hp-damage);s.hurt=.7;s.director.onPlayerHit();s.feedback.emit('player-hit',p[0],p[1],{angle:Math.atan2(y-p[1],x-p[0]),life:.24});s.number(p[0],p[1]-45,'−'+damage,source==='acid'?'#bbc779':'#ffad83');root.GameAudio?.play('hurt',{volume:.7,cooldown:.4});this.metrics.playerHits++;if(s.hp<=0)s.resolveLethalHit(source,damage,attacker);return true;}
+ wave(e,kind,radius,damage){this.waves.push({x:e.x,y:e.y,age:0,life:.38,radius,damage,kind,attacker:e.milestoneElite||e.slimeType,hit:false});this.session.feedback.emit('push',e.x,e.y,{size:2,life:.3});root.GameAudio?.play('hit',{x:e.x,y:e.y,volume:.6,cooldown:.12});}
  zone(x,y,radius,life,kind,damage){if(this.zones.filter(z=>z.kind===kind).length>=6)return;this.zones.push({x,y,radius,life,age:0,kind,damage,tick:0});}
  update(dt){
   const s=this.session,p=s.ctx.bodyCenter();this.playerSlow=1;
@@ -137,7 +137,7 @@ class SlimeCombat{
   this.shots=this.shots.filter(x=>!x.done);
   for(const z of this.zones){z.age+=dt;z.tick=Math.max(0,z.tick-dt);if(Math.hypot(z.x-p[0],z.y-p[1])<z.radius+16){if(z.kind==='slime')this.playerSlow=Math.min(this.playerSlow,.78);if(z.damage&&z.tick<=0){this.hurt(z.damage,'acid',z.x,z.y);z.tick=.75;}}}
   this.zones=this.zones.filter(z=>z.age<z.life);
-  for(const w of this.waves){const previous=w.radius*clamp(w.age/w.life);w.age+=dt;const r=w.radius*clamp(w.age/w.life),d=Math.hypot(w.x-p[0],w.y-p[1]);if(!w.hit&&d<=r+18&&d+18>=previous){w.hit=true;this.hurt(w.damage,w.kind,w.x,w.y);}}
+  for(const w of this.waves){const previous=w.radius*clamp(w.age/w.life);w.age+=dt;const r=w.radius*clamp(w.age/w.life),d=Math.hypot(w.x-p[0],w.y-p[1]);if(!w.hit&&d<=r+18&&d+18>=previous){w.hit=true;this.hurt(w.damage,w.kind,w.x,w.y,w.attacker);}}
   this.waves=this.waves.filter(w=>w.age<w.life);
  }
  drawGround(g){

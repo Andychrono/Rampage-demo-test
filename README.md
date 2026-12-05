@@ -1,4 +1,4 @@
-# Bow Rampage · Demo do jogador
+# Adventurer Rampage · Demo do jogador
 
 Escolha uma vocação no acampamento e embarque para a Floresta das Slimes. Use WASD ou as setas para mover, Shift para correr, Espaço para usar o dash, clique ou J para atacar, E para abrir baús e Esc para pausar.
 

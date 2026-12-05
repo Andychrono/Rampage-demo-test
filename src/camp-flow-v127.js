@@ -14,10 +14,28 @@ async function navigate(event){
  location.href=a.href;
 }
 const style=document.createElement('style');style.textContent='.camp-menu-return{display:inline-block;margin:14px 8px 0;padding:10px 18px;color:#efd199;background:#17291e;border:1px solid #9a824d;border-radius:5px;text-decoration:none;font:14px/1.5 system-ui}.run-copy-controls[hidden],.run-copy-controls textarea[hidden]{display:none}.run-copy-controls button{cursor:pointer}.run-copy-feedback{margin:5px 0;font:13px system-ui}.run-copy-feedback:empty{display:none}.run-copy-controls textarea{display:block;max-width:100%;width:100%;box-sizing:border-box;margin-top:6px;resize:none}.camp-menu-return:hover,.camp-menu-return:focus-visible{background:#32452b;outline:2px solid #efd199}';document.head.append(style);
+const damageNames={
+ contact:'Contato',stomp:'Pisão',explosion:'Explosão',fury:'Investida',acid:'Ácido',
+ 'king-contact':'Contato do King Slime','king-slam':'Impacto do King Slime','king-dash':'Investida do King Slime',
+ crystal:'Fragmento prismático',wasp:'Ferroada','hive-slam':'Salto da Colmeia Anciã',
+ bat:'Morcego',moss:'Investida da slime de musgo',trap:'Armadilha',spikes:'Espinhos','trap-arrow':'Flecha de armadilha'
+};
+const enemyNames={big:'Slime grande',mini:'Minislime',normal:'Slime comum',red:'Slime vermelha',blue:'Slime azul',purple:'Slime roxa'};
+function formatTime(time){
+ const seconds=Math.floor(time);
+ return Math.floor(seconds/60)+'min '+String(seconds%60).padStart(2,'0')+'s';
+}
 function defeatReport(){
  const build=s.run.snapshot();
- const seconds=Math.floor(s.elapsed);
- const duration=Math.floor(seconds/60)+'min '+String(seconds%60).padStart(2,'0')+'s';
+ const duration=formatTime(s.elapsed);
+ const version=document.querySelector('meta[name="game-build"]')?.content||'indisponível';
+ const first=s.director.firstEliteArrival;
+ const fatal=s.fatalDamage;
+ const bossPhase=fatal?.kingPhase??s.forest?.kingEncounter?.phase;
+ const forest=s.forest;
+ const cause=fatal?.source
+  ?(damageNames[fatal.source]||fatal.source)+(fatal.attacker?' · '+(enemyNames[fatal.attacker]||fatal.attacker):'')+' · '+fatal.damage+' de dano'
+  :'Não registrado';
  const vocation=root.VocationProfiles.get(s.ctx.player.vocation).name;
  const modes=s.training?'Treino':s.exploration?'Exploração':'Sobrevivência';
  const cards=entries=>Object.entries(entries).filter(([,rank])=>rank>0).map(([id,rank])=>{
@@ -25,8 +43,13 @@ function defeatReport(){
   return (card?.name||id)+' Nv. '+rank;
  }).join(', ')||'Nenhum';
  return [
-  'Bow Rampage · Floresta das Slimes · '+modes+' · Derrota',
+  'Adventurer Rampage · Floresta das Slimes · '+modes+' · Derrota',
   vocation+' · '+duration+' · nível '+build.level+' · '+s.kills+' abates · '+(s.forest?.gold||0)+' ouro recolhido · '+s.collectedXP+' XP recolhida',
+  'Versão: '+version,
+  'Primeiro elite: '+(first?first.name+' às '+formatTime(first.time):'Não apareceu'),
+  'Dano fatal: '+cause,
+  ...(bossPhase?[ 'King Slime: fase '+bossPhase ]:[]),
+  'Ouro no chão: '+(forest?.groundGoldDropped||0)+' caído · '+(forest?.gold||0)+' recolhido · '+(forest?.chestGold||0)+' de baús (direto na mochila)',
   'Poderes: '+cards(build.powers),
   'Passivas: '+cards(build.passives)
  ].join('\n');

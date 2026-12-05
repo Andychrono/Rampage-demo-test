@@ -12,7 +12,7 @@ const eliteMilestones=[
 ];
 class SurvivalDirector{
  constructor(session){this.session=session;this.reset();}
- reset(){this.nextElite=0;this.eliteRetryAt=0;this.nextEvent=240;this.introducedTypes=new Set();this.eventIndex=0;this.pending=null;this.history=[];this.notice=null;this.lastHit=0;this.recoveryUntil=0;this.comfortSince=null;this.nextSample=0;this.samples=[];this.state=null;this.returnClock=0;this.nextPopulation=0;this.replacements=0;this.lastMotion=null;this.heading=null;this.arrivalEdges=[];this.returnHistory=[];this.pursuitMetrics={retired:0,replaced:0,returned:0,deferred:0};this.topology=null;}
+ reset(){this.firstEliteArrival=null;this.nextElite=0;this.eliteRetryAt=0;this.nextEvent=240;this.introducedTypes=new Set();this.eventIndex=0;this.pending=null;this.history=[];this.notice=null;this.lastHit=0;this.recoveryUntil=0;this.comfortSince=null;this.nextSample=0;this.samples=[];this.state=null;this.returnClock=0;this.nextPopulation=0;this.replacements=0;this.lastMotion=null;this.heading=null;this.arrivalEdges=[];this.returnHistory=[];this.pursuitMetrics={retired:0,replaced:0,returned:0,deferred:0};this.topology=null;}
  count(){return this.session.enemies.filter(e=>!e.dead).length;}
  outside(x,y,margin=42){const s=this.session,c=s.camera;return x<c.x-margin||x>c.x+s.viewport.width+margin||y<c.y-margin||y>c.y+s.viewport.height+margin;}
  cap(type){return {mini:3,big:2,spitter:2,volatile:3,guardian:1,blue:3,purple:3,red:3}[type]||(type==="normal"?Math.max(46,this.populationLimit()-18):46);}
@@ -88,6 +88,7 @@ class SurvivalDirector{
   this.eliteRetryAt=t+1.25;
   if(!this.ambient({...milestone,maxHp:milestone.hp,elite:true,persistentPursuer:true,
    specialCooldown:1.8,knockbackMult:.22}))return false;
+  this.firstEliteArrival??={name:milestone.milestoneElite,time:t};
   this.nextElite++;
   const interval=this.ambientPace().interval;
   this.eliteRetryAt=t+interval;

@@ -1,0 +1,206 @@
+/* Shared UI treatment for the title, camp and expedition. */
+@font-face {
+ font-family: Rampage Pixel;
+ src: url('../art/ui/bow-camp-v125/press-start-2p.woff2') format('woff2');
+ font-display: swap;
+}
+
+:root {
+ --ui-ink: #141b19;
+ --ui-surface: #202924;
+ --ui-recess: #101714;
+ --ui-edge: #686348;
+ --ui-edge-light: #9b8a58;
+ --ui-gold: #f1d08b;
+ --ui-text: #f0e5cf;
+ --ui-muted: #bcbba7;
+ --ui-frame-shadow: 0 3px #0b110f, 0 10px 22px #080d0b80;
+}
+
+.start-screen::after { display:none; }
+.start-screen::before {
+ background: radial-gradient(ellipse at 50% 38%,#07120e96,transparent 80%),
+   linear-gradient(180deg,#0a100e60,#0a100e15 48%,#090e0cce 100%);
+}
+.start-content { top:23%; }
+.start-logo {
+ display:flex; gap:14px; font-family:Rampage Pixel,monospace;
+ filter:none; animation:start-logo-enter .65s ease-out both;
+}
+.start-logo .start-logo-adventurer,.start-logo .start-logo-rampage {
+ color:#f3d79a; background:none; -webkit-text-stroke:0; letter-spacing:1px;
+ text-shadow:0 2px #8a6d3c,0 5px #333020,0 7px #121710,2px 0 #161a13,-2px 0 #161a13,0 -2px #161a13;
+}
+.start-logo .start-logo-adventurer { font-size:clamp(19px,5.3vw,75px); }
+.start-logo .start-logo-rampage { font-size:clamp(28px,7.4vw,105px); color:#f8e4b8; }
+.start-actions { top:59%; gap:14px; }
+.start-play {
+ color:#171c13; background:#d9b878; border:2px solid #f2d799;
+ box-shadow:inset 0 -4px #ae8e53,0 3px #161911,0 8px 16px #080d0bad;
+}
+.start-play:hover,.start-play:focus-visible {
+ color:#101711; background:#eed399;
+ box-shadow:inset 0 -4px #b89a5d,0 3px #161911,0 8px 16px #080d0bad;
+}
+.start-secondary { gap:12px; flex-wrap:wrap; justify-content:center; }
+.start-secondary button {
+ color:var(--ui-text); background:#19211dec; border:1px solid var(--ui-edge-light);
+ padding:11px 12px; text-shadow:none;
+}
+
+.arcade-wrapper .title-main {
+ color:var(--ui-gold); background:none; -webkit-text-fill-color:currentColor;
+ text-shadow:0 3px #352b19,0 5px #0d120e; filter:none;
+}
+.arcade-wrapper .banner-select {
+ color:var(--ui-muted); background:transparent; border-color:transparent; box-shadow:none;
+}
+.characters-roster .hero-card {
+ border-color:var(--ui-edge); border-radius:4px;
+ box-shadow:0 4px #111712,0 8px 14px #0c120c80;
+}
+.characters-roster .hero-card:hover,.characters-roster .hero-card:focus-visible {
+ border-color:var(--ui-gold); box-shadow:0 4px #392e1a,0 8px 15px #12160f80;
+}
+.characters-roster .card-foot-panel {
+ background:var(--ui-ink); border-color:var(--ui-edge);
+}
+.characters-roster .click-prompt { color:var(--ui-muted); text-shadow:none; }
+.arcade-wrapper .btn-arcade,#start-credits,.shop-box,.stage-selection,.reveal-box {
+ border-color:var(--ui-edge-light);
+ box-shadow:var(--ui-frame-shadow);
+}
+#shop-modal .shop-box,#witch-modal .shop-box,#camp-inventory .inventory-box,
+#stage-modal .stage-selection,#reveal-screen .reveal-box {
+ background:var(--ui-ink); border-radius:4px; box-shadow:var(--ui-frame-shadow);
+}
+.shop-box .shop-header,.stage-selection .stage-heading,.reveal-box .reveal-header {
+ background:var(--ui-surface); border-color:var(--ui-edge); box-shadow:none;
+}
+.shop-box .shop-title,.stage-selection .stage-heading h2,.reveal-box .reveal-headline {
+ color:var(--ui-gold); text-shadow:none;
+}
+.shop-box .shop-subtext,.seller-speech-bubble .speech-text,.inventory-note {
+ color:var(--ui-muted);
+}
+.shop-box .btn-close-shop,.stage-selection button:not(.stage-card),.reveal-foot button,
+.arcade-wrapper .btn-arcade,.album-header button,.album-sections button {
+ color:var(--ui-text); background:var(--ui-surface); border-color:var(--ui-edge);
+ border-radius:3px; box-shadow:none; text-shadow:none;
+}
+.shop-box .btn-close-shop:hover:not(:disabled),.stage-selection button:hover:not(:disabled):not(.stage-card),
+.reveal-foot button:hover:not(:disabled),.arcade-wrapper .btn-arcade:hover,
+.album-header button:hover,.album-sections button:hover {
+ color:var(--ui-gold); border-color:var(--ui-edge-light); background:#303b2e;
+}
+#stage-continue:not(:disabled),.reveal-foot .btn-lock-in {
+ background:#d8b778; color:#172015; border-color:#efd398; box-shadow:inset 0 -3px #a7894f;
+}
+#bestiary-modal .monster-album { box-shadow:var(--ui-frame-shadow); }
+.monster-album .album-header { border-bottom:1px solid var(--ui-edge); }
+.monster-album #book-title { text-shadow:none; }
+
+html.expedition-viewport main[data-game-frame] {
+ --gold:var(--ui-gold); --ink:#141b19f0; --edge:var(--ui-edge);
+}
+.expedition-viewport .health,.expedition-viewport main>.resources,
+.expedition-viewport main>.build-bars,.expedition-viewport .expedition-scoreboard {
+ box-sizing:border-box; border-radius:4px; box-shadow:0 3px #0b110fba;
+}
+.expedition-viewport .health {
+ background:var(--ink); border-top-color:#986d58; border-bottom:0;
+ border-radius:4px 4px 0 0; box-shadow:none;
+}
+.expedition-viewport main>.resources {
+ inset:79px auto auto 24px; padding-top:6px;
+ border-top-color:#414938; border-radius:0 0 4px 4px;
+}
+.expedition-viewport .health .expedition-heart {
+ background:#35261e; border-color:#86513f; color:#f39982;
+}
+.expedition-viewport .expedition-scoreboard {
+ grid-template-columns:auto auto; justify-content:center; gap:0 12px;
+ min-width:176px; background:var(--ink); border:1px solid var(--edge); padding:7px 10px 5px;
+}
+.expedition-viewport .expedition-clock {
+ grid-column:1/-1; min-width:0; padding:2px 0 5px; border:0; background:none;
+}
+.expedition-viewport #clock { color:var(--ui-gold); text-shadow:0 2px #111811; }
+.expedition-viewport .expedition-kills,.expedition-viewport .expedition-gold {
+ min-width:0; padding:2px 0; margin:0; align-self:center;
+ border:0; background:none; box-shadow:none; color:var(--ui-muted);
+}
+.expedition-viewport .expedition-gold>span { text-shadow:none; }
+.expedition-viewport main>.build-bars { border-top-color:var(--ui-edge-light); }
+.expedition-viewport .loadout-empty { background:var(--ui-recess); border-color:#434b3a; }
+.expedition-viewport .expedition-dash { border-color:#655d7e; background:#292636; box-shadow:none; }
+.expedition-viewport .expedition-dash.is-ready { background:#383048; border-color:#9384b5; }
+.expedition-viewport #forest-pause { background:#0b110ddb; backdrop-filter:none; }
+.expedition-viewport #forest-pause>section {
+ background:var(--ui-ink); border:1px solid var(--ui-edge-light);
+ border-radius:4px; box-shadow:var(--ui-frame-shadow);
+}
+.expedition-viewport .expedition-pause-menu details,
+.expedition-viewport .expedition-pause-build article {
+ background:var(--ui-surface); border-color:var(--ui-edge);
+}
+.expedition-viewport #forest-resume {
+ background:#d9b878; color:#162015; border-color:#e7c991;
+}
+.expedition-viewport .card-overlay { background:#0b110fe3; }
+.expedition-viewport .card-overlay .upgrade-panel,
+.expedition-viewport .library-panel {
+ background:var(--ui-ink); color:var(--ui-text); border-color:var(--ui-edge-light);
+ border-radius:4px; box-shadow:var(--ui-frame-shadow);
+}
+.expedition-viewport #upgrade-title,.expedition-viewport #library-title,
+.expedition-viewport .king-build-panel h2,.expedition-viewport .is-defeat #session-title {
+ font:clamp(16px,1.8vw,24px)/1.55 Rampage Pixel,monospace;
+ color:var(--ui-gold); text-shadow:none;
+}
+.expedition-viewport .illustration-card { background:var(--ui-surface); border-color:var(--ui-edge); }
+.expedition-viewport .illustration-card .card-copy strong { color:var(--ui-gold); }
+.expedition-viewport .choice-confirmation button:not(:disabled),
+.expedition-viewport .king-confirm:not(:disabled),
+.expedition-viewport .is-defeat #start-round {
+ background:#d8b878; color:#192016; border-color:#eed498;
+}
+.expedition-viewport .king-finale-panel,
+.expedition-viewport #session-overlay .panel.is-defeat {
+ background:var(--ui-ink); border-color:var(--ui-edge-light);
+ border-radius:4px; box-shadow:var(--ui-frame-shadow);
+}
+.expedition-viewport .defeat-stats div { background:var(--ui-surface); border-color:var(--ui-edge); }
+.expedition-viewport .defeat-stats dd { font:14px/1.6 Rampage Pixel,monospace; color:var(--ui-gold); }
+.expedition-viewport .king-encounter-hud header strong {
+ font:20px/1.55 Rampage Pixel,monospace; letter-spacing:0; color:#e5edac;
+ -webkit-text-stroke:0; text-shadow:0 2px #5b722f,0 4px #192611;
+}
+.expedition-viewport .king-encounter-hud progress { border-radius:6px; height:22px; }
+.expedition-load-panel #expedition-load-title {
+ font:clamp(16px,2.8vw,34px)/1.6 Rampage Pixel,monospace;
+ color:#f3d99e; text-shadow:0 3px #151911;
+}
+
+@media (max-height:550px) {
+ .start-content { top:12%; }
+ .start-logo .start-logo-adventurer { font-size:clamp(18px,4.4vw,44px); }
+ .start-logo .start-logo-rampage { font-size:clamp(24px,5.8vw,60px); }
+ .start-actions { top:53%; }
+}
+
+#shop-modal .shop-right-col,#witch-modal .shop-right-col,#camp-inventory .inventory-desk {
+ background-color:var(--ui-ink);
+}
+#shop-modal .seller-speech-bubble,#witch-modal .seller-speech-bubble {
+ background:var(--ui-surface); border-color:var(--ui-edge);
+}
+.characters-roster .hero-card:hover .hero-portrait { filter:brightness(1.06); }
+.characters-roster .hero-card:hover .hero-title { text-shadow:none; }
+
+@media (min-width:901px) and (max-height:850px) {
+ .arcade-wrapper .arcade-header { margin-bottom:9px; }
+ .arcade-wrapper .characters-roster .hero-card { height:clamp(205px,40dvh,345px); }
+ .arcade-wrapper .camp-roster-routes .characters-roster { margin-block:4px 12px; }
+ .arcade-wrapper .camp-guide-face { width:59px; }
+}
