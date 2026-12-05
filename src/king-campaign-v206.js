@@ -2,12 +2,13 @@
 (function(root){'use strict';
 const Boss=root.KingPadBoss, Art=root.KingPadArt, Base=root.ForestScene;
 const phaseHealth=[600,600,600], chaosSize=50;
+const firstPhaseDamageMultiplier=2.5;
 const hud=document.createElement('section');
 hud.className='king-encounter-hud';
 hud.hidden=true;
-hud.innerHTML='<header><strong>King Slime</strong><span></span></header><progress aria-label="Vida do King Slime" max="100"></progress><footer></footer>';
+hud.innerHTML='<header><strong>King Slime</strong></header><progress aria-label="Vida do King Slime" max="100"></progress><footer></footer>';
 document.querySelector('main').append(hud);
-const title=hud.querySelector('header span'),bar=hud.querySelector('progress'),status=hud.querySelector('footer');
+const bar=hud.querySelector('progress'),status=hud.querySelector('footer');
 const panel=document.createElement('dialog');
 panel.className='king-finale-panel';
 panel.addEventListener('cancel',event=>event.preventDefault());
@@ -32,7 +33,7 @@ function revealBuild(f,s){
  }
  panel.replaceChildren(heading,text('p','O impacto do King Slime deixou você atordoado. Escolha as habilidades que levará para o confronto.'),kept);
  const form=document.createElement('form');
- const selections=[];
+ const selections=[],synergyLabels=new Map();
  for(const [label,type,items,maximum] of [['Poder extra','radio',extraPowers,1],['Passivas','checkbox',run.passives,3]]){
   const group=document.createElement('fieldset');
   const counter=text('span','');
@@ -52,6 +53,13 @@ function revealBuild(f,s){
    const icon=document.createElement('img');icon.src=card.icon;icon.alt='';
    const copy=text('span','');
    copy.append(text('strong',card.name),text('small','Nível '+rank));
+   if(type==='checkbox'){
+    const synergy=text('small','');
+    synergy.className='king-choice-synergy';
+    synergy.hidden=true;
+    synergyLabels.set(id,synergy);
+    copy.append(synergy);
+   }
    option.append(input,icon,copy);
    options.append(option);inputs.push(input);
   }
@@ -70,6 +78,12 @@ function revealBuild(f,s){
    for(const input of inputs){
     if(input.type==='checkbox')input.disabled=checked>=count&&!input.checked;
    }
+  }
+  const activePowers=[basic,...selections[0].inputs.filter(input=>input.checked).map(input=>input.value)];
+  for(const [id,label] of synergyLabels){
+   const compatible=activePowers.map(power=>run.entry(power)).filter(card=>card?.scalesWith.includes(id));
+   label.hidden=!compatible.length;
+   label.textContent=compatible.length?'Afeta '+compatible.map(card=>card.name).join(', '):'';
   }
   confirm.disabled=selections.some(({inputs,count})=>inputs.filter(input=>input.checked).length!==count);
  };
@@ -122,12 +136,11 @@ function updateHUD(f,s){
  const encounter=f.kingEncounter,b=f.padKing;
  hud.hidden=encounter?.stage!=='fight'||b.dead||!s.active;
  if(hud.hidden)return;
- const percent=Math.ceil(100*b.hp/b.maxHp);
- const label='Fase '+encounter.phase+' / 3 · '+percent+'%';
- if(title.textContent!==label)title.textContent=label;
- bar.value=percent;
+ const healthPercent=100*b.hp/b.maxHp;
+ if(bar.value!==healthPercent)bar.value=healthPercent;
  const vulnerable=f.kingPads.phase==='vulnerable'||encounter.exposed>0;
  hud.classList.toggle('is-vulnerable',vulnerable);
+ hud.classList.toggle('is-guarded',!vulnerable);
  let detail=vulnerable?'Vulnerável':encounter.phase===2?'Em fúria · Escudo ativo':'Invulnerável';
  if(encounter.phase===3)detail=vulnerable?'Vulnerável · '+Math.ceil(encounter.exposed)+' s':'Monstros restantes · '+remaining(encounter);
  if(status.textContent!==detail)status.textContent=detail;
@@ -243,6 +256,11 @@ root.ForestScene=class extends Base{
   super.ground(g,camera,w,h);
   const e=this.kingEncounter;
   if(!e)return;
+  const b=this.padKing;
+  if(b?.guardLabel&&(this.kingPads.phase==='vulnerable'||e.exposed>0)){
+   b.guardLabel.life=0;
+   b.guardLabel=null;
+  }
   Boss.draw(g,this,root.IslandSession);
   if(e.pulse>0&&e.pulse<1){
    g.save();g.globalAlpha=(1-e.pulse)*.8;g.strokeStyle='#d5bcff';g.lineWidth=8;
@@ -314,11 +332,32 @@ root.ForestScene=class extends Base{
  hit(target,damage,s,source){
   if(target!==this.padKing||!this.kingEncounter)return super.hit(target,damage,s,source);
   const e=this.kingEncounter;
-  if(e.stage!=='fight'||target.dead||!Number.isFinite(damage)||damage<=0||!(e.phase===3?e.exposed>0:this.kingPads.phase==='vulnerable'))return;
-  const effectiveDamage=Math.min(target.hp,damage);
-  target.hp=Math.max(0,target.hp-damage);
+  if(e.stage!=='fight'||target.dead||!Number.isFinite(damage)||damage<=0)return;
+  const [px,py]=s.ctx.bodyCenter();
+  const angle=Math.atan2(py-target.y,px-target.x);
+  const vulnerable=e.phase===3?e.exposed>0:this.kingPads.phase==='vulnerable';
+  if(!vulnerable){
+   if(target.age-(target.damageFxAt??-Infinity)<.42)return;
+   if(target.age-(target.guardFxAt??-Infinity)>=.5){
+    target.guardFxAt=target.age;
+    target.guardFxAngle=angle;
+    s.number(target.x,target.y-142,'Invulnerável','#b9efee');
+    target.guardLabel=s.numbers.at(-1);
+    root.GameAudio?.play('shield-block',{x:target.x,y:target.y,volume:.48,cooldown:.5});
+   }
+   return;
+  }
+  const applied=damage*(e.phase===1?firstPhaseDamageMultiplier:1);
+  if(target.guardLabel){target.guardLabel.life=0;target.guardLabel=null;}
+  const effectiveDamage=Math.min(target.hp,applied);
+  target.hp=Math.max(0,target.hp-effectiveDamage);
+  target.damageFxAt=target.age;
+  target.damageFxAngle=angle;
   s.applyLifesteal?.(effectiveDamage,source,target);
-  s.feedback.impact(source||'knight',target.x,target.y,s.ctx.bodyCenter());
+  if(e.phase===1||target.age-(target.damageLabelAt??-Infinity)>.22){
+   s.number(target.x,target.y-135,Math.max(1,Math.round(effectiveDamage)),'#fff0a8');
+   target.damageLabelAt=target.age;
+  }
   if(target.hp>0){
    if(e.phase===1){
     this.kingPads.phase='passive';this.kingPads.remaining=0;

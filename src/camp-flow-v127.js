@@ -2,7 +2,7 @@
 (function(root){'use strict';const s=root.IslandSession,j=root.AdventureJournal;if(!s||!j)return;
 function running(){return ['playing','paused','choosing','library'].includes(s.phase);}
 function leave(){if(running())s.end('abandoned');j.flush();return true;}
-function button(id){const a=document.createElement('a');a.id=id;a.href='index.html?camp=1';a.textContent=id==='pause-camp-return'?'Abandonar sem o saque':'Voltar ao acampamento';a.className='camp-menu-return';a.onclick=navigate;return a;}
+function button(id){const a=document.createElement('a');a.id=id;a.href='index.html?camp=1';a.textContent='Voltar ao acampamento';a.className='camp-menu-return';a.onclick=navigate;return a;}
 async function navigate(event){
  const a=event.currentTarget;
  event.preventDefault();

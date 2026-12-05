@@ -37,7 +37,7 @@ function axePosition(o,age){const u=clamp(age/o.life,0,1),reach=o.reach||1100,wi
 
 class RunPowers {
  constructor(session){this.session=session;this.reset();}
- reset(){for(const b of this.burns?.values()||[])b.enemy.burn=0;this.burns=new Map();this.dashTrails=[];this.spectralWolves=[];this.activeTrail=null;this.bellNotes=[];this.bellImpacts=[];this.time=0;this.finalPowerEvents=[];this.orbitIntroAt=null;this.royals=[];this.royalNext=0;this.royalCenter=null;this.vfxEvents=[];this.pilotEvents=[];this.poisonEvents=[];this.flameEvents=[];this.ravenEvents=[];this.cooldowns={};this.objects=[];this.zones=[];this.summons=[];this.flashes=[];this.rains=[];this.orbitHits=new Map();this.activations={};this.hits={};this.serial=0;}
+ reset(){for(const b of this.burns?.values()||[])b.enemy.burn=0;this.burns=new Map();this.dashTrails=[];this.spectralWolves=[];this.activeTrail=null;this.bellNotes=[];this.bellHitNote=0;this.bellImpacts=[];this.time=0;this.finalPowerEvents=[];this.orbitIntroAt=null;this.royals=[];this.royalNext=0;this.royalCenter=null;this.vfxEvents=[];this.pilotEvents=[];this.poisonEvents=[];this.flameEvents=[];this.ravenEvents=[];this.cooldowns={};this.objects=[];this.zones=[];this.summons=[];this.flashes=[];this.rains=[];this.orbitHits=new Map();this.activations={};this.hits={};this.serial=0;}
  get build(){return this.session.run;}
  get stats(){return this.build.stats();}
  powerStats(id){
@@ -50,7 +50,7 @@ class RunPowers {
  randomPoint(distance=220,spread=2.8,origin=this.center()){const angle=this.forward()+(this.build.random()-.5)*spread,r=distance*(.7+this.build.random()*.6);return{x:origin.x+Math.cos(angle)*r,y:origin.y+Math.sin(angle)*r};}
  randomGroundPoint(distance=220){const origin=this.center();for(let i=0;i<12;i++){const angle=this.build.random()*TAU,r=distance*(.7+this.build.random()*.6),point={x:origin.x+Math.cos(angle)*r,y:origin.y+Math.sin(angle)*r};if(this.session.terrain.canStand(point.x,point.y))return point;}return null;}
  enemies(){if(this._updating){if(!this._updateTargets||this._updateEnemyCount!==this.session.enemies.length){this._updateTargets=[...this.session.enemies,...(this.session.forest?.damageables()||[])];this._updateEnemyCount=this.session.enemies.length;}return this._updateTargets.filter(e=>!e.dead);}return [...this.session.enemies,...(this.session.forest?.damageables()||[])].filter(e=>!e.dead);}
- visibleEnemies(){this.session.follow?.();const b=this.rainBounds();return this.enemies().filter(e=>!e.environment&&!(e.hp<=0)&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&e.x>=b.x&&e.x<=b.x+b.width&&e.y>=b.y&&e.y<=b.y+b.height);}
+ visibleEnemies(includeBoss=false){this.session.follow?.();const b=this.rainBounds();return this.enemies().filter(e=>(!e.environment||(includeBoss&&e.kind==='king-puzzle'))&&!(e.hp<=0)&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&e.x>=b.x&&e.x<=b.x+b.width&&e.y>=b.y&&e.y<=b.y+b.height);}
  nearestEnemy(){const p=this.center();let target=null,best=Infinity;for(const e of this.enemies()){if(e.environment||!Number.isFinite(e.x)||!Number.isFinite(e.y)||e.hp<=0)continue;const distance=(e.x-p.x)**2+(e.y-p.y)**2;if(distance<best){best=distance;target=e;}}return target;}
  count(id,rank){const base=id==='royal-protection'?[1,2,3,4,6][rank-1]:id==='frost-crystals'?frostLevel(rank).count:1+Math.floor((rank-1)/2);return Math.min(id==='royal-protection'?11:10,base+this.build.quantityBonus(id,base));}
  hurt(e,base,id,rank,options={}){if(e.dead)return;this.session.hit(e,base*(1+.28*(rank-1)),id,{...options,canCrit:options.canCrit!==false});this.hits[id]=(this.hits[id]||0)+1;}
@@ -59,7 +59,7 @@ class RunPowers {
  zone(id,rank,x,y,options={}){if(!this.session.terrain.landAt(x,y))return false;const s=settings[id],stats=this.powerStats(id);this.zones.push({id,rank,x,y,radius:(s.radius||48)*stats.area,damage:s.damage,visualArea:stats.area,age:0,delay:0,life:1,hit:new Set(),ticks:new Map(),...(id==='meteor'?{skyStartY:Math.min((this.session.camera?.y??this.rainBounds().y)-100*stats.area,y-200)}:{}),...(id==='storm-call'?{skyStartY:this.rainBounds().y-110}:{}),...(id==='hungry-roots'?{radius:rootRadii[clamp(rank,1,5)-1]*stats.area,halfWidth:12,followPlayer:true}:{}),...options});return true;}
  cast(id,rank){if(id==='spectral-wolf')return this.castSpectralWolf(rank);const stats=this.powerStats(id),target=id==='arcane-spark'?this.nearestEnemy():null;if(id==='arcane-spark'&&!target)return false;const stormTargets=id==='storm-call'?this.visibleEnemies():null;if(stormTargets&&!stormTargets.length)return false;
  const socket=['arcane-spark','poison-spores','wandering-flames'].includes(id)?this.session.ctx.powerOrigin?.(id):null,p=socket?{x:socket[0],y:socket[1]}:this.center(),s=settings[id],n=this.count(id,rank),angle=target?Math.atan2(target.y-p.y,target.x-p.x):this.forward()+(this.build.random()-.5)*.7;
- if(id==='arrow-rain'){const base=[3,5,8,12,18][rank-1];this.rains.push({rank,age:0,life:(1.8+rank*.1)*stats.duration,nextDrop:0,total:Math.round((base+this.build.quantityBonus(id,base))*stats.duration),emitted:0,castBounds:this.rainBounds(rank),area:stats.area,hits:new Map(),drops:[],bounds:null});}
+ if(id==='arrow-rain'){if(!this.visibleEnemies(true).length)return false;const base=[3,5,8,12,18][rank-1];this.rains.push({rank,age:0,life:(1.8+rank*.1)*stats.duration,nextDrop:0,total:Math.round((base+this.build.quantityBonus(id,base))*stats.duration),emitted:0,castBounds:this.rainBounds(rank),area:stats.area,hits:new Map(),drops:[],bounds:null});}
  else if(['knives','arcane-spark','poison-spores','returning-axe','astral-spear','wandering-flames'].includes(id)){
   for(let i=0;i<n;i++){const spread=id==='arcane-spark'?0:(i-(n-1)/2)*(id==='knives'?.16:.24),direction=id==='returning-axe'?this.forward()+spread:angle+spread;this.projectile(id,rank,p.x,p.y,direction,{pierce:id==='astral-spear'||id==='returning-axe'||id==='wandering-flames',damage:s.damage,trailAt:0,curveSide:this.build.random()<.5?-1:1,...(id==='returning-axe'?{reach:.8*this.rayReach(p,direction),backReach:this.rayReach(p,direction+Math.PI)+160*stats.area}:{})});}
  }else if(id==='storm-call'){
@@ -68,7 +68,8 @@ class RunPowers {
   if(this.zones.some(z=>z.id===id))return false;this.zone(id,rank,p.x,p.y,{delay:.7,life:3.1*stats.duration,damage:s.damage,followPlayer:true});
  }else if(['frost-crystals','meteor'].includes(id)){
   const frost=id==='frost-crystals'?frostLevel(rank):null,frozenThisCast=frost?new Set():null;
-  for(let i=0;i<Math.min(n,10);i++){const point=frost?this.randomGroundPoint():this.randomPoint(300,2.8);if(!point)continue;const x=point.x,y=point.y,duration=(frost?frost.life:4)*stats.duration;this.zone(id,rank,x,y,{delay:id==='meteor'?.8:.25,life:duration,damage:s.damage,...(frost?{radius:frost.radius*stats.area,hit:frozenThisCast}:{})});}
+  const meteorTargets=frost?[]:this.visibleEnemies(true).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+  for(let i=0;i<Math.min(n,10);i++){const point=frost?this.randomGroundPoint():(meteorTargets[i]||this.randomGroundPoint(230));if(!point)continue;const x=point.x,y=point.y,duration=(frost?frost.life:4)*stats.duration;this.zone(id,rank,x,y,{delay:id==='meteor'?.8:.25,life:duration,damage:s.damage,...(frost?{radius:frost.radius*stats.area,hit:frozenThisCast}:{})});}
  }else if(id==='guardian-totem'){
   for(let i=0;i<Math.min(n,10);i++){const a=angle+Math.PI/2+i*TAU/Math.min(n,10),x=p.x+Math.cos(a)*85,y=p.y+Math.sin(a)*85;if(this.session.terrain.canStand(x,y))this.summons.push({id,rank,x,y,age:0,life:5*stats.duration,fire:0,angle:this.build.random()*TAU,shotIndex:0});}
  }else if(id==='spectral-ravens'){
@@ -183,7 +184,9 @@ class RunPowers {
   }
  }
  castMarshBell(rank,p){
-  const notes=rank===5?marshBellMelody:Array.from({length:rank+1},(_,note)=>({note,delay:note*.105}));
+  const base=rank===5?marshBellMelody:Array.from({length:rank+1},(_,note)=>({note,delay:note*.105}));
+  const extra=this.build.quantityBonus('marsh-bell',base.length);
+  const notes=[...base,...Array.from({length:extra},(_,i)=>({note:i,delay:base.at(-1).delay+.12*(i+1)}))];
   const {area}=this.powerStats('marsh-bell');
   const cast=this.activations['marsh-bell']||0,start=this.forward()+cast*2.399963;
   for(const [index,{note}] of notes.entries()){
@@ -210,7 +213,7 @@ class RunPowers {
    if(target){
     this.hurt(target,7,'marsh-bell',note.rank,{origin:[note.x,note.y],knockback:38+9*(note.rank-1),canCrit:false});
     this.bellImpacts.push({x:target.x,y:target.y,note:note.note,age:0});
-    root.GameAudio?.bell?.([{note:note.note,delay:0,accent:true}]);
+    root.GameAudio?.bell?.([{note:this.bellHitNote++%8,delay:0,accent:true}]);
     note.hit=true;
    }
    Object.assign(note,next);note.age+=dt;
@@ -313,7 +316,7 @@ class RunPowers {
   else if(z.id==='repulsion-seal'){if(!z.burst){z.burst=true;this.spawnPactDemons(z);root.GameAudio?.play('magic',{x:z.x,y:z.y,volume:.42,cooldown:1});}}
 
   else if(z.id==='hungry-roots'){if(elapsed<.15||elapsed>=z.life)continue;for(const e of this.enemies()){if(!rootContact(z,e,previousCenter))continue;if(this.session.applyStatus)this.session.applyStatus(e,'slow',.3*s.duration);else e.slow=Math.max(e.slow||0,.3*s.duration);if(this.time>=(z.ticks.get(e.id)||0)){z.ticks.set(e.id,this.time+.6/(s.attackSpeed*(1+.06*(z.rank-1))));this.hurt(e,z.damage,z.id,z.rank,{canCrit:false,knockback:0});}}}
-  else for(const e of this.enemies()){if(Math.hypot(e.x-z.x,e.y-z.y)>z.radius*Math.min(1,elapsed/(z.id==='frost-crystals'?.45:.18),(z.life-elapsed)/.45)+e.radius)continue;if(z.id==='frost-crystals'){e.slow=Math.max(e.slow||0,.15);if(!z.hit.has(e.id)){z.hit.add(e.id);this.session.applyStatus?.(e,'freeze',.45);}}if(this.time>=(z.ticks.get(e.id)||0)){z.ticks.set(e.id,this.time+.6);this.hurt(e,z.damage,z.id,z.rank,{canCrit:false,knockback:0});}}
+  else for(const e of this.enemies()){if(Math.hypot(e.x-z.x,e.y-z.y)>z.radius*Math.min(1,elapsed/(z.id==='frost-crystals'?.45:.18),(z.life-elapsed)/.45)+e.radius)continue;if(z.id==='frost-crystals'){if(!e.elite&&e.kind!=='king-puzzle')e.slow=Math.max(e.slow||0,.15);if(!z.hit.has(e.id)){z.hit.add(e.id);this.session.applyStatus?.(e,'freeze',.45);}}if(this.time>=(z.ticks.get(e.id)||0)){z.ticks.set(e.id,this.time+.6);this.hurt(e,z.damage,z.id,z.rank,{canCrit:false,knockback:0});}}
  }
  for(const a of this.summons){const s=this.powerStats(a.id);a.age+=dt;a.fire-=dt;if(a.id==='repulsion-seal'){this.stepPactDemon(a,dt,p);continue;}
   if(a.id==='guardian-totem'){if(a.fire<=0){const direction=a.angle+a.shotIndex++*2.399963+(this.build.random()-.5)*.35;this.projectile('arcane-spark',a.rank,a.x,a.y,direction,{id:'totem-bolt',damage:settings[a.id].damage,pierce:false,speed:440*s.projectileSpeed,life:1.2/s.projectileSpeed});a.fire=.8/s.attackSpeed;}}
@@ -364,10 +367,34 @@ class RunPowers {
 
  rainBounds(){const p=this.center(),v=this.session.viewport||{width:1920,height:1080},c=this.session.camera||{x:p.x-v.width/2,y:p.y-v.height/2};return{x:c.x,y:c.y,width:v.width,height:v.height};}
  outsideView(o){this.session.follow?.();const b=this.rainBounds(),margin=(o.screenBounded?220:96)*(o.visualScale||1);return o.x<b.x-margin||o.x>b.x+b.width+margin||o.y<b.y-margin||o.y>b.y+b.height+margin;}
- updateRain(dt){const random=this.build.random;for(const rain of this.rains){rain.age+=dt;const box=rain.bounds=rain.castBounds;
-  while(rain.emitted<rain.total&&rain.age>=rain.nextDrop){const i=rain.emitted++,columns=Math.ceil(Math.sqrt(rain.total*box.width/box.height)),rows=Math.ceil(rain.total/columns),cell=i,x=box.x+(cell%columns+.15+random()*.7)*box.width/columns,y=box.y+(Math.floor(cell/columns)+.15+random()*.7)*box.height/rows;rain.nextDrop=rain.emitted*rain.life/rain.total;if(this.session.terrain.landAt(x,y))rain.drops.push({skyStartY:(box.y??this.rainBounds().y)-90,x,y,age:0,visualScale:rain.area,scale:1+random()*.2});}
-  for(const drop of rain.drops){drop.age+=dt;if(drop.age>=.43&&!drop.hit){drop.hit=true;for(const e of this.enemies())if(Math.hypot(e.x-drop.x,e.y-drop.y)<=settings['arrow-rain'].radius*(drop.visualScale||1)+e.radius){this.hurt(e,settings['arrow-rain'].damage,'arrow-rain',rain.rank,{origin:[drop.x,drop.y],knockback:2});this.flash(drop.x,drop.y,'#e8cf8a',12);}}}rain.drops=rain.drops.filter(d=>d.age<1.35);
- }this.rains=this.rains.filter(r=>r.emitted<r.total||r.drops.length);}
+ updateRain(dt){
+  for(const rain of this.rains){
+   rain.age+=dt;rain.bounds=rain.castBounds;
+   while(rain.emitted<rain.total&&rain.age>=rain.nextDrop){
+    const targets=this.visibleEnemies(true);
+    if(!targets.length){rain.emitted=rain.total;break;}
+    const target=targets[rain.emitted%targets.length];
+    rain.emitted++;
+    rain.nextDrop=rain.emitted*rain.life/rain.total;
+    rain.drops.push({target,skyStartY:target.y-245,x:target.x,y:target.y,age:0,visualScale:rain.area,scale:1+this.build.random()*.2});
+   }
+   for(const drop of rain.drops){
+    drop.age+=dt;
+    if(drop.hit)continue;
+    if(!drop.target.dead){drop.x=drop.target.x;drop.y=drop.target.y;}
+    if(drop.age<.43)continue;
+    drop.hit=true;
+    const radius=settings['arrow-rain'].radius*drop.visualScale;
+    for(const enemy of this.enemies()){
+     if(Math.hypot(enemy.x-drop.x,enemy.y-drop.y)>radius+enemy.radius)continue;
+     this.hurt(enemy,settings['arrow-rain'].damage,'arrow-rain',rain.rank,{origin:[drop.x,drop.y],knockback:2});
+    }
+    this.flash(drop.x,drop.y,'#e8cf8a',12);
+   }
+   rain.drops=rain.drops.filter(drop=>drop.age<1.35);
+  }
+  this.rains=this.rains.filter(rain=>rain.emitted<rain.total||rain.drops.length);
+ }
  shadow(ctx,x,y,w,alpha=.32){ctx.save();ctx.fillStyle='#071322';ctx.globalAlpha*=alpha;ctx.beginPath();ctx.ellipse(x+6,y+10,w*.42,w*.13,-.12,0,TAU);ctx.fill();ctx.restore();}
  aura(ctx,x,y,r,color,alpha=.45){ctx.save();ctx.globalCompositeOperation='lighter';this.disc(ctx,x,y,r,color,alpha);ctx.restore();}
  sprite(ctx,id,x,y,w,angle=0,alpha=1){const im=root.RunPowerArt?.images[id];if(!im?.width)return;const h=w*im.height/im.width,shadow=root.RunPowerArt.shadows[id];if(shadow){ctx.save();ctx.globalAlpha*=alpha*.58;ctx.transform(1,.1,-.42,.42,x+22,y+24+(['ice','totem','roots'].includes(id)?h*.36:0));ctx.rotate(angle);ctx.imageSmoothingEnabled=false;ctx.drawImage(shadow,-w/2,-h/2,w,h);ctx.restore();}if(['ice','totem','roots'].includes(id))this.shadow(ctx,x,y+h*.35,w*.8,alpha*.34);ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.rotate(angle);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();}

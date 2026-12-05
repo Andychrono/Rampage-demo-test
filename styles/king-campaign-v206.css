@@ -1,9 +1,51 @@
-.king-encounter-hud{position:absolute;z-index:6;bottom:24px;left:50%;transform:translateX(-50%);width:min(580px,80%);padding:10px 15px;background:#17131aee;border:1px solid #b08b59;border-radius:5px;color:#f3db9e;font:14px/1.35 system-ui;pointer-events:none}
-.king-encounter-hud[hidden]{display:none}
-.king-encounter-hud header{display:flex;justify-content:space-between;gap:12px}
-.king-encounter-hud progress{display:block;width:100%;height:14px;margin:5px 0;accent-color:#b83b65}
-.king-encounter-hud.is-vulnerable progress{accent-color:#d99c52}
-.king-encounter-hud footer{text-align:center;font-size:12px;color:#ead8b7}
+/* Glazed slime above a dark trough. The native progress element keeps the health value accessible. */
+.king-encounter-hud {
+ position:absolute; z-index:6; bottom:26px; left:50%; transform:translateX(-50%);
+ width:min(580px,80%); padding:0 0 5px; color:#f3edbe;
+ text-align:center; font:14px/1.35 system-ui; pointer-events:none;
+ filter:drop-shadow(0 5px 6px #080f0be0);
+}
+.king-encounter-hud[hidden] { display:none; }
+.king-encounter-hud header {
+ display:flex; justify-content:center; align-items:flex-end;
+ padding:0 16px 3px; text-shadow:0 2px 2px #0a1508,0 0 8px #1b270c;
+}
+.king-encounter-hud header strong {
+ color:#dfec85; font:900 italic 34px/.99 Georgia,serif; letter-spacing:-1px;
+ -webkit-text-stroke:.65px #233014;
+ text-shadow:0 -1px #fff6bf,0 2px #53651b,1px 5px #233415,0 7px 6px #0a1609;
+}
+.king-encounter-hud progress {
+ --gel-top:#e8ffab; --gel-mid:#83b643; --gel-base:#487427;
+ appearance:none; display:block; width:100%; height:27px; margin:0;
+ box-sizing:border-box; padding:3px; overflow:hidden; border:2px solid #819648;
+ border-radius:12px 15px 10px 13px;
+ background:#131d13; box-shadow:inset 0 0 0 1px #000b,0 1px #ccd87380;
+}
+.king-encounter-hud progress::-webkit-progress-bar {
+ border-radius:7px 9px 6px 7px;
+ background:linear-gradient(#131a13,#263022 60%,#1b241b);
+}
+.king-encounter-hud progress::-webkit-progress-value {
+ border-radius:7px 10px 6px 7px;
+ background:
+  radial-gradient(ellipse 6px 3px at 16px 4px,#fcffccaf 60%,transparent 75%) 0 0/41px 100%,
+  linear-gradient(var(--gel-top) 0%,var(--gel-mid) 38%,var(--gel-base) 82%,var(--gel-mid) 100%);
+ box-shadow:inset 0 1px #fff8,inset -3px 0 #e9ffb84a;
+}
+.king-encounter-hud progress::-moz-progress-bar {
+ border-radius:8px;
+ background:linear-gradient(var(--gel-top),var(--gel-mid) 38%,var(--gel-base) 82%,var(--gel-mid));
+}
+.king-encounter-hud.is-vulnerable progress {
+ --gel-top:#fff3ae; --gel-mid:#d7ae4a; --gel-base:#8f621e;
+ border-color:#d8b767; box-shadow:0 0 10px #edb34f64,inset 0 0 0 1px #000b;
+}
+.king-encounter-hud footer {
+ display:inline-block; margin-top:3px; padding:2px 11px; border-radius:0 0 8px 8px;
+ background:#14221deb; color:#cde8e3; font-size:13px; font-weight:700;
+}
+.king-encounter-hud.is-vulnerable footer { color:#ffe2a0; background:#382c19ee; }
 
 .king-finale-panel{width:min(92vw,680px);max-height:88vh;padding:28px;color:#f2dbb0;border:1px solid #a37c47;border-radius:12px;background:#17151a;text-align:center;overflow:auto}
 .king-finale-panel::backdrop{background:#09090ed1}
@@ -36,3 +78,14 @@
 .is-defeat .camp-menu-return{margin-top:6px}
 .is-defeat .expedition-loot{text-align:left;border-top:1px solid #71513e;padding-top:8px}
 .is-defeat #vocation-traits{display:none}
+
+.king-choice-grid label:has(input:focus-visible){outline:2px solid #edbf72;outline-offset:2px}
+.king-choice-grid small.king-choice-synergy{margin-top:4px;color:#c7db9c;line-height:1.35}
+.king-choice-grid small[hidden]{display:none}
+
+@media (min-width: 900px) and (max-height: 900px) {
+ #session-overlay .is-defeat .defeat-stats dt { font-size: 15px; }
+ #session-overlay .is-defeat #session-message,
+ #session-overlay .is-defeat button,
+ #session-overlay .is-defeat .camp-menu-return { font-size: 16px; }
+}

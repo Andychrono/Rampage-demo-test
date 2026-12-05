@@ -22,6 +22,11 @@ class SlimeCombat{
  init(e){e.family=e.family||'green';e.inPlaceJump=true;e.elite=e.elite||e.slimeType==='big';e.crawlAge=0;e.bodyInflation=1;e.specialCooldown=e.specialCooldown??1.5+this.session.random()*2.5;e.shield=e.family==='blue';e.shieldCooldown=0;e.evadeCooldown=0;e.action=null;e.actionLocked=false;return e;}
  canSee(e,p){return this.session.navigation.clear(e,{x:p[0],y:p[1]},8);}
  begin(e,kind,duration,extra={}){e.hop=null;e.jumping=false;e.jumpZ=0;e.action={kind,age:0,duration,...extra};e.actionLocked=true;e.navPoint=null;}
+ prepareRedCharge(e,p,remaining){
+  const facing=Math.atan2(p[1]-e.y,p[0]-e.x);
+  e.angle=facing-Math.PI/2;
+  this.begin(e,'fury-prep',e.milestoneElite?.52:.44,{dx:Math.cos(facing),dy:Math.sin(facing),remaining});
+ }
  before(e,p,pace,dt){
   if(e.dead)return false;if(pace<=0)return false;
   e.specialCooldown=Math.max(0,e.specialCooldown-dt);e.evadeCooldown=Math.max(0,e.evadeCooldown-dt);
@@ -33,20 +38,34 @@ class SlimeCombat{
    if(a.kind==='bomb-air'){const q=clamp(a.age/a.duration),travel=q*q*(3-2*q),x=a.from[0]+(a.to[0]-a.from[0])*travel,y=a.from[1]+(a.to[1]-a.from[1])*travel;this.session.terrain.move(e,x-e.x,y-e.y);e.jumping=true;e.jumpTimer=a.age;e.jumpDuration=a.duration;e.jumpZ=Math.sin(q*Math.PI);}
    if(a.kind==='evade'){this.session.terrain.move(e,a.vx*dt,a.vy*dt);}
    if(a.kind==='stomp-air'){const q=clamp(a.age/a.duration),t=q*q*(3-2*q);this.session.terrain.move(e,a.from[0]+(a.to[0]-a.from[0])*t-e.x,a.from[1]+(a.to[1]-a.from[1])*t-e.y);e.jumping=true;e.jumpTimer=a.age;e.jumpDuration=a.duration;e.jumpZ=Math.sin(clamp(a.age/a.duration)*Math.PI);}
-   if(a.age<a.duration)return a.kind==='fury'||a.kind==='inflate';
+   if(a.kind==='fury'){
+    const x=e.x,y=e.y,travel=Math.min(dt,Math.max(0,a.duration-a.age+dt))*(e.milestoneElite?500:360);
+    this.session.terrain.move(e,a.dx*travel,a.dy*travel);
+    const dx=e.x-x,dy=e.y-y;
+    const t=clamp(((p[0]-x)*dx+(p[1]-y)*dy)/(dx*dx+dy*dy||1));
+    if(!a.hit&&Math.hypot(x+dx*t-p[0],y+dy*t-p[1])<e.radius+17&&this.canSee(e,p)){
+     a.hit=this.hurt(e.milestoneElite?22:14,'fury',e.x,e.y);
+    }
+    if(a.age<a.duration&&(travel<=0||Math.hypot(dx,dy)>travel*.15))return false;
+    this.begin(e,a.remaining>1?'fury-reset':'recover',a.remaining>1?.38:.65,{remaining:a.remaining-1});
+    e.specialCooldown=e.milestoneElite?3.1:4.7;
+    return false;
+   }
+   if(a.age<a.duration)return a.kind==='inflate';
    if(a.kind==='stomp-prep'){this.begin(e,'stomp-air',e.milestoneElite?.76:.95,{from:[e.x,e.y],to:a.to||this.leapTarget(e,p,240)});e.jumping=true;return false;}
    if(a.kind==='stomp-air'){e.jumping=false;e.jumpZ=0;this.wave(e,'stomp',e.milestoneElite?200:138,e.milestoneElite?27:22);this.zone(e.x,e.y,e.milestoneElite?150:108,2.4,'slime',0);this.metrics.stomps++;this.begin(e,'recover',e.milestoneElite?.48:.85,{after:'stomp'});return false;}
-   if(a.kind==='spit'){const dx=a.target[0]-e.x,dy=a.target[1]-e.y,n=Math.hypot(dx,dy)||1,mouth=(e.renderSize||63)*.32;const side=[-dy/n,dx/n];
-    const offsets=e.milestoneElite?[0,-85,85]:[0];
-    for(const [index,offset] of offsets.entries()){
-     const to=a.target.map((value,i)=>value+side[i]*offset);
+   if(a.kind==='spit'){const dx=a.target[0]-e.x,dy=a.target[1]-e.y,n=Math.hypot(dx,dy)||1,mouth=(e.renderSize||63)*.32;
+    for(const [index,to] of a.landings.entries()){
      if(this.shots.length>=(e.milestoneElite?12:6))break;
      if(this.session.terrain.canStand(to[0],to[1],12))this.shots.push({from:[e.x+dx/n*mouth,e.y+dy/n*mouth],to,age:-index*.12,life:e.milestoneElite?.65:.8,owner:e.id,elite:e.milestoneElite});
-    }this.metrics.spits++;e.specialCooldown=e.milestoneElite?2.2:4.8;this.begin(e,'recover',.4);return false;}
+    }this.metrics.spits++;e.specialCooldown=e.milestoneElite?2.2:4.8;this.begin(e,'recover',.4,{after:'spit'});return false;}
    if(a.kind==='inflate'){const dx=p[0]-e.x,dy=p[1]-e.y,n=Math.hypot(dx,dy)||1;let reach=0;for(let d=8;d<=Math.min(210,n);d+=8){if(!this.session.terrain.canStand(e.x+dx/n*d,e.y+dy/n*d,e.radius+3))break;reach=d;}const to=[e.x+dx/n*reach,e.y+dy/n*reach];e.angle=Math.atan2(dy,dx)-Math.PI/2;this.begin(e,'bomb-air',.52,{from:[e.x,e.y],to});e.jumping=true;e.jumpTimer=0;e.jumpDuration=.52;return false;}
    if(a.kind==='bomb-air'){e.jumping=false;e.jumpZ=0;this.wave(e,'explosion',112,20);this.metrics.detonations++;e.dead=true;e.death=.22;e.selfDetonated=true;e.action=null;e.actionLocked=false;return false;}
-   if(a.kind==='fury-prep'){e.speed=e.baseSpeed*(e.milestoneElite?1.95:1.7);e.jumpCooldown=Math.max(e.jumpCooldown,1.6);this.begin(e,'fury',e.milestoneElite?2.1:1.5);e.actionLocked=false;return true;}
-   if(a.kind==='fury'){e.speed=e.baseSpeed;this.begin(e,'recover',.65);e.specialCooldown=e.milestoneElite?2.6:6;return false;}
+   if(a.kind==='fury-prep'){
+    this.begin(e,'fury',e.milestoneElite?.56:.42,{dx:a.dx,dy:a.dy,remaining:a.remaining,hit:false});
+    return false;
+   }
+   if(a.kind==='fury-reset'){this.prepareRedCharge(e,p,a.remaining);return false;}
    e.action=null;e.actionLocked=false;e.jumpCooldown=Math.max(e.jumpCooldown,1);return true;
   }
   if(e.jumping)return true;
@@ -54,16 +73,18 @@ class SlimeCombat{
   if(e.specialCooldown<=0){
    if(e.slimeType==='big'&&d<(e.milestoneElite?420:310)){
     e.specialCooldown=e.milestoneElite?2.8:7;
-    const to=e.milestoneElite?this.leapTarget(e,this.projectPlayer(p,.82),480):null;
+    const to=this.leapTarget(e,e.milestoneElite?this.projectPlayer(p,.82):p,e.milestoneElite?480:240);
     this.begin(e,'stomp-prep',e.milestoneElite?.5:.75,{to});
     return false;
    }
-   if(e.milestoneElite&&e.slimeType==='red'&&d<420&&this.canSee(e,p)){
-    e.baseSpeed=e.speed;
-    this.begin(e,'fury-prep',.38);
+   if(e.slimeType==='red'&&d<(e.milestoneElite?335:180)&&this.canSee(e,p)){
+    this.prepareRedCharge(e,p,e.milestoneElite?2:1);
     return false;
    }
-   if(e.slimeType==='spitter'&&d>135&&d<680&&this.canSee(e,p)&&this.session.terrain.canStand(p[0],p[1],20)){e.angle=Math.atan2(p[1]-e.y,p[0]-e.x)-Math.PI/2;this.begin(e,'spit',e.milestoneElite?.55:.8,{target:e.milestoneElite?this.projectPlayer(p,.5):[...p]});return false;}
+   if(e.slimeType==='spitter'&&d>135&&d<680&&this.canSee(e,p)&&this.session.terrain.canStand(p[0],p[1],20)){e.angle=Math.atan2(p[1]-e.y,p[0]-e.x)-Math.PI/2;const target=e.milestoneElite?this.projectPlayer(p,.5):[...p];
+    const dx=target[0]-e.x,dy=target[1]-e.y,distance=Math.hypot(dx,dy)||1;
+    const landings=(e.milestoneElite?[0,-85,85]:[0]).map(offset=>[target[0]-dy/distance*offset,target[1]+dx/distance*offset]);
+    this.begin(e,'spit',e.milestoneElite?.55:.8,{target,landings});return false;}
    if(e.slimeType==='volatile'&&d<360){e.bombBaseSpeed=e.speed;e.jumpCooldown=Math.max(e.jumpCooldown,2);this.begin(e,'inflate',1.05);e.actionLocked=false;return true;}
   }
   return true;

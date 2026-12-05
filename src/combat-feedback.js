@@ -15,7 +15,13 @@ class CombatFeedback{
  if(e.poison>0){for(let i=0;i<2;i++){const u=(this.time*1.4+i*.5)%1,x=Math.round((i?1:-1)*(24+u*7)),y=Math.round(-12-u*18);ctx.globalAlpha=(1-u)*.7;ctx.strokeStyle='#9aad75';ctx.lineWidth=1;ctx.fillStyle='#263520';ctx.fillRect(x-1,y-1,6,6);ctx.strokeRect(x,y,4,4);ctx.fillStyle='#c4cc9b';ctx.fillRect(x+1,y,2,1);}}
  ctx.restore();}
  draw(ctx){for(const e of this.events){if(e.kind==='arcane-hit'&&root.ArcanePilot?.usesAuthoredFrames)continue;const u=Math.min(1,e.age/e.life),f=Math.min(7,Math.floor(u*8)),r=[2,5,8,11,14,16,18,20][f]*e.size;ctx.save();ctx.translate(Math.round(e.x),Math.round(e.y));ctx.rotate(e.angle);ctx.globalAlpha=1-u;
- if(e.kind==='push'){ctx.strokeStyle='#a99e7c';ctx.lineWidth=1;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(-8-r,i*6);ctx.lineTo(-3-r*.4,i*6);ctx.stroke();}}
+ if(e.kind==='royal-medallion'){
+  const radius=22+78*u;
+  ctx.strokeStyle='#c8df8e';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(0,0,radius,0,TAU);ctx.stroke();
+  ctx.globalAlpha=(1-u)*.42;ctx.fillStyle='#91ad55';ctx.fill();
+ }
+ else if(e.kind==='push'){ctx.strokeStyle='#a99e7c';ctx.lineWidth=1;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(-8-r,i*6);ctx.lineTo(-3-r*.4,i*6);ctx.stroke();}}
  else if(e.kind==='zap'){ctx.strokeStyle=f<2?'#edf0dc':'#9eafcf';ctx.lineWidth=f<3?2:1;for(let i=0;i<4;i++){const a=i*TAU/4+f*.1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a+.35)*r*.5,Math.sin(a+.35)*r*.5);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke();}}
  else if(e.kind==='freeze-end'||e.kind==='ice-hit'){ctx.fillStyle='#bacdd0';for(let i=0;i<6;i++){const a=i*2.4;ctx.fillRect(Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r),3,2);}}
  else if(e.kind==='fire-tick'){ctx.fillStyle='#d99138';for(let i=0;i<4;i++)ctx.fillRect(Math.round(Math.cos(i*2.4)*r*.6),Math.round(Math.sin(i*2.4)*r*.5-u*10),2,3);}

@@ -10,22 +10,86 @@ root.ForestSlimeRules={version:104,entries:{moss:360,sap:480,fungal:720,hive:960
 for(const[type,p]of Object.entries(profiles))root.SlimeSizes.profiles[type]={size:p.renderSize,radius:p.radius,label:{sap:'Seiva âmbar',moss:'Musgo camuflada',fungal:'Fúngica',hive:'Colmeia'}[type],group:type==='hive'?'Grande':'Especial'};
 const Base=root.SlimeCombat;
 root.SlimeCombat=class extends Base{
- reset(){super.reset();this.sapPools=[];this.forestClouds=[];this.leafBursts=[];this.sapExposure=0;this.sporePoison=0;this.sporeTick=.75;this.forestMetrics={stickyRoots:0,hardenings:0,reveals:0,ambushes:0,sporeBursts:0,wasps:0,waspHits:0,waspsRetired:0};}
+ reset(){super.reset();this.sapPools=[];this.forestClouds=[];this.leafBursts=[];this.sapExposure=0;this.sporePoison=0;this.sporeTick=.75;this.forestMetrics={stickyRoots:0,hardenings:0,reveals:0,ambushes:0,sporeBursts:0,wasps:0,waspHits:0,waspsRetired:0,hiveSlams:0,hiveSlamHits:0};}
  async prepare(){await super.prepare();const art=await root.ForestSlimeArt.readyPromise;if(!art.prepared){root.SlimePresentation.prepare(art.families);for(const family of Object.values(art.families))for(const cycle of Object.values(family))for(const pose of cycle)art.bytes+=pose.image.width*pose.image.height*8;for(const cycle of Object.values(art.families.sap))for(const pose of cycle)art.hardened(pose);art.prepared=true;}Object.assign(this.art,art.families);return this;}
- init(e){super.init(e);if(forest(e)){e.forestCD=e.specialCooldown??1.5;e.mossRevealed=e.slimeType!=='moss';e.mossAmbush=true;e.sapDistance=0;e.sapHard=0;e.sapHardCD=0;e.hiveBudget=e.milestoneElite?20:6;e.hiveRanged=0;e.fungalReady=false;e.hiveReady=false;}if(wasp(e)){e.waspAge=0;e.waspStruck=false;e.waspReturning=false;e.actionLocked=true;e.jumping=true;e.jumpZ=.6;e.waspPhase=(e.id*.37)%1;}}
+ init(e){super.init(e);if(forest(e)){e.forestCD=e.specialCooldown??1.5;e.mossRevealed=e.slimeType!=='moss';e.mossAmbush=true;e.sapDistance=0;e.sapHard=0;e.sapHardCD=0;e.hiveBudget=e.milestoneElite?30:6;e.hiveSlamCD=1.4;e.hiveRanged=0;e.fungalReady=false;e.hiveReady=false;}if(wasp(e)){e.waspAge=0;e.waspStruck=false;e.waspReturning=false;e.actionLocked=true;e.jumping=true;e.jumpZ=.6;e.waspPhase=(e.id*.37)%1;}}
  reveal(e){if(e.mossRevealed)return;e.mossRevealed=true;e.actionLocked=false;this.forestMetrics.reveals++;this.leafBursts.push({x:e.x,y:e.y,age:0,life:.55,angle:e.angle});if(this.leafBursts.length>16)this.leafBursts.shift();}
  sapPool(x,y,owner){if(this.sapPools.length>=18)this.sapPools.shift();this.sapPools.push({x,y,owner,radius:34,age:0,life:5,hard:false});}
  harden(e){if(e.sapHardCD>0)return;e.sapPending=true;e.sapHardCD=7;for(const z of this.sapPools)if(z.owner===e.id){z.hard=true;z.life=Math.min(z.life,z.age+1.5);}this.forestMetrics.hardenings++;}
- launchWasps(e){const s=this.session,limit=Math.min(e.milestoneElite?4:3,e.hiveBudget,12-s.enemies.filter(o=>!o.dead&&wasp(o)).length,80-s.enemies.filter(o=>!o.dead).length),p=s.ctx.bodyCenter(),base=Math.atan2(p[1]-e.y,p[0]-e.x);let born=0;for(let i=0;i<limit;i++){const a=base+(i-1)*.65;for(let j=0;j<8;j++){const x=e.x+Math.cos(a+j*.35)*26,y=e.y+Math.sin(a+j*.35)*26;if(!s.terrain.canStand(x,y,8))continue;const child=s.spawn(x,y,{...waspProfile,waspOwner:e.id,angle:a-Math.PI/2});if(child){born++;break;}}}e.hiveBudget-=born;this.forestMetrics.wasps+=born;e.hiveReady=false;e.hiveRanged=0;e.forestCD=e.milestoneElite?3.8:8;}
- before(e,p,pace,dt){if(wasp(e)){if(e.dead||pace<=0)return false;e.waspAge+=dt;e.actionLocked=true;e.jumping=true;e.jumpZ=.6;const owner=this.session.enemies.find(o=>o.id===e.waspOwner&&!o.dead);if((!owner||e.waspAge>3)&&!e.waspReturning){e.waspReturning=true;e.waspReturnAt=e.waspAge;}if(e.waspReturning&&((owner&&e.waspAge>.7&&Math.hypot(e.x-owner.x,e.y-owner.y)<24)||e.waspAge-(e.waspReturnAt||0)>1.6)){e.dead=true;e.death=0;e.retired=true;this.forestMetrics.waspsRetired++;return false;}e.waspGoal=e.waspReturning?(owner?[owner.x,owner.y]:[e.x+Math.sin(e.angle)*-180,e.y+Math.cos(e.angle)*180]):p;return true;}
- if(!forest(e))return super.before(e,p,pace,dt);if(e.dead||pace<=0)return false;e.forestCD=Math.max(0,e.forestCD-dt);e.sapHardCD=Math.max(0,e.sapHardCD-dt);
+ launchWasps(e){
+  const s=this.session,elite=Boolean(e.milestoneElite),living=s.enemies.filter(o=>!o.dead);
+  const limit=Math.min(elite?10:3,e.hiveBudget,(elite?16:6)-living.filter(wasp).length,80-living.length);
+  const p=s.ctx.bodyCenter(),base=Math.atan2(p[1]-e.y,p[0]-e.x);
+  let born=0;
+  for(let i=0;i<limit;i++){
+   const angle=base+(elite?i*Math.PI*2/limit:(i-1)*.65);
+   for(let j=0;j<8;j++){
+    const heading=angle+j*.35,ring=elite?e.radius*.8:26;
+    const x=e.x+Math.cos(heading)*ring,y=e.y+Math.sin(heading)*ring;
+    if(!s.terrain.canStand(x,y,8))continue;
+    const profile=elite?{...waspProfile,hp:42,maxHp:42,speed:235,renderSize:44,knockbackMult:.7}:waspProfile;
+    const child=s.spawn(x,y,{...profile,waspOwner:e.id,angle:heading-Math.PI/2,
+     waspFlank:elite?angle:null,waspCommitAt:1.05+i%2*.32});
+    if(child){born++;break;}
+   }
+  }
+  e.hiveBudget-=born;this.forestMetrics.wasps+=born;
+  e.hiveReady=false;e.hiveRanged=0;e.forestCD=elite?(born?4.6:1.2):8;
+ }
+ before(e,p,pace,dt){if(wasp(e)){if(e.dead||pace<=0)return false;e.waspAge+=dt;e.actionLocked=true;e.jumping=true;e.jumpZ=.6;const owner=this.session.enemies.find(o=>o.id===e.waspOwner&&!o.dead);if((!owner||e.waspAge>(e.waspFlank==null?3:4.2))&&!e.waspReturning){e.waspReturning=true;e.waspReturnAt=e.waspAge;}if(e.waspReturning&&((owner&&e.waspAge>.7&&Math.hypot(e.x-owner.x,e.y-owner.y)<24)||e.waspAge-(e.waspReturnAt||0)>1.6)){e.dead=true;e.death=0;e.retired=true;this.forestMetrics.waspsRetired++;return false;}if(e.waspReturning)e.waspGoal=owner?[owner.x,owner.y]:[e.x-Math.sin(e.angle)*180,e.y+Math.cos(e.angle)*180];
+  else if(e.waspFlank==null)e.waspGoal=p;
+  else if(e.waspAge<.32)e.waspGoal=[e.x+Math.cos(e.waspFlank)*140,e.y+Math.sin(e.waspFlank)*140];
+  else{
+   const around=Math.atan2(e.y-p[1],e.x-p[0]),delta=wrap(e.waspFlank-around);
+   const flank=[p[0]+Math.cos(e.waspFlank)*108,p[1]+Math.sin(e.waspFlank)*108];
+   const inPosition=Math.hypot(e.x-flank[0],e.y-flank[1])<48;
+   if(e.waspStrikeTarget||e.waspAge>=2.4||inPosition&&e.waspAge>=e.waspCommitAt)e.waspGoal=e.waspStrikeTarget??=[...p];
+   else if(Math.hypot(e.x-p[0],e.y-p[1])<160&&Math.abs(delta)>.55){
+    const arc=around+clamp(delta,-.65,.65);
+    e.waspGoal=[p[0]+Math.cos(arc)*112,p[1]+Math.sin(arc)*112];
+   }else e.waspGoal=flank;
+  }
+  return true;}
+ if(!forest(e))return super.before(e,p,pace,dt);if(e.dead||pace<=0)return false;
+  if(e.slimeType==='hive'&&e.milestoneElite)e.hiveSlamCD=Math.max(0,e.hiveSlamCD-dt);
+  e.forestCD=Math.max(0,e.forestCD-dt);e.sapHardCD=Math.max(0,e.sapHardCD-dt);
  if(e.slimeType==='moss'&&!e.mossRevealed){e.actionLocked=true;if(Math.hypot(e.x-p[0],e.y-p[1])<=110)this.reveal(e);else return false;}
- const a=e.action;if(a?.kind==='sap-descend'){a.age+=dt;const q=Math.min(1,a.age/a.duration);e.jumping=true;e.jumpTimer=a.age;e.jumpDuration=a.duration;e.jumpZ=1-q;if(q>=1){e.jumping=false;e.jumpZ=0;e.action=null;e.actionLocked=false;e.jumpCooldown=2;}return false;}if(a?.kind==='moss-leap'){a.age+=dt;const q=Math.min(1,a.age/a.duration),u=q*q*(3-2*q);this.session.terrain.move(e,a.from[0]+(a.to[0]-a.from[0])*u-e.x,a.from[1]+(a.to[1]-a.from[1])*u-e.y);e.jumping=true;e.jumpTimer=a.age;e.jumpDuration=a.duration;e.jumpZ=root.SlimePresentation.height(q,true);if(q>=1){e.jumping=false;e.jumpZ=0;if(Math.hypot(e.x-p[0],e.y-p[1])<e.radius+25&&this.canSee(e,p))this.hurt(11,'moss',e.x,e.y);this.begin(e,'recover',.5);}return false;}
+ const a=e.action;
+ if(a?.kind==='hive-slam-prep'){
+  a.age+=dt;
+  if(a.age>=a.duration){
+   this.begin(e,'hive-slam-air',.72,{from:[e.x,e.y],to:a.to});
+   e.jumping=true;
+  }
+  return false;
+ }
+ if(a?.kind==='hive-slam-air'){
+  a.age+=dt;
+  const q=clamp(a.age/a.duration,0,1),travel=q*q*(3-2*q);
+  this.session.terrain.move(e,a.from[0]+(a.to[0]-a.from[0])*travel-e.x,a.from[1]+(a.to[1]-a.from[1])*travel-e.y);
+  e.jumping=true;e.jumpDuration=a.duration;e.jumpTimer=a.age;e.jumpZ=root.SlimePresentation.height(q,true);
+  if(q===1){
+   this.forestMetrics.hiveSlams++;
+   if(Math.hypot(e.x-p[0],e.y-p[1])<e.radius+32&&this.canSee(e,p)&&this.hurt(26,'hive-slam',e.x,e.y))this.forestMetrics.hiveSlamHits++;
+   root.GameAudio?.play('hit',{x:e.x,y:e.y,volume:.65,cooldown:.15});
+   this.begin(e,'recover',.58,{after:'stomp'});
+   e.hiveSlamCD=3.4;
+  }
+  return false;
+ }
+ if(a?.kind==='sap-descend'){a.age+=dt;const q=Math.min(1,a.age/a.duration);e.jumping=true;e.jumpTimer=a.age;e.jumpDuration=a.duration;e.jumpZ=1-q;if(q>=1){e.jumping=false;e.jumpZ=0;e.action=null;e.actionLocked=false;e.jumpCooldown=2;}return false;}if(a?.kind==='moss-leap'){a.age+=dt;const q=Math.min(1,a.age/a.duration),u=q*q*(3-2*q);this.session.terrain.move(e,a.from[0]+(a.to[0]-a.from[0])*u-e.x,a.from[1]+(a.to[1]-a.from[1])*u-e.y);e.jumping=true;e.jumpTimer=a.age;e.jumpDuration=a.duration;e.jumpZ=root.SlimePresentation.height(q,true);if(q>=1){e.jumping=false;e.jumpZ=0;if(Math.hypot(e.x-p[0],e.y-p[1])<e.radius+25&&this.canSee(e,p))this.hurt(11,'moss',e.x,e.y);this.begin(e,'recover',.5);}return false;}
  if(a&&['sap-drip','sap-harden','fungal-swell','hive-open'].includes(a.kind)){a.age+=dt;if(['fungal-swell','hive-open'].includes(a.kind))e.bodyInflation=1+Math.sin(Math.min(1,a.age/a.duration)*Math.PI)*(a.kind==='fungal-swell'?.07:.04);if(a.kind==='sap-harden')e.sapHard=Math.max(0,a.duration-a.age);if(a.age<a.duration)return false;if(a.kind==='sap-drip'){const r=e.renderSize*.3;this.sapPool(e.x-Math.sin(e.angle)*r,e.y+Math.cos(e.angle)*r,e.id);e.forestCD=4.8;}if(a.kind==='fungal-swell'){if(this.forestClouds.length>=8)this.forestClouds.shift();this.forestClouds.push({x:e.x,y:e.y,radius:90,age:0,life:2.8});this.forestMetrics.sporeBursts++;e.fungalReady=false;e.forestCD=6.5;}if(a.kind==='hive-open')this.launchWasps(e);e.bodyInflation=1;e.action=null;e.actionLocked=false;e.jumpCooldown=1.5;return false;}
- if(!e.action&&!e.jumping){if(e.slimeType==='moss'&&e.mossAmbush&&Math.hypot(e.x-p[0],e.y-p[1])<230){e.mossAmbush=false;const to=this.leapTarget(e,p,165);this.begin(e,'moss-leap',.58,{from:[e.x,e.y],to});e.angle=Math.atan2(to[1]-e.y,to[0]-e.x)-Math.PI/2;e.jumping=true;this.forestMetrics.ambushes++;return false;}if(e.slimeType==='sap'&&e.sapPending){e.sapPending=false;e.sapHard=2.8;this.begin(e,'sap-harden',2.8);return false;}if(e.slimeType==='sap'&&e.forestCD<=0&&Math.hypot(e.x-p[0],e.y-p[1])<280){this.begin(e,'sap-drip',.5);return false;}if(e.slimeType==='fungal'&&e.fungalReady){this.begin(e,'fungal-swell',.65);return false;}if(e.slimeType==='hive'&&(e.hiveReady||e.milestoneElite&&e.hiveBudget>0&&e.forestCD<=0&&Math.hypot(e.x-p[0],e.y-p[1])<430)){this.begin(e,'hive-open',.35);return false;}}
+ if(!e.action&&!e.jumping){if(e.slimeType==='moss'&&e.mossAmbush&&Math.hypot(e.x-p[0],e.y-p[1])<230){e.mossAmbush=false;const to=this.leapTarget(e,p,165);this.begin(e,'moss-leap',.58,{from:[e.x,e.y],to});e.angle=Math.atan2(to[1]-e.y,to[0]-e.x)-Math.PI/2;e.jumping=true;this.forestMetrics.ambushes++;return false;}if(e.slimeType==='sap'&&e.sapPending){e.sapPending=false;e.sapHard=2.8;this.begin(e,'sap-harden',2.8);return false;}if(e.slimeType==='sap'&&e.forestCD<=0&&Math.hypot(e.x-p[0],e.y-p[1])<280){this.begin(e,'sap-drip',.5);return false;}if(e.slimeType==='fungal'&&e.fungalReady){this.begin(e,'fungal-swell',.65);return false;}if(e.slimeType==='hive'&&(e.hiveReady||e.milestoneElite&&e.hiveBudget>0&&e.forestCD<=0&&Math.hypot(e.x-p[0],e.y-p[1])<430)){this.begin(e,'hive-open',e.milestoneElite?.65:.35);return false;}
+  if(e.slimeType==='hive'&&e.milestoneElite&&e.hiveSlamCD<=0&&Math.hypot(e.x-p[0],e.y-p[1])<345&&this.canSee(e,p)){
+   const to=this.leapTarget(e,p,305);
+   e.angle=Math.atan2(to[1]-e.y,to[0]-e.x)-Math.PI/2;
+   this.begin(e,'hive-slam-prep',.62,{to});
+   return false;
+  }
+ }
  return super.before(e,p,pace,dt);
  }
- after(e,dx,dy,dt){if(wasp(e)){if(e.dead||e.freeze>0||e.stun>0||e.root>0||e.pushTime>0)return;e.waspPhase=(e.waspPhase+dt*12)%1;if(!e.waspStruck&&!e.waspReturning&&e.waspAge>.22){const p=this.session.ctx.bodyCenter(),x=e.x-dx,y=e.y-dy,n=dx*dx+dy*dy,q=clamp(((p[0]-x)*dx+(p[1]-y)*dy)/(n||1),0,1);if(Math.hypot(x+dx*q-p[0],y+dy*q-p[1])<24){e.waspStruck=true;e.waspReturning=true;e.waspReturnAt=e.waspAge;if(this.hurt(3,'wasp',e.x,e.y))this.forestMetrics.waspHits++;}}return;}if(e.slimeType==='moss'&&!e.mossRevealed){if(e.freeze<=0&&e.stun<=0&&e.root<=0)e.crawlAge+=dt*.09;return;}super.after(e,dx,dy,dt);if(e.slimeType==='sap'&&!e.dead&&!e.jumping&&!e.action&&e.freeze<=0&&e.stun<=0&&e.root<=0){e.sapDistance+=Math.hypot(dx,dy);if(e.sapDistance>=72){e.sapDistance=0;this.sapPool(e.x,e.y,e.id);}}}
+ after(e,dx,dy,dt){if(wasp(e)){if(e.dead||e.freeze>0||e.stun>0||e.root>0||e.pushTime>0)return;e.waspPhase=(e.waspPhase+dt*12)%1;if(!e.waspStruck&&!e.waspReturning&&(e.waspFlank==null?e.waspAge>.22:e.waspStrikeTarget)){const p=this.session.ctx.bodyCenter(),x=e.x-dx,y=e.y-dy,n=dx*dx+dy*dy,q=clamp(((p[0]-x)*dx+(p[1]-y)*dy)/(n||1),0,1);if(Math.hypot(x+dx*q-p[0],y+dy*q-p[1])<24){e.waspStruck=true;e.waspReturning=true;e.waspReturnAt=e.waspAge;if(this.hurt(e.waspFlank==null?3:8,'wasp',e.x,e.y))this.forestMetrics.waspHits++;}}return;}if(e.slimeType==='moss'&&!e.mossRevealed){if(e.freeze<=0&&e.stun<=0&&e.root<=0)e.crawlAge+=dt*.09;return;}super.after(e,dx,dy,dt);if(e.slimeType==='sap'&&!e.dead&&!e.jumping&&!e.action&&e.freeze<=0&&e.stun<=0&&e.root<=0){e.sapDistance+=Math.hypot(dx,dy);if(e.sapDistance>=72){e.sapDistance=0;this.sapPool(e.x,e.y,e.id);}}}
  addTrail(e,scale){super.addTrail(e,scale);if(forest(e)&&this.gooTrail.length)this.gooTrail[this.gooTrail.length-1].family={sap:'orange',moss:'green',fungal:'acid',hive:'orange'}[e.slimeType];}
  mitigate(e,amount,source){const value=super.mitigate(e,amount,source);return e.slimeType==='sap'&&(e.sapHard>0||e.sapPending)&&!['poison','burn'].includes(source)?value*1.35:value;}
  onHit(e,origin,source){if(!forest(e))return super.onHit(e,origin,source);if(e.dead)return;if(e.slimeType==='sap'&&fire(source))this.harden(e);if(e.slimeType==='moss')this.reveal(e);if(['burn','poison'].includes(source))return;if(e.slimeType==='fungal'&&e.forestCD<=0)e.fungalReady=true;if(e.slimeType==='hive'&&e.forestCD<=0&&e.hiveBudget>0){const close=source==='knight'||origin&&Math.hypot(origin[0]-e.x,origin[1]-e.y)<130;e.hiveRanged++;if(close||e.hiveRanged>=3)e.hiveReady=true;}}

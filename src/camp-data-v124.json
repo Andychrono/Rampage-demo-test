@@ -145,8 +145,8 @@
       "id": "red",
       "name": "Slime vermelha",
       "family": "Slimes",
-      "behavior": "Entrar em fúria acelera slimes próximas.",
-      "damage": "13 por contato",
+      "behavior": "Prepara uma investida curta. Ao sofrer dano, entra em fúria e acelera as slimes próximas. A Fúria Rubra faz duas investidas, mirando de novo antes da segunda.",
+      "damage": "13 por contato · 14 por investida · 22 por investida da elite",
       "art": {
         "sheet": "art/enemies/slime-family-motion-v69/red-motion-v1.png",
         "rect": [
@@ -230,8 +230,8 @@
       "id": "prism",
       "name": "Slime prismática",
       "family": "Slimes",
-      "behavior": "Ao perder partes da carapaça, dispara fragmentos.",
-      "damage": "10 por contato · 7 por fragmento",
+      "behavior": "Dispara 12 fragmentos quando parte da carapaça se rompe. O Gigante Prismático dispara 20 por rajada.",
+      "damage": "10 por contato · 7 por fragmento · 12 por fragmento da elite",
       "art": {
         "sheet": "art/enemies/slime-family-motion-v69/prism-motion-v1.png",
         "rect": [
@@ -315,8 +315,8 @@
       "id": "hive",
       "name": "Slime colmeia",
       "family": "Slimes",
-      "behavior": "Solta vespas para defender o corpo, com uma reserva limitada.",
-      "damage": "14 por contato · 3 por ferroada das vespas",
+      "behavior": "Solta vespas para se defender. A Colmeia Anciã libera até 10 vespas para cercar o jogador e salta sobre a posição que mirou durante a preparação.",
+      "damage": "14 por contato · 3 por ferroada · 26 no impacto do salto da elite",
       "art": {
         "sheet": "art/enemies/forest-slimes-v104/hive.png",
         "rect": [
@@ -417,8 +417,8 @@
       "id": "forest-wasp",
       "name": "Vespa da colmeia",
       "family": "Voadores",
-      "behavior": "Sai da colmeia para ferroar uma vez e depois retorna ao ninho.",
-      "damage": "3 por ferroada",
+      "behavior": "Ferroa uma vez e retorna ao ninho. As vespas da Colmeia Anciã se espalham antes de convergir.",
+      "damage": "3 por ferroada · 8 por ferroada da elite",
       "art": {
         "sheet": "art/enemies/forest-slimes-v104/fx-v2.png",
         "rect": [

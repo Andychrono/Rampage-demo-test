@@ -4,11 +4,11 @@
 const profiles={mini:{slimeType:'mini',renderSize:36,radius:11,hp:14,maxHp:14,speed:108,touchDamage:8,knockbackMult:1.3,xp:4,hopDuration:.72,hopBoost:1.75,jumpRest:3,jumpSpread:2},normal:{slimeType:'normal',renderSize:58,radius:18,hp:40,maxHp:40,speed:68,touchDamage:10,knockbackMult:1,xp:8,hopDuration:.88,hopBoost:1.6,jumpRest:4,jumpSpread:2.5},big:{slimeType:'big',renderSize:91,radius:28,hp:120,maxHp:120,speed:40,touchDamage:22,knockbackMult:.35,xp:20,hopDuration:1.1,hopBoost:1.35,jumpRest:6,jumpSpread:3}};
 Object.assign(profiles,root.SlimeEncounterProfiles);root.SlimeProfiles=profiles;
 const eliteMilestones=[
- {at:200,slimeType:'big',milestoneElite:'Brutamontes Verde',renderSize:190,radius:52,hp:780,speed:104,touchDamage:17,eliteDefense:0.25,xp:75},
- {at:400,slimeType:'spitter',milestoneElite:'Cuspidora Ácida',renderSize:202,radius:50,hp:1100,speed:77,touchDamage:13,eliteDefense:0.28,xp:100},
- {at:600,slimeType:'red',milestoneElite:'Fúria Rubra',renderSize:214,radius:53,hp:1500,speed:108,touchDamage:19,eliteDefense:0.30,xp:130},
- {at:800,slimeType:'prism',milestoneElite:'Gigante Prismático',renderSize:226,radius:55,hp:2000,speed:86,touchDamage:18,eliteDefense:0.33,xp:160},
- {at:1000,slimeType:'hive',milestoneElite:'Colmeia Anciã',renderSize:240,radius:58,hp:2600,speed:86,touchDamage:20,eliteDefense:0.36,xp:200}
+ {at:200,slimeType:'big',milestoneElite:'Brutamontes Verde',renderSize:190,radius:52,hp:560,speed:104,touchDamage:17,eliteDefense:0.25,xp:75},
+ {at:400,slimeType:'spitter',milestoneElite:'Cuspidora Ácida',renderSize:202,radius:50,hp:850,speed:77,touchDamage:13,eliteDefense:0.28,xp:100},
+ {at:600,slimeType:'red',milestoneElite:'Fúria Rubra',renderSize:214,radius:53,hp:1200,speed:108,touchDamage:19,eliteDefense:0.30,xp:130},
+ {at:800,slimeType:'prism',milestoneElite:'Gigante Prismático',renderSize:226,radius:55,hp:1600,speed:86,touchDamage:18,eliteDefense:0.33,xp:160},
+ {at:1000,slimeType:'hive',milestoneElite:'Colmeia Anciã',renderSize:240,radius:58,hp:2100,speed:86,touchDamage:20,eliteDefense:0.36,xp:200}
 ];
 class SurvivalDirector{
  constructor(session){this.session=session;this.reset();}
@@ -71,7 +71,7 @@ class SurvivalDirector{
   }
  }
 
- onPlayerHit(){const t=this.session.elapsed;this.lastHit=t;this.recoveryUntil=t+24;this.comfortSince=null;if(this.pending&&!this.pending.dev){this.pending.record.cancelled=true;this.pending=null;}this.nextEvent=Math.max(this.nextEvent,t+38);}
+ onPlayerHit(){this.session.chargeRoyalMedallion?.();const t=this.session.elapsed;this.lastHit=t;this.recoveryUntil=t+24;this.comfortSince=null;if(this.pending&&!this.pending.dev){this.pending.record.cancelled=true;this.pending=null;}this.nextEvent=Math.max(this.nextEvent,t+38);}
  comfort(){const s=this.session,t=s.elapsed,p=s.ctx.bodyCenter(),hp=s.hp/s.run.stats().maxHp;let near=0,around=0,gap=Infinity;for(const e of s.enemies)if(!e.dead){const d=Math.hypot(e.x-p[0],e.y-p[1]);gap=Math.min(gap,d-e.radius-30);if(d<170)near++;if(d<320)around++;}this.samples.push({time:t,kills:s.kills});this.samples=this.samples.filter(x=>x.time>=t-16);const kills=s.kills-(this.samples[0]?.kills??s.kills);let exits=0;for(let i=0;i<8;i++){const a=i*Math.PI/4;if([75,150].every(r=>s.terrain.canStand(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r,31)))exits++;}const safe=hp>=.85&&t-this.lastHit>=14&&near<=1&&around<=5&&gap>=90&&this.count()<=48&&exits>=3&&s.terrain.boundaryClearance(p[0],p[1])>280,doingWell=safe&&(kills>=3||t-this.lastHit>=24);if(doingWell){if(this.comfortSince===null)this.comfortSince=t;}else this.comfortSince=null;return this.state={time:t,hp,near,around,nearestGap:Number.isFinite(gap)?gap:null,kills16s:kills,exits,comfortable:doingWell,comfortableFor:this.comfortSince===null?0:t-this.comfortSince};}
  // Encounters are staged beyond the view, never announced or dropped on the player.
  beginEncounter(type){const s=this.session,c={...s.camera},w=s.viewport.width,h=s.viewport.height,p=s.ctx.bodyCenter(),queue=[];

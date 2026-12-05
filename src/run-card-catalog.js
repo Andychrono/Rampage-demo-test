@@ -53,7 +53,7 @@
     "kind": "power",
     "image": "art/ui/run-cards-v243/marsh-bell.webp",
     "icon": "art/ui/run-cards-v243/marsh-bell-icon.webp",
-    "scalesWith": ["area", "attack-speed"]
+    "scalesWith": ["area", "attack-speed", "quantity"]
   },
   {
     "id": "venom-dash",
@@ -226,7 +226,7 @@
     "id": "arrow-rain",
     "kind": "power",
     "name": "Chuva de Flechas",
-    "description": "Flechas caem em pontos espalhados pelo campo.",
+    "description": "Flechas caem sobre criaturas visíveis e atingem inimigos próximos.",
     "group": "Áreas",
     "image": "art/run-cards-20261126/cards/arrow-rain-v53.png",
     "icon": "art/run-cards-20261126/icons/arrow-rain-v53.png",
@@ -259,7 +259,7 @@
   {
     "id": "area",
     "name": "Amplitude",
-    "description": "+25% de área por nível para poderes compatíveis.",
+    "description": "+40% de área por nível para poderes compatíveis.",
     "group": "Ofensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/area.webp",
@@ -325,7 +325,7 @@
   {
     "id": "pickup-range",
     "name": "Atração",
-    "description": "Puxa gemas de XP de mais longe e mais rápido. Cada nível aumenta o alcance da coleta em 36.",
+    "description": "Puxa gemas de XP de mais longe e mais rápido. Cada nível aumenta o alcance da coleta em 48.",
     "group": "Utilidade",
     "kind": "passive",
     "image": "art/run-cards-20261126/cards/pickup-range-v53.png",

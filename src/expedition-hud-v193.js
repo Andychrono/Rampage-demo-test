@@ -5,15 +5,15 @@ function inExpedition(){
 }
 for(const type of ['contextmenu','dragstart','selectstart']){
  document.addEventListener(type,event=>{
-  if(type==='dragstart'&&event.target.closest?.('.loot-grid button[draggable=true]'))return;
-  if(inExpedition())event.preventDefault();
+   if(inExpedition())event.preventDefault();
  },true);
 }
 root.addEventListener('keydown',event=>{
  if(!inExpedition())return;
  const browserChord=(event.ctrlKey||event.metaKey)&&['KeyW','KeyR','KeyA','KeyF','KeyP','KeyS','KeyO','KeyL'].includes(event.code);
  const browserNavigation=event.altKey&&['ArrowLeft','ArrowRight','F4'].includes(event.code);
- const reviewShortcut=/^Digit[1-4]$/.test(event.code);
+ const choosing=root.IslandSession?.phase==='choosing';
+ const reviewShortcut=/^Digit[1-4]$/.test(event.code)&&!(choosing&&event.code!=='Digit4');
  if(browserChord||browserNavigation||reviewShortcut||['F5','Backspace','BrowserBack','BrowserForward','BrowserRefresh'].includes(event.code)){
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -65,7 +65,7 @@ function renderBuild(container,run){
   const owned=Object.entries(collection);
   if(!owned.length){
    const empty=document.createElement('p');
-   empty.textContent='Nenhum bônus adquirido.';
+   empty.textContent=label==='Poderes'?'Nenhum poder adquirido.':'Nenhuma passiva adquirida.';
    group.append(empty);
   }
   for(const [id,rank] of owned){
@@ -123,7 +123,7 @@ root.ForestPause.install=function(session){
  const panel=$('forest-pause'),section=panel.querySelector('section');
  const menu=document.createElement('div');
  menu.className='expedition-pause-menu';
- $('forest-pause-title').textContent='Menu da jornada';
+ $('forest-pause-title').textContent='Jornada em pausa';
  const map=document.createElement('div');
  map.className='expedition-pause-map';
  const legend=$('forest-map-legend');
@@ -135,7 +135,7 @@ root.ForestPause.install=function(session){
  const controls=options.lastElementChild;
  controls.append($('sound-toggle'),document.querySelector('.sound-volume'),$('fullscreen'));
  const help=document.createElement('details');
- help.innerHTML='<summary>Controles</summary><p>WASD ou setas · Mover<br>Shift · Correr<br>Espaço · Dash<br>Clique ou J · Atacar<br>E · Abrir baú</p>';
+ help.innerHTML='<summary>Controles</summary><p>WASD ou setas · Mover<br>Shift · Correr<br>Espaço · Dash<br>Clique, segure o mouse ou J · Atacar<br>E · Abrir baú</p>';
  const portrait=document.createElement('img');
  portrait.className='expedition-pause-portrait';
  portrait.alt='';

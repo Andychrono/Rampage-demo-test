@@ -6,15 +6,45 @@ const powerModifiers=[
  ['quantity','quantity',0],['duration','duration',1],['projectile-speed','projectileSpeed',1],
  ['critical','critical',0],['attack-recovery','basicDelay',1]
 ];
+const equipmentFields={
+ 'def':'defense','vida':'health','vida maxima':'health','dano aa':'basicDamage',
+ 'dano direto aa':'basicDamage','dano direto do aa':'basicDamage','dano aa do arco':'basicDamage',
+ 'dano causado':'damage','dano recebido':'incoming','movimento':'movement',
+ 'coleta':'pickup','alcance de coleta':'pickup','recarga do dash':'dashCooldown',
+ 'cadencia':'attackSpeed','cadencia do aa':'basicSpeed','intervalo do aa':'basicDelay',
+ 'duracao':'duration','duracao de efeitos':'duration','dano de veneno':'poisonDamage',
+ 'regeneracao':'regen','critico':'critical','critico do aa':'basicCritical',
+ 'area do aa':'basicArea','area dos impactos do aa':'basicArea','area':'area',
+ 'velocidade de projetil':'projectileSpeed','velocidade de projetil do aa':'basicProjectileSpeed'
+};
+function equipmentStats(items){
+ const stats={};
+ for(const item of Object.values(items)){
+  for(const {key,unit,value} of root.ItemRarity142.attributes(item)){
+   const field=equipmentFields[key];
+   if(!field)continue;
+   stats[field]=(stats[field]||0)+(unit==='%'||unit==='p.p.'?value/100:value);
+  }
+ }
+ return Object.freeze(stats);
+}
+const equipmentFactor=value=>Math.max(.1,1+(value||0));
 class RunBuild {
  constructor(catalog=root.RunCardCatalog,random=Math.random){this.catalog=catalog;this.random=random;this.reset();}
- reset(){this.returnSeedSpent=false;this.powers={};this.passives={};this.level=1;this.xp=0;this.pending=0;this.totalXp=0;this.revision=0;if(this.vocation)this.seedInitial();}
+ reset(){this.equipment={};this.returnSeedSpent=false;this.powers={};this.passives={};this.level=1;this.xp=0;this.pending=0;this.totalXp=0;this.revision=0;if(this.vocation)this.seedInitial();}
  setVocation(vocation){if(vocation!==null&&!root.VocationProfiles?.all[vocation])throw Error("Vocação inválida");const previous=this.initialPower;this.vocation=vocation;this.initialPower=root.InitialPowers.ids[vocation]||null;if(previous&&previous!==this.initialPower)delete this.powers[previous];this.seedInitial();this.revision++;return this;}
  seedInitial(){this.initialPower=root.InitialPowers.ids[this.vocation]||null;if(this.initialPower&&!this.powers[this.initialPower])this.powers[this.initialPower]=1;}
  maxRank(id){return id==='quantity'?2:LIMITS.maxLevel;}
  rank(id){return Math.min(this.passives[id]||0,this.maxRank(id));}
- stats(){const n=id=>this.rank(id),base=root.VocationProfiles.get(this.vocation);return{damage:1+.15*n('damage'),attackSpeed:1+.12*n('attack-speed'),area:Math.sqrt(1+.25*n('area')),quantity:n('quantity'),duration:1+.2*n('duration'),projectileSpeed:1+.18*n('projectile-speed'),critical:.05*n('critical'),criticalMultiplier:1.75,movement:base.movement*(1+.05*n('movement')),pickupRange:48+36*n('pickup-range'),dashDistance:1+.15*n('super-dash'),dashCooldown:base.dashCooldown/(1+.15*n('dash-recovery')),basicDelay:1/(1+.10*n('attack-recovery')),maxHp:base.maxHp+20*n('health'),incoming:base.incoming/(1+.18*n('defense')),healthRegen:.45*n('health-recovery'),poisonSustain:base.poisonSustain};}
- threshold(){const n=this.level-1;return 26+12*n+2*n*n;}
+ setEquipment(items){this.equipment=equipmentStats(items);}
+ outgoingEquipmentMultiplier(source){
+  const gear=this.equipment;
+  return equipmentFactor(gear.damage)*
+   (source===this.vocation?equipmentFactor(gear.basicDamage):1)*
+   (source==='poison'?equipmentFactor(gear.poisonDamage):1);
+ }
+ stats(){const n=id=>this.rank(id),base=root.VocationProfiles.get(this.vocation),gear=this.equipment;return{damage:1+.15*n('damage'),attackSpeed:1+.12*n('attack-speed'),area:Math.sqrt(1+.40*n('area')),quantity:n('quantity'),duration:1+.2*n('duration'),projectileSpeed:1+.18*n('projectile-speed'),critical:.05*n('critical'),criticalMultiplier:1.75,movement:base.movement*(1+.05*n('movement'))*equipmentFactor(gear.movement),pickupRange:Math.max(14,68+48*n('pickup-range')+(gear.pickup||0)),dashDistance:1+.15*n('super-dash'),dashCooldown:base.dashCooldown/(1+.15*n('dash-recovery')),basicDelay:1/(1+.10*n('attack-recovery')),maxHp:Math.max(1,base.maxHp+20*n('health')+(gear.health||0)),incoming:base.incoming*equipmentFactor(gear.incoming)/(1+.18*n('defense')+.05*Math.max(0,gear.defense||0)),healthRegen:.45*n('health-recovery')+(gear.regen||0),poisonSustain:base.poisonSustain};}
+ threshold(){const n=this.level-1;return Math.round(26+10*n+1.35*n*n);}
  gainXP(amount){if(!Number.isFinite(amount)||amount<=0)return 0;this.xp+=amount;this.totalXp+=amount;let count=0;while(this.xp>=this.threshold()){this.xp-=this.threshold();this.level++;this.pending++;count++;}return count;}
  quantityBonus(id,baseCount=Infinity){return this.supports(id,'quantity')?Math.min(baseCount,this.rank('quantity')):0;}
  entry(id){return this.catalog.find(c=>c.id===id);}
@@ -25,7 +55,14 @@ class RunBuild {
  powerStats(id){
   const stats=this.stats(),compatible=this.entry(id)?.scalesWith||[];
   for(const [passive,key,neutral] of powerModifiers)if(!compatible.includes(passive))stats[key]=neutral;
-  return stats;
+   const gear=this.equipment,basic=id===this.initialPower;
+   stats.attackSpeed*=equipmentFactor(gear.attackSpeed)*equipmentFactor(basic?gear.basicSpeed:0);
+   stats.area*=equipmentFactor(gear.area)*equipmentFactor(basic?gear.basicArea:0);
+   stats.duration*=equipmentFactor(gear.duration);
+   stats.projectileSpeed*=equipmentFactor(gear.projectileSpeed)*equipmentFactor(basic?gear.basicProjectileSpeed:0);
+   stats.critical=Math.max(0,Math.min(1,stats.critical+(gear.critical||0)+(basic?gear.basicCritical||0:0)));
+   if(basic)stats.basicDelay*=equipmentFactor(gear.basicDelay);
+   return stats;
  }
  useful(card){
   return card.kind==='power'||!powerModifiers.some(([id])=>id===card.id)||

@@ -76,8 +76,23 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
   const ground=a.kind==='jump'&&a.age>=.95?a.target:b;g.save();g.fillStyle='#03100888';g.beginPath();g.ellipse(ground.x,ground.y+8,112*shadow,77*shadow,0,0,Math.PI*2);g.fill();
   if(f.padImpact){const p=f.padImpact,t=p.age;g.globalAlpha=Math.min(1,t/.05)*Math.min(1,(4-t)/1.2);g.drawImage(assets.fx[t<.12?0:t<.55?1:t<1.9?2:3],p.x-190,p.y-190,380,380);if(t<.85){const u=t/.85,r=90+80*(1-(1-u)**2),i=Math.min(3,Math.floor(u*4)),w=r*2/[.49,.72,.88,.91][i];g.globalAlpha=(1-u)*.7;g.drawImage(assets.fx[4+i],p.x-w/2,p.y-w/2,w,w);}g.globalAlpha=1;}
 
+  const campaign=f.kingEncounter?.stage==='fight';
+  const vulnerable=q.phase==='vulnerable'||f.kingEncounter?.exposed>0;
+  const hitAge=b.age-(b.damageFxAt??-Infinity),guardAge=b.age-(b.guardFxAt??-Infinity);
+  const recoil=campaign&&hitAge<.24?(1-hitAge/.24)**2:0;
   if(!hidden&&image){
    g.save();g.translate(x,y);g.rotate(rotation);
+   if(campaign&&a.kind!=='dash-charge'){
+    if(recoil){
+     g.scale(1+.10*recoil,1-.075*recoil);
+     const flash=hitAge<.065?2.3:hitAge>=.11&&hitAge<.17?1.65:1.08+recoil*.26;
+     g.filter='brightness('+flash+') saturate(1.18)';
+    }else if(vulnerable){
+     const pulse=Math.sin(b.age*9);
+     g.scale(1+.022*pulse,1-.015*pulse);
+     g.filter='brightness('+(1.13+.09*pulse)+') saturate(1.20)';
+    }else g.filter='brightness(1.08) drop-shadow(0 0 3px #a1e4dfb0)';
+   }
    if(a.kind==='dash-charge'){
     const tension=clamp(a.age/a.duration);
     g.scale(1+.14*tension,1-.2*tension);
@@ -85,7 +100,36 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
    }
    g.imageSmoothingEnabled=false;g.drawImage(image,-160,-190);g.restore();
   }
-  if(!hidden&&(q.phase==='vulnerable'||f.kingEncounter?.exposed>0)){
+  if(!hidden&&campaign){
+   g.save();
+   for(let i=0;i<5;i++){
+    const cycle=(b.age*(vulnerable?1.6:.9)+i*.2)%1;
+    const offset=Math.sin(i*2.4+b.age*1.4)*(vulnerable?53:91);
+    const px=x+offset,py=y-38-cycle*(vulnerable?92:72);
+    const size=(vulnerable?4:3)*(1-cycle*.65);
+    g.globalAlpha=Math.sin(cycle*Math.PI)*.85;
+    g.fillStyle=vulnerable?(i%2?'#fff3b7':'#eec45b'):'#b7faf1';
+    g.fillRect(Math.round(px),Math.round(py),Math.ceil(size),Math.ceil(size+1));
+   }
+   const splash=hitAge<.40,block=!splash&&!vulnerable&&guardAge<.23;
+   if(splash||block){
+    const t=splash?hitAge/.40:guardAge/.23,a=splash?b.damageFxAngle:b.guardFxAngle;
+    g.globalAlpha=(1-t)*.95;
+    for(let i=0;i<(splash?8:4);i++){
+     const direction=a+(i-(splash?3.5:1.5))*.29;
+     const distance=(splash?40:82)+t*(splash?71:35);
+     const px=x+Math.cos(direction)*distance,py=y-66+Math.sin(direction)*distance*.45-t*20;
+     g.fillStyle=splash?(i%2?'#d9ef7f':'#fff3b3'):'#d2fff6';
+     if(splash){
+      const size=(4+i%3*2)*(1-t*.65);
+      g.beginPath();g.ellipse(px,py,size,size*1.4,direction,0,Math.PI*2);g.fill();
+      g.fillStyle='#f8ffe8';g.fillRect(Math.round(px-1),Math.round(py-size*.6),2,2);
+     }else g.fillRect(Math.round(px),Math.round(py),4,4);
+    }
+   }
+   g.restore();
+  }
+  if(!hidden&&vulnerable){
    for(let i=0;i<4;i++){
     const angle=b.age*5+i*Math.PI/2,cx=x+Math.cos(angle)*64,cy=y-138+Math.sin(angle)*15;
     const size=8+Math.sin(angle)*2;

@@ -6,7 +6,7 @@ const maxStamina=100, recovery=20, drain=25, resumeAt=25;
 let levels={}, stamina=maxStamina, exhausted=false;
 const bonus=id=>buffs[id].perRank*level(levels,id);
 Object.defineProperty(session,'ghostDashUnlocked',{get:()=>level(levels,'ghost-dash')>0});
-Object.defineProperty(session,'goldPickupScale',{get:()=>1+bonus('pickup')});
+Object.defineProperty(session,'goldPickupScale',{get:()=>Math.max(14,45+(session.run.equipment.pickup||0))/45*(1+bonus('pickup'))});
 const label=document.createElement('label');
 label.className='expedition-stamina';
 label.textContent='Stamina ';
@@ -25,7 +25,7 @@ const stats=session.run.stats;
 session.run.stats=function(){
  const result=stats.call(this);
  const dashRank=Math.min(5,this.rank('dash-recovery'));
- result.dashCooldown=Math.max(4,(20-2*level(levels,'dash'))*(1-.12*dashRank));
+ result.dashCooldown=Math.max(4,(20-2*level(levels,'dash'))*(1-.12*dashRank)*(1+(this.equipment.dashCooldown||0)));
  result.movement*=1+.02*level(levels,'speed');
  result.maxHp+=bonus('health');
  result.pickupRange*=1+bonus('pickup');

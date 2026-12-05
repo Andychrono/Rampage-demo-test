@@ -20,36 +20,42 @@ function itemForInstance(uid){const row=storage.items.find(i=>i.uid===uid);retur
 function equipped(v,place){if(!canEquipSlot(v,place))return null;const id=outfits[v]?.[place];if(!canEquip(v,byId.get(id)))return null;const row=storage.items.find(i=>i.uid===instanceRefs[v]?.[place]&&i.model===id)||storage.items.find(i=>i.model===id);return row?itemForInstance(row.uid):null;}
 function prune(){
  let changed=false;
+ const used=new Set(),unresolved=[];
  for(const [v,outfit] of Object.entries(outfits)){
   const refs=instanceRefs[v];
   for(const [place,id] of Object.entries(outfit)){
    const item=byId.get(id);
-   const row=storage.items.find(i=>i.uid===refs[place]&&i.model===id)||storage.items.find(i=>i.model===id);
-   if(!canEquip(v,item)||slot(item)!==place||!row){
-    delete outfit[place];
-    changed=true;
-   }else if(refs[place]!==row.uid){
-    refs[place]=row.uid;
-    changed=true;
-   }
+   if(!canEquip(v,item)||slot(item)!==place){delete outfit[place];changed=true;continue;}
+   const row=storage.items.find(i=>i.uid===refs[place]&&i.model===id&&!used.has(i.uid));
+   if(row)used.add(row.uid);
+   else if(!refs[place])unresolved.push({outfit,refs,place,id});
+   else{delete outfit[place];changed=true;}
   }
-  for(const place of Object.keys(refs)){
-   if(outfit[place])continue;
-   delete refs[place];
-   changed=true;
+ }
+ for(const {outfit,refs,place,id} of unresolved){
+  const row=storage.items.find(i=>i.model===id&&!used.has(i.uid));
+  if(row){refs[place]=row.uid;used.add(row.uid);}else delete outfit[place];
+  changed=true;
+ }
+ for(const [v,refs] of Object.entries(instanceRefs)){
+  for(const place of Object.keys(refs||{})){
+   if(outfits[v]?.[place])continue;
+   delete refs[place];changed=true;
   }
  }
  if(changed)save();
+}
+function usedByAnother(uid,v){
+ return Object.entries(instanceRefs).some(([other,refs])=>other!==v&&Object.values(refs||{}).includes(uid));
 }
 prune();
 function save(){try{localStorage.setItem(previewKey,JSON.stringify(outfits));localStorage.setItem(refsKey,JSON.stringify(instanceRefs));}catch{$('inv-save').textContent='Não foi possível guardar a combinação.';}}
 async function artReady(){if(!artPromise)artPromise=(async()=>{if(!window.EquipmentArt123)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='src/equipment-art-v123.js';s.onload=ok;s.onerror=no;document.body.append(s);});await EquipmentArt123.readyPromise;})();return artPromise;}
 function icon(id){return '<canvas width="128" height="128" data-inv-icon="'+E(id)+'" aria-hidden="true"></canvas>';}
 function paint(host){for(const c of host.querySelectorAll('[data-inv-icon]')){const g=c.getContext('2d');g.clearRect(0,0,128,128);EquipmentArt123.draw(g,c.dataset.invIcon,64,64,128);}}
-const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const aliases={'def':'Defesa','vida':'Vida máxima','vida maxima':'Vida máxima','dano aa':'Dano do ataque básico','dano direto aa':'Dano do ataque básico','dano direto do aa':'Dano do ataque básico','area do aa':'Área do ataque básico','area dos impactos do aa':'Área do ataque básico','cadencia do aa':'Cadência do ataque básico','duracao de efeitos':'Duração de efeitos','duracao':'Duração de efeitos'};
-function totals(outfit){const result={},contributions=[];for(const [place,value]of Object.entries(outfit)){const item=typeof value==='object'?value:(equipped(vocation,place)?.id===value?equipped(vocation,place):byId.get(value));const id=item?.id;if(!item)continue;for(const raw of [item.atributos,item.limite])for(const part of raw.split(';')){const match=part.trim().replace(/−/g,'-').match(/^(.+?)\s+([+-]?\d+(?:[.,]\d+)?)\s*(%|p\.p\.|PV\/s|inimigo)?$/i);if(!match)continue;const norm=normalize(match[1]),name=aliases[norm]||match[1].trim().replace(/^./,c=>c.toUpperCase()),unit=match[3]||(/^vida/.test(norm)?'PV':norm==='def'?'pontos':''),key=name+'|'+unit,value=Number(match[2].replace(',','.'));result[key]??={name,unit,value:0};result[key].value+=value;contributions.push({id,name,unit,value});}}return{rows:Object.values(result).map(r=>({...r,value:Math.round(r.value*1000)/1000})),contributions};}
-const modal=document.createElement('div');modal.id='camp-inventory';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','inv-title');modal.innerHTML=`<section class="shop-box inventory-box"><header class="shop-header"><div class="shop-title-wrap"><h2 id="inv-title" class="shop-title">INVENTÁRIO</h2><div class="shop-subtext">EQUIPAMENTOS E ATRIBUTOS DO AVENTUREIRO</div></div><button id="inv-close" class="btn-close-shop">✕ VOLTAR AO ACAMPAMENTO</button></header><div class="inventory-room"><figure class="inventory-scene"><img src="art/ui/inventory-v131/armory.png" alt="Arsenal do acampamento com armaduras, armas e equipamentos"><figcaption><strong>ARSENAL DO ACAMPAMENTO</strong><span>Prepare seu equipamento antes da jornada.</span></figcaption></figure><section class="inventory-desk"><div class="inventory-top"><label>VOCAÇÃO <select id="inv-vocation">${Object.entries(vocNames).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')}</select></label></div><div class="inventory-equipment"><div id="inv-slots" class="inventory-slots" aria-label="Espaços de equipamento"></div><section id="inv-detail" class="inventory-detail"></section></div><section class="inventory-stats" id="inv-attributes" popover aria-label="Atributos dos itens"><header><h3>Atributos dos itens</h3><span id="inv-equipped-count"></span></header><div id="inv-totals" aria-live="polite"></div><p id="inv-sets"></p></section><p id="inv-save" class="inventory-note">Os atributos dos equipamentos ainda não se aplicam em combate.</p><section id="inv-picker" class="inventory-picker" hidden><header><h3>MOCHILA</h3></header><div class="inventory-satchel"><div class="backpack-open-art" aria-hidden="true"></div><div id="inv-candidates"></div></div><nav class="inventory-pages"><button id="inv-prev" class="btn-close-shop">ANTERIOR</button><span id="inv-page"></span><button id="inv-next" class="btn-close-shop">PRÓXIMA</button></nav></section></section></div></section>`;document.body.append(modal);
+const aliases={'def':'Defesa','vida':'Vida máxima','vida maxima':'Vida máxima','dano aa':'Dano do ataque básico','dano aa do arco':'Dano do ataque básico','coleta':'Alcance de coleta','dano direto aa':'Dano do ataque básico','dano direto do aa':'Dano do ataque básico','area do aa':'Área do ataque básico','area dos impactos do aa':'Área do ataque básico','cadencia do aa':'Cadência do ataque básico','duracao de efeitos':'Duração de efeitos','duracao':'Duração de efeitos'};
+function totals(outfit){const result={},contributions=[];for(const [place,value]of Object.entries(outfit)){const item=typeof value==='object'?value:(equipped(vocation,place)?.id===value?equipped(vocation,place):byId.get(value));const id=item?.id;if(!item)continue;for(const {label,key:norm,unit:rawUnit,value} of ItemRarity142.attributes(item)){const name=aliases[norm]||label.replace(/^./,c=>c.toUpperCase()),unit=rawUnit||(/^vida/.test(norm)?'PV':norm==='def'?'pontos':''),key=name+'|'+unit;result[key]??={name,unit,value:0};result[key].value+=value;contributions.push({id,name,unit,value});}}return{rows:Object.values(result).map(r=>({...r,value:Math.round(r.value*1000)/1000})),contributions};}
+const modal=document.createElement('div');modal.id='camp-inventory';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','inv-title');modal.innerHTML=`<section class="shop-box inventory-box"><header class="shop-header"><div class="shop-title-wrap"><h2 id="inv-title" class="shop-title">INVENTÁRIO</h2><div class="shop-subtext">EQUIPAMENTOS E ATRIBUTOS DO AVENTUREIRO</div></div><button id="inv-close" class="btn-close-shop">✕ VOLTAR AO ACAMPAMENTO</button></header><div class="inventory-room"><figure class="inventory-scene"><img src="art/ui/inventory-v131/armory.png" alt="Arsenal do acampamento com armaduras, armas e equipamentos"><figcaption><strong>ARSENAL DO ACAMPAMENTO</strong><span>Prepare seu equipamento antes da jornada.</span></figcaption></figure><section class="inventory-desk"><div class="inventory-top"><label>VOCAÇÃO <select id="inv-vocation">${Object.entries(vocNames).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')}</select></label></div><div class="inventory-equipment"><div id="inv-slots" class="inventory-slots" aria-label="Espaços de equipamento"></div><section id="inv-detail" class="inventory-detail"></section></div><section class="inventory-stats" id="inv-attributes" popover aria-label="Atributos dos itens"><header><h3>Atributos dos itens</h3><span id="inv-equipped-count"></span></header><div id="inv-totals" aria-live="polite"></div><p id="inv-sets"></p></section><p id="inv-save" class="inventory-note">Os atributos dos equipamentos são aplicados na próxima expedição de Sobrevivência.</p><section id="inv-picker" class="inventory-picker" hidden><header><h3>MOCHILA</h3></header><div class="inventory-satchel"><div class="backpack-open-art" aria-hidden="true"></div><div id="inv-candidates"></div></div><nav class="inventory-pages"><button id="inv-prev" class="btn-close-shop">ANTERIOR</button><span id="inv-page"></span><button id="inv-next" class="btn-close-shop">PRÓXIMA</button></nav></section></section></div></section>`;document.body.append(modal);
 window.CampPixelArt?.attach(modal.querySelector('.inventory-scene > img'));
 const equipment=modal.querySelector('.inventory-equipment');
 equipment.append($('inv-picker'));
@@ -142,10 +148,10 @@ const slotIcons={
 };
 function render(){prune();const outfit=outfits[vocation];$('inv-slots').innerHTML=Object.entries(slots).filter(([place])=>canEquipSlot(vocation,place)).map(([s,n])=>'<button class="inventory-slot inv-'+s+'" data-inv-slot="'+s+'"'+(outfit[s]?ItemRarityAura144.attributes(equipped(vocation,s)):'')+' aria-pressed="'+(s===activeSlot)+'" title="'+E(n+(outfit[s]?' · '+byId.get(outfit[s]).nome:''))+'"><span>'+n+'</span>'+(outfit[s]?icon(outfit[s]):'<span class="inventory-slot-ghost" aria-hidden="true">'+icon(slotIcons[s])+'</span>')+'</button>').join('');paint($('inv-slots'));for(const b of $('inv-slots').querySelectorAll('[data-inv-slot]')){b.onclick=()=>{activeSlot=b.dataset.invSlot;selected=outfit[activeSlot]||null;candidateUid=null;render();$('inv-slots').querySelector('[aria-pressed=true]').focus({preventScroll:true});};b.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-inventory-model'))e.preventDefault();};b.ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('application/x-inventory-model');if(byId.has(id)&&slot(byId.get(id))===b.dataset.invSlot){equip(id,e.dataTransfer.getData('application/x-inventory-uid'));}};}
 const sum=totals(outfit),count=Object.keys(outfit).length;$('inv-equipped-count').textContent=count+' / '+(vocation==='archer'?7:6)+' espaços';$('inv-totals').innerHTML=sum.rows.length?sum.rows.map(r=>'<div class="inventory-stat"><span>'+E(r.name)+'</span><strong class="'+(r.value<0?'negative':'')+'">'+(r.value>0&&r.name!=='Defesa'?'+':'')+r.value.toLocaleString('pt-BR')+(r.unit==='%'?'%':r.unit==='pontos'&&Math.abs(r.value)===1?' ponto':r.unit?' '+r.unit:'')+'</strong></div>').join(''):'<p>Nenhum bônus de equipamento.</p>';const sets={};for(const id of Object.values(outfit)){const set=byId.get(id)?.conjunto;if(set)sets[set]=(sets[set]||0)+1;}$('inv-sets').textContent=Object.entries(sets).map(([set,n])=>set+' · '+n+'/4 peças').join(' • ');renderCandidates();}
-function equip(id,uid){const item=byId.get(id),row=storage.items.find(i=>i.model===id&&(!uid||i.uid===uid));if(!row||!canEquip(vocation,item))return;activeSlot=slot(item);outfits[vocation][activeSlot]=id;instanceRefs[vocation][activeSlot]=row.uid;save();candidateUid=null;render();$('inv-slots').querySelector('[data-inv-slot="'+activeSlot+'"]').focus();}
+function equip(id,uid){const item=byId.get(id),row=storage.items.find(i=>i.model===id&&(!uid||i.uid===uid)&&!usedByAnother(i.uid,vocation));if(!row||!canEquip(vocation,item))return;activeSlot=slot(item);outfits[vocation][activeSlot]=id;instanceRefs[vocation][activeSlot]=row.uid;save();candidateUid=null;render();$('inv-slots').querySelector('[data-inv-slot="'+activeSlot+'"]').focus();}
 function renderCandidates(){
  const equippedUids=new Set(Object.keys(outfits[vocation]).map(place=>instanceRefs[vocation][place]));
- const list=storage.items.filter(row=>!equippedUids.has(row.uid)).map(row=>({...itemForInstance(row.uid),uid:row.uid}));
+ const list=storage.items.filter(row=>!equippedUids.has(row.uid)&&!usedByAnother(row.uid,vocation)).map(row=>({...itemForInstance(row.uid),uid:row.uid}));
  page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(list.length/12)-1)));const visibleItems=list.slice(page*12,page*12+12);
 $('inv-candidates').innerHTML=Array.from({length:12},(_,index)=>{
  const item=visibleItems[index];
@@ -188,6 +194,7 @@ function renderCandidatePreview(){
   (item.conjunto?'<p>Conjunto · '+E(item.conjunto)+'</p>':'')+
   '</div><div class="inventory-compare">'+
   (item.afinidade?'<p class="inventory-item-description">'+E(item.afinidade)+'</p>':'')+
+  (item.id==='medalhao-do-rei-gelatinoso'&&item.poder_exclusivo?'<p>'+E(item.poder_exclusivo)+'</p>':'')+
   (compatible
    ?'<h4>'+(remove?'Ao desequipar':'Ao equipar')+'</h4>'+
     (diffs.length?'<ul>'+diffs.join('')+'</ul>':'<p>Sem alteração nos atributos.</p>')
@@ -284,6 +291,16 @@ for(const [panel,id,label] of [[anvil,'anvil','FRAGMENTAR'],[forge,'forge','FORJ
    <div class="backpack-open-art" aria-hidden="true"></div>
    <div id="${id}-pockets" class="workbench-pockets" aria-label="Mochila"></div>
   </div>
+  ${id==='forge'?`<div class="workbench-pages">
+   <button type="button" id="forge-recipes-open" class="btn-close-shop">Receitas da Forja</button>
+   <label id="forge-vocation-label" hidden>Vocação da arma <select id="forge-vocation"></select></label>
+  </div>
+  <dialog id="forge-recipes" aria-labelledby="forge-recipes-title" style="max-width:min(42rem,90vw);max-height:80vh;background:#211810;color:#ffe0a1;border:1px solid #bd8d48;border-radius:8px;padding:1.25rem">
+   <form method="dialog"><button class="btn-close-shop">Fechar</button></form>
+   <h2 id="forge-recipes-title">Receitas da Forja</h2>
+   <p>Use 3 fragmentos do mesmo tipo e raridade. A peça sorteada mantém a raridade dos fragmentos. A Forja prioriza modelos que você ainda não possui nessa raridade.</p>
+   <dl id="forge-recipes-list"></dl>
+  </dialog>`:''}
   <footer class="workbench-footer">
    <nav id="${id}-pages" class="workbench-pages" aria-label="Páginas da mochila">
     <button type="button" class="btn-close-shop" aria-label="Página anterior">‹</button>
@@ -344,6 +361,31 @@ function showWorkshop(id){
  if(active)portraitFrame.dataset.workbench=id;else delete portraitFrame.dataset.workbench;
 }
 const forgeModel=GustavEconomy142.model;
+const forgeVocation=$('forge-vocation'),recipesDialog=$('forge-recipes');
+for(const id of forgeModel.forgeVocations)forgeVocation.add(new Option(vocNames[id],id));
+forgeVocation.value=AdventureJournal.state.vocation;
+if(!forgeVocation.value)forgeVocation.selectedIndex=0;
+$('forge-recipes-open').onclick=()=>{
+ const list=$('forge-recipes-list');
+ list.replaceChildren();
+ for(const category of forgeModel.fragmentCategories){
+  const title=document.createElement('dt'),description=document.createElement('dd');
+  title.textContent=fragmentName(category);
+  title.style.fontWeight='bold';
+  description.style.margin='0.25rem 0 0.8rem';
+  if(category==='weapon'){
+   for(const id of forgeModel.forgeVocations){
+    const row=document.createElement('div');
+    row.textContent=vocNames[id]+' · '+forgeModel.forgeCandidates(category,id).map(item=>item.nome).join(', ');
+    description.append(row);
+   }
+  }else description.textContent=forgeModel.forgeCandidates(category).map(item=>item.nome).join(', ');
+  list.append(title,description);
+ }
+ recipesDialog.showModal();
+};
+recipesDialog.addEventListener('cancel',event=>event.stopPropagation());
+recipesDialog.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
 const fragmentArt={
  chest:'art/ui/gustav-fragments-v255/chest.webp',weapon:'art/ui/gustav-fragments-v255/weapon.webp',
  legs:'art/ui/gustav-fragments-v255/legs.webp',boots:'art/ui/gustav-fragments-v255/boots.webp',
@@ -453,8 +495,10 @@ function renderForge(){
   socket.innerHTML=occupied?'<img src="'+fragmentArt[placedRecipe.category]+'" alt="">':'<span>+</span>';
   socket.setAttribute('aria-disabled',String(forgeBusy||!occupied));
  }
+ $('forge-vocation-label').hidden=placedRecipe?.category!=='weapon';
+ forgeVocation.disabled=forgeBusy;
  $('forge-break').disabled=forgeBusy||!inventoryUnlocked()||!onAnvil;
- $('forge-craft').disabled=forgeBusy||!inventoryUnlocked()||!placedRecipe?.slots.every(Boolean)||storage.items.length>=forgeModel.capacity;
+ $('forge-craft').disabled=forgeBusy||!inventoryUnlocked()||!placedRecipe?.slots.every(Boolean);
  if(!anvil.hidden)renderWorkshopBag('anvil',equipment.filter(row=>row.uid!==placedItem));
  if(!forge.hidden)renderWorkshopBag('forge',stacks.map(row=>row.key===placedRecipe?.key?{...row,quantity:row.quantity-placedRecipe.slots.filter(Boolean).length}:row).filter(row=>row.quantity>0));
 }
@@ -474,11 +518,11 @@ async function forgeAction(method,...args){
  finally{forgeBusy=false;refreshForgeItems();}
 }
 $('forge-break').onclick=()=>forgeAction('fragment',placedItem);
-$('forge-craft').onclick=()=>{if(placedRecipe?.slots.every(Boolean))forgeAction('forge',placedRecipe.category,placedRecipe.rarity);};
+$('forge-craft').onclick=()=>{if(placedRecipe?.slots.every(Boolean))forgeAction('forge',placedRecipe.category,placedRecipe.rarity,placedRecipe.category==='weapon'?forgeVocation.value:'');};
 function station(id){showWorkshop(id);bag.hidden=id!=='bag';anvil.hidden=id!=='anvil';forge.hidden=id!=='forge';for(const b of nav.children){const active=b.id==='gustav-tab-'+id;b.setAttribute('aria-selected',String(active));b.setAttribute('aria-pressed',String(active));}if(id==='bag')renderBag();else refreshForgeItems();}
 nav.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...nav.children],index=e.key==='Home'?0:e.key==='End'?tabs.length-1:(tabs.indexOf(document.activeElement)+(e.key==='ArrowLeft'?tabs.length-1:1))%tabs.length;tabs[index].click();tabs[index].focus();};$('gustav-tab-bag').onclick=()=>station('bag');$('gustav-tab-forge').onclick=()=>station('forge');$('gustav-tab-anvil').onclick=()=>station('anvil');
 const bagPages=document.createElement('nav');bagPages.className='bag-pages';bagPages.innerHTML='<button id="bag-prev" class="btn-close-shop">ANTERIOR</button><span id="bag-page"></span><button id="bag-next" class="btn-close-shop">PRÓXIMA</button>';$('backpack-interior').append(bagPages);$('bag-prev').onclick=()=>{bagPage=Math.max(0,bagPage-1);renderBag();};$('bag-next').onclick=()=>{bagPage=Math.min(Math.ceil((storage.items.length+forgeModel.fragmentStacks(storage.materials).length)/12)-1,bagPage+1);renderBag();};
-function renderBag(){const contents=[...storage.items,...forgeModel.fragmentStacks(storage.materials).map(fragment=>({...fragment,uid:fragment.key}))];const firstPageFull=contents.length>=12;bagPages.hidden=!firstPageFull;if(!firstPageFull)bagPage=0;if(!contents.some(i=>i.uid===bagSelection))bagSelection=null;$('bag-prev').disabled=bagPage===0;const pageCount=Math.max(1,Math.ceil(contents.length/12));bagPage=Math.min(bagPage,pageCount-1);$('bag-next').disabled=bagPage>=pageCount-1;$('bag-page').textContent=(bagPage+1)+' / '+pageCount;$('bag-occupancy-val').textContent=storage.items.length;$('bag-total-val').textContent='24';$('backpack-grid-container').innerHTML=Array.from({length:12},(_,cell)=>{const index=bagPage*12+cell,row=contents[index];if(row?.key){const rank=ItemRarity142.get(row.rarity);return '<button type="button" class="backpack-slot fragment-pocket" data-bag-uid="'+E(row.key)+'" data-fragment-key="'+E(row.key)+'" data-rarity="'+rank.id+'" style="--item-rarity:'+rank.color+'" aria-pressed="'+(bagSelection===row.key)+'" title="'+E(fragmentName(row.category)+' · '+rank.name)+'"><img src="'+fragmentArt[row.category]+'" alt="'+E(fragmentName(row.category))+'"><strong>'+row.quantity+'</strong></button>';}return '<button class="backpack-slot '+(!row?'empty':row.uid===bagSelection?'selected':'')+'" data-rarity="'+(row?ItemRarity142.get(row.rarity).id:'')+'" style="--item-rarity:'+(row?ItemRarity142.get(row.rarity).color:'transparent')+';--rarity-rgb:'+(row?ItemRarity142.get(row.rarity).color.match(/[a-f\d]{2}/gi).map(v=>parseInt(v,16)).join(','):'0,0,0')+'" aria-pressed="'+!!(row&&row.uid===bagSelection)+'" data-bag-uid="'+E(row?.uid||'')+'" title="'+(row?E(byId.get(row.model).nome)+' · '+ItemRarity142.get(row.rarity).name:'Espaço vazio')+'" data-bag-index="'+index+'" aria-label="'+(row?E(byId.get(row.model).nome):'Espaço vazio '+(index+1))+'">'+(row?icon(row.model)+'<i class="bag-rarity-mark" title="'+ItemRarity142.get(row.rarity).name+'"></i>':'<span>◇</span>')+'</button>';}).join('');if(window.EquipmentArt123?.ready)paint($('backpack-grid-container'));$('item-inspect-panel').replaceChildren();}
+function renderBag(){const contents=[...storage.items,...forgeModel.fragmentStacks(storage.materials).map(fragment=>({...fragment,uid:fragment.key}))];const firstPageFull=contents.length>=12;bagPages.hidden=!firstPageFull;if(!firstPageFull)bagPage=0;if(!contents.some(i=>i.uid===bagSelection))bagSelection=null;const pageCount=Math.max(1,Math.ceil(contents.length/12));bagPage=Math.min(bagPage,pageCount-1);$('bag-prev').disabled=bagPage===0;$('bag-next').disabled=bagPage>=pageCount-1;$('bag-page').textContent=(bagPage+1)+' / '+pageCount;$('bag-occupancy-val').textContent=storage.items.length;$('bag-total-val').textContent='∞';$('backpack-grid-container').innerHTML=Array.from({length:12},(_,cell)=>{const index=bagPage*12+cell,row=contents[index];if(row?.key){const rank=ItemRarity142.get(row.rarity);return '<button type="button" class="backpack-slot fragment-pocket" data-bag-uid="'+E(row.key)+'" data-fragment-key="'+E(row.key)+'" data-rarity="'+rank.id+'" style="--item-rarity:'+rank.color+'" aria-pressed="'+(bagSelection===row.key)+'" title="'+E(fragmentName(row.category)+' · '+rank.name)+'"><img src="'+fragmentArt[row.category]+'" alt="'+E(fragmentName(row.category))+'"><strong>'+row.quantity+'</strong></button>';}return '<button class="backpack-slot '+(!row?'empty':row.uid===bagSelection?'selected':'')+'" data-rarity="'+(row?ItemRarity142.get(row.rarity).id:'')+'" style="--item-rarity:'+(row?ItemRarity142.get(row.rarity).color:'transparent')+';--rarity-rgb:'+(row?ItemRarity142.get(row.rarity).color.match(/[a-f\d]{2}/gi).map(v=>parseInt(v,16)).join(','):'0,0,0')+'" aria-pressed="'+!!(row&&row.uid===bagSelection)+'" data-bag-uid="'+E(row?.uid||'')+'" title="'+(row?E(byId.get(row.model).nome)+' · '+ItemRarity142.get(row.rarity).name:'Espaço vazio')+'" data-bag-index="'+index+'" aria-label="'+(row?E(byId.get(row.model).nome):'Espaço vazio '+(index+1))+'">'+(row?icon(row.model)+'<i class="bag-rarity-mark" title="'+ItemRarity142.get(row.rarity).name+'"></i>':'<span>◇</span>')+'</button>';}).join('');if(window.EquipmentArt123?.ready)paint($('backpack-grid-container'));$('item-inspect-panel').replaceChildren();}
 $('backpack-grid-container').addEventListener('click',e=>{const button=e.target.closest('[data-bag-uid]');if(!button?.dataset.bagUid)return;bagSelection=button.dataset.bagUid;for(const b of $('backpack-grid-container').children){const selected=b.dataset.bagUid===bagSelection;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));}});
 document.querySelector('#shop-modal .backpack-title').textContent='MOCHILA';$('backpack-open').querySelector('span').textContent='ABRIR MOCHILA';document.querySelector('.backpack-interior-label').textContent='EQUIPAMENTOS E PERTENCES';$('backpack-close').textContent='FECHAR MOCHILA';window.openShopModal=()=>{Camp125.enterMerchant();station('bag');};$('backpack-open').onclick=()=>{$('backpack-interior').hidden=false;$('backpack-open').hidden=true;renderBag();};$('backpack-close').onclick=()=>{$('backpack-interior').hidden=true;$('backpack-open').hidden=false;};
 function refreshStorage(){try{const v=JSON.parse(localStorage.getItem(storageKey)||'null');if(v?.version===1)storage={...v,items:v.items||[],materials:v.materials||{}};}catch{}prune();renderBag();if(!forge.hidden||!anvil.hidden)refreshForgeItems();if(!modal.hidden&&window.EquipmentArt123?.ready){render();}}

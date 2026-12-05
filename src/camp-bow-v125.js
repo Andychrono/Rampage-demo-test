@@ -1,5 +1,5 @@
 (async()=>{'use strict';
-const $=id=>document.getElementById(id),J=AdventureJournal,E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),data=await(await fetch('src/camp-data-v124.json?v=147')).json();
+const $=id=>document.getElementById(id),J=AdventureJournal,E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),data=await(await fetch('src/camp-data-v124.json?v=272')).json();
 const ids=['knight','sorcerer','druid','archer'],power={knight:'Slash',archer:'Flecha Perfurante',sorcerer:'Faísca Arcana',druid:'Esporos Venenosos'},weapons={knight:'ESPADA',archer:'ARCO',sorcerer:'WAND',druid:'ROD'};
 let selected=J.state.vocation,catalogReady=false;
 const cache=new Map();function load(src){if(!cache.has(src))cache.set(src,new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(src));im.src=src;}));return cache.get(src);}
