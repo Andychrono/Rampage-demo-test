@@ -295,11 +295,16 @@ for(const [panel,id,label] of [[anvil,'anvil','FRAGMENTAR'],[forge,'forge','FORJ
    <button type="button" id="forge-recipes-open" class="btn-close-shop">Receitas da Forja</button>
    <label id="forge-vocation-label" hidden>Vocação da arma <select id="forge-vocation"></select></label>
   </div>
-  <dialog id="forge-recipes" aria-labelledby="forge-recipes-title" style="max-width:min(42rem,90vw);max-height:80vh;background:#211810;color:#ffe0a1;border:1px solid #bd8d48;border-radius:8px;padding:1.25rem">
-   <form method="dialog"><button class="btn-close-shop">Fechar</button></form>
-   <h2 id="forge-recipes-title">Receitas da Forja</h2>
-   <p>Use 3 fragmentos do mesmo tipo e raridade. A peça sorteada mantém a raridade dos fragmentos. A Forja prioriza modelos que você ainda não possui nessa raridade.</p>
-   <dl id="forge-recipes-list"></dl>
+  <dialog id="forge-recipes" aria-labelledby="forge-recipes-title">
+   <header class="forge-recipes-header">
+    <h2 id="forge-recipes-title">Receitas da Forja</h2>
+    <form method="dialog"><button class="btn-close-shop" autofocus>Fechar</button></form>
+    <p>Use 3 fragmentos do mesmo tipo e raridade. A peça sorteada mantém a raridade dos fragmentos. A Forja prioriza modelos que você ainda não possui nessa raridade.</p>
+   </header>
+   <div class="forge-recipes-body">
+    <div id="forge-recipes-list"></div>
+    <aside id="forge-recipe-details" aria-live="polite" aria-atomic="true"></aside>
+   </div>
   </dialog>`:''}
   <footer class="workbench-footer">
    <nav id="${id}-pages" class="workbench-pages" aria-label="Páginas da mochila">
@@ -365,24 +370,44 @@ const forgeVocation=$('forge-vocation'),recipesDialog=$('forge-recipes');
 for(const id of forgeModel.forgeVocations)forgeVocation.add(new Option(vocNames[id],id));
 forgeVocation.value=AdventureJournal.state.vocation;
 if(!forgeVocation.value)forgeVocation.selectedIndex=0;
+function showRecipeItem(button){
+ const details=$('forge-recipe-details');
+ const previous=recipeList.querySelector('.forge-recipe-item[aria-pressed="true"]');
+ if(previous===button)return;
+ previous?.setAttribute('aria-pressed','false');
+ button.setAttribute('aria-pressed','true');
+ const model=byId.get(button.dataset.recipeModel);
+ const rarity=placedRecipe?.category===slot(model)?placedRecipe.rarity:'common';
+ const item=ItemRarity142.resolve(model,{rarity});
+ details.innerHTML=`<div class="forge-recipe-preview">${icon(item.id)}</div>
+  <h3>${E(item.nome)}</h3>
+  <p><span style="color:${item.rarityColor}">${E(item.rarityName)}</span> · ${E(vocNames[item.vocacao?.toLowerCase()]||item.vocacao||'Todas as vocações')}</p>
+  ${statList(item.atributos)}${statList(item.limite?.replace(/\.$/,''),'inventory-penalty')}`;
+ if(window.EquipmentArt123?.ready)paint(details);
+}
+function recipeRow(category,vocation){
+ const pieces=forgeModel.forgeCandidates(category,vocation);
+ if(!pieces.length)return '';
+ const buttons=pieces.map(item=>`<button type="button" class="forge-recipe-item" data-recipe-model="${E(item.id)}"
+  aria-label="${E(item.nome)}" aria-controls="forge-recipe-details" aria-pressed="false">${icon(item.id)}</button>`).join('');
+ const items=`<div class="forge-recipe-items">${buttons}</div>`;
+ return vocation?`<div><h4>${E(vocNames[vocation])}</h4>${items}</div>`:items;
+}
+const recipeList=$('forge-recipes-list');
 $('forge-recipes-open').onclick=()=>{
- const list=$('forge-recipes-list');
- list.replaceChildren();
- for(const category of forgeModel.fragmentCategories){
-  const title=document.createElement('dt'),description=document.createElement('dd');
-  title.textContent=fragmentName(category);
-  title.style.fontWeight='bold';
-  description.style.margin='0.25rem 0 0.8rem';
-  if(category==='weapon'){
-   for(const id of forgeModel.forgeVocations){
-    const row=document.createElement('div');
-    row.textContent=vocNames[id]+' · '+forgeModel.forgeCandidates(category,id).map(item=>item.nome).join(', ');
-    description.append(row);
-   }
-  }else description.textContent=forgeModel.forgeCandidates(category).map(item=>item.nome).join(', ');
-  list.append(title,description);
+ recipeList.innerHTML=forgeModel.fragmentCategories.map(category=>`<section class="forge-recipe-group">
+  <h3><img src="${fragmentArt[category]}" alt="">${E(fragmentName(category))}</h3>
+  ${category==='weapon'?'<div class="forge-recipe-vocations">'+forgeModel.forgeVocations.map(vocation=>recipeRow(category,vocation)).join('')+'</div>':recipeRow(category)}
+ </section>`).join('');
+ for(const button of recipeList.querySelectorAll('.forge-recipe-item')){
+  button.onpointerenter=()=>showRecipeItem(button);
+  button.onfocus=()=>showRecipeItem(button);
+  button.onclick=()=>showRecipeItem(button);
  }
+ $('forge-recipe-details').innerHTML='<p class="forge-recipe-hint">Passe o mouse sobre um equipamento para ver seus atributos.</p>';
  recipesDialog.showModal();
+ recipeList.scrollTop=0;
+ artReady().then(()=>paint(recipesDialog)).catch(console.error);
 };
 recipesDialog.addEventListener('cancel',event=>event.stopPropagation());
 recipesDialog.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});

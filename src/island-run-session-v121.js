@@ -38,16 +38,29 @@ class IslandRunSession{
  openLibrary(){if(!this.training||!this.ctx||!['playing','library'].includes(this.phase))return false;this.active=false;this.phase='library';this.ctx.clearInput();this.ui.renderLibrary();return true;}
  clearLibrary(){if(!this.training||this.phase!=='library')return;this.run.reset();this.initialBursts=[];this.powers.reset();this.ctx.world.clear();this.ctx.player.attackTime=null;this.hp=this.run.stats().maxHp;this.attackCooldown=0;this.poisonSustainActive=false;this.ui.renderLibrary();}
  closeLibrary(){if(this.phase!=='library')return;this.ui.hide();this.phase='playing';this.active=true;this.ctx.clearInput();$('stage').focus();}
- beginAttack(){if(!this.active||this.phase==='king-treasure'||this.attackCooldown>1e-8||!this.run.powers[this.run.initialPower])return false;const st=this.run.powerStats(this.run.initialPower);this.attackCooldown=config.attackIntervals[this.ctx.player.vocation]*this.initialWeapon.delay*st.basicDelay/st.attackSpeed;return true;}
+ basicAttackTiming(weapon=this.initialWeapon,stats=this.run.powerStats(this.run.initialPower)){
+  const animation=VocationAttackFX.settings[this.ctx.player.vocation];
+  const baseInterval=this.profile.basicInterval*weapon.delay*stats.basicDelay/stats.attackSpeed;
+  const animationSpeed=Math.max(stats.attackSpeed,animation.duration/baseInterval);
+  const count=Math.min(8,weapon.count+this.run.quantityBonus(weapon.id,weapon.count));
+  const spacing=.11/stats.attackSpeed;
+  const volleyEnd=animation.release/animationSpeed+(count-1)*spacing+.14/stats.attackSpeed;
+  return {interval:count>1?Math.max(baseInterval,volleyEnd):baseInterval,animationSpeed,count,spacing};
+ }
+ beginAttack(){
+  if(!this.active||this.phase==='king-treasure'||this.attackCooldown>1e-8||!this.run.powers[this.run.initialPower])return false;
+  this.attackCooldown=this.basicAttackTiming().interval;
+  return true;
+ }
  canDash(intent){return this.active&&!(this.forest?.hazardRoot>0)&&Math.hypot(intent.dx,intent.dy)>0;}
  onDash(){this.powers.startVenomDash();const stats=this.run.stats();this.ctx.dash.distanceScale=stats.dashDistance;if(this.ghostDashUnlocked)this.prepareGhostDash();this.ctx.dash.cooldown=stats.dashCooldown;root.GameAudio?.play('dash',{volume:.65,cooldown:.25});}
  motion(intent){return this.forest?.hazardRoot>0?{dx:0,dy:0,mode:'idle'}:intent;}
  get profile(){return VocationProfiles.get(this.ctx?.player.vocation||this.run.vocation);}
  get initialWeapon(){return root.InitialPowers.profile(this.run,this.ctx?.player.vocation||this.run.vocation);}
- get attackSpeed(){const st=this.run.powerStats(this.run.initialPower);return st.attackSpeed*Math.max(1,VocationAttackFX.settings[this.ctx.player.vocation].duration/(this.profile.basicInterval*this.initialWeapon.delay*st.basicDelay));}
+ get attackSpeed(){return this.basicAttackTiming().animationSpeed;}
  get movementScale(){return this.run.stats().movement*(this.slimeCombat.playerSlow||1)*(this.forest?.movementFactor?.(...this.ctx.bodyCenter())||1);}
  get areaScale(){return 1.15*this.run.powerStats(this.run.initialPower).area*this.initialWeapon.area;}
- prepareAttack(shot){const s={...this.run.powerStats(this.run.initialPower),area:this.areaScale},w=this.initialWeapon;shot.initialPower=w.id;shot.initialStats=w;shot.initialHitIds=new Set();shot.initialPierce=w.pierce;shot.bodyAtCast=[...this.ctx.bodyCenter()];shot.initialCount=Math.min(8,w.count+this.run.quantityBonus(w.id,w.count));shot.speedScale=s.projectileSpeed*w.speed;shot.life=1.4/s.projectileSpeed;shot.screenBounded=shot.vocation!=='knight';shot.areaScale=s.area;if(shot.vocation==='knight'){const c=this.ctx.bodyCenter(),scale=p=>[c[0]+(p[0]-c[0])*s.area,c[1]+(p[1]-c[1])*s.area];shot.cutPath=shot.cutPath.map(scale);shot.finish=scale(shot.finish);shot.spot=scale(shot.spot);shot.trail=shot.trail.map(p=>({...p,point:scale(p.point)}));shot.visualSize=shot.size*s.area;}return shot;}
+ prepareAttack(shot){const s={...this.run.powerStats(this.run.initialPower),area:this.areaScale},w=this.initialWeapon;shot.initialPower=w.id;shot.initialStats=w;shot.initialHitIds=new Set();shot.initialPierce=w.pierce;shot.bodyAtCast=[...this.ctx.bodyCenter()];const timing=this.basicAttackTiming(w,s);shot.initialCount=timing.count;shot.initialSpacing=timing.spacing;shot.speedScale=s.projectileSpeed*w.speed;shot.life=1.4/s.projectileSpeed;shot.screenBounded=shot.vocation!=='knight';shot.areaScale=s.area;if(shot.vocation==='knight'){const c=this.ctx.bodyCenter(),scale=p=>[c[0]+(p[0]-c[0])*s.area,c[1]+(p[1]-c[1])*s.area];shot.cutPath=shot.cutPath.map(scale);shot.finish=scale(shot.finish);shot.spot=scale(shot.spot);shot.trail=shot.trail.map(p=>({...p,point:scale(p.point)}));shot.visualSize=shot.size*s.area;}return shot;}
  follow(){if(!this.ctx)return;const p=this.ctx.player;this.camera.x=clamp(p.x-this.viewport.width/2,0,this.terrain.width-this.viewport.width);this.camera.y=clamp(p.y-this.viewport.height/2,0,this.terrain.height-this.viewport.height);}
  projectMove(x,y,dx,dy){const p={x,y};this.terrain.move(p,dx,dy);return p;}
  prepareGhostDash(){
@@ -140,17 +153,17 @@ class IslandRunSession{
  damage(enemy,amount,source,origin,knockback=10,critical=false){if(source!=='trap'&&source!=='spikes'&&source!=='trap-arrow')amount*=this.run.outgoingEquipmentMultiplier(source);if(enemy.kind==='witch-frog'&&!['knight','archer','sorcerer','druid'].includes(source))return false;if(enemy.environment){this.forest.hit(enemy,amount,this,source);return;}if(enemy.dead||!Number.isFinite(amount)||amount<=0)return false;amount=this.slimeCombat.mitigate(enemy,amount,source);amount*=1-(enemy.eliteDefense??0);if(amount<=0){this.number(enemy.x,enemy.y-25,'Bloqueio','#b3c9da');return false;}const effectiveDamage=Math.min(enemy.hp,amount);enemy.hp=Math.max(0,enemy.hp-amount);this.applyLifesteal(effectiveDamage,source,enemy);enemy.flash=['poison','burn'].includes(source)?.035:.065;this.feedback.impact(source,enemy.x,enemy.y,origin);root.ArcanePilot?.contact(this.powers,source,enemy.x,enemy.y,origin);root.GameAudio?.play(source==='archer'?'arrow-hit':'hit',{x:enemy.x,y:enemy.y,volume:['poison','burn'].includes(source)?.15:.42,cooldown:['poison','burn'].includes(source)?.3:.09});this.number(enemy.x,enemy.y-25,(critical?'✦ ':'')+Math.round(amount),source==='poison'?'#aef79a':source==='burn'?'#efad58':critical?'#ffd070':['sorcerer','arcane-spark'].includes(source)?'#c7a0e7':'#fff0bc');this.push(enemy,origin,source==='poison'?0:knockback);if(enemy.hp<=0){enemy.dead=true;enemy.death=.25;this.kills++;root.GameAudio?.play('death',{x:enemy.x,y:enemy.y,volume:.4,cooldown:.1});this.dropEnemyRewards(enemy);}this.slimeCombat.onHit(enemy,origin,source);return true;}
 
  hit(enemy,base,source,{origin,canCrit=true,knockback=10}={}){const id=InitialPowers.ids[source]||source;const roll=this.run.roll(base,canCrit,id);const dealt=this.damage(enemy,roll.amount,source,origin,knockback,roll.critical);if(source==='storm-call'&&!enemy.dead&&!enemy.environment){this.applyStatus(enemy,'zap',.22);this.applyStatus(enemy,'stun',.22);}return dealt;}
- poison(enemy,duration,tickDamage){if(enemy.environment)return;enemy.playerPoison=true;const fresh=enemy.poison<=0;enemy.poison=Math.max(enemy.poison,duration);enemy.poisonDamage=Math.max(fresh?0:enemy.poisonDamage,tickDamage);if(fresh)enemy.poisonTick=config.poisonInterval;}
+ poison(enemy,duration,tickDamage,firstTick=config.poisonInterval){if(enemy.environment)return;enemy.playerPoison=true;const fresh=enemy.poison<=0;enemy.poison=Math.max(enemy.poison,duration);enemy.poisonDamage=Math.max(fresh?0:enemy.poisonDamage,tickDamage);if(fresh)enemy.poisonTick=firstTick;}
  basicHit(shot,enemy,point){const profile=VocationProfiles.get(shot.vocation),st=this.run.powerStats(InitialPowers.ids[shot.vocation]),w=shot.initialStats||this.initialWeapon;
   const dealt=this.hit(enemy,profile.basicDamage*w.damage,shot.vocation,{origin:shot.origin,knockback:profile.knockback*w.knockback});
   if(dealt===false||enemy.environment)return dealt;this.initialAttackMetrics.hits++;
   if(shot.vocation==='druid'){
-   if(!enemy.dead)this.poison(enemy,w.duration*st.duration,w.poison*st.damage);
+   if(!enemy.dead)this.poison(enemy,w.duration*st.duration,w.poison*st.damage,w.firstTick);
    const events=this.powers.poisonEvents.length;root.PoisonPowerArt.contact(this.powers,...point,Math.atan2(shot.direction[1],shot.direction[0]));
    for(const e of this.powers.poisonEvents.slice(events))e.visualScale=.65*shot.areaScale;
-   if(w.infection)for(const other of this.enemies)if(other!==enemy&&!other.dead&&Math.hypot(other.x-enemy.x,other.y-enemy.y)<=w.infection*shot.areaScale+other.radius)this.poison(other,w.duration*st.duration,w.poison*st.damage);
+   if(w.infection)for(const other of this.enemies)if(other!==enemy&&!other.dead&&Math.hypot(other.x-enemy.x,other.y-enemy.y)<=w.infection*shot.areaScale+other.radius)this.poison(other,w.duration*st.duration,w.poison*st.damage,w.firstTick);
   }
-  if(w.splash){const radius=w.splash*shot.areaScale;for(const other of this.enemies)if(other!==enemy&&!other.dead&&Math.hypot(other.x-enemy.x,other.y-enemy.y)<=radius)this.hit(other,profile.basicDamage*w.damage*profile.splashFraction,shot.vocation,{origin:point,knockback:profile.knockback*.5,canCrit:false});}
+  if(w.splash){const radius=w.splash*shot.areaScale;for(const other of this.enemies)if(other!==enemy&&!other.dead&&Math.hypot(other.x-enemy.x,other.y-enemy.y)<=radius)this.hit(other,profile.basicDamage*w.damage*(w.splashFraction??profile.splashFraction),shot.vocation,{origin:point,knockback:profile.knockback*.5,canCrit:false});}
   return dealt;
  }
  updateInitialAttacks(dt){
@@ -215,11 +228,7 @@ class IslandRunSession{
   }
  }
  onAttack(shot){if(!this.active)return;if(!shot.initialExtra){this.releaseRoyalMedallion();this.initialAttackMetrics.released++;
-  const count=shot.initialCount||1,spacing=.11;
-  if(shot.vocation==='archer'&&count>shot.initialStats.count){
-   // Extra arrows extend the volley, followed by time to draw the bow again.
-   this.attackCooldown=Math.max(this.attackCooldown,(count-1)*spacing+.65);
-  }
+  const count=shot.initialCount||1,spacing=shot.initialSpacing??.11;
   for(let i=1;i<count;i++)this.initialBursts.push({remaining:i*spacing,shot});this.initialBursts=this.initialBursts.slice(-64);}root.GameAudio?.play(shot.vocation==='knight'?'sword':shot.vocation==='archer'?'bow':'magic',{x:shot.origin[0],y:shot.origin[1],volume:.55,cooldown:.08});if(shot.vocation!=='knight')return;const contact=this.slashContact(shot);for(const e of this.damageTargets()){if(e.dead)continue;const h=contact(e);if(h.hit){if(this.slimeCombat.tryEvade(e,{...shot,origin:this.ctx.bodyCenter()},to=>!contact({...e,...to}).hit))continue;const dealt=this.hit(e,this.profile.basicDamage*(shot.initialStats?.damage||1),'knight',{origin:this.ctx.bodyCenter(),knockback:this.profile.knockback*(shot.initialStats?.knockback||1)});if(dealt!==false&&!e.environment)this.initialAttackMetrics.hits++;this.ctx.world.hitCount++;this.ctx.world.impacts.push({point:h.point,size:shot.size,age:0,attackId:shot.id,targetId:e.id});}}}
  segmentHit(shot,target,from,to){
   const scale=shot.size/150,area=scale*(shot.areaScale||1);

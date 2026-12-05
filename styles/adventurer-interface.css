@@ -17,36 +17,55 @@
  --ui-frame-shadow: 0 3px #0b110f, 0 10px 22px #080d0b80;
 }
 
-.start-screen::after { display:none; }
-.start-screen::before {
- background: radial-gradient(ellipse at 50% 38%,#07120e96,transparent 80%),
-   linear-gradient(180deg,#0a100e60,#0a100e15 48%,#090e0cce 100%);
+/* Golden arcade lettering over the original forest illustration. */
+.start-scene {
+ animation:start-arrive 1.25s ease-out both;
+ background-position:center 46%;
 }
-.start-content { top:23%; }
+.start-screen::before {
+ background:
+   radial-gradient(ellipse at 50% 33%,#10192735 0%,transparent 57%),
+   radial-gradient(ellipse at 50% 56%,transparent 44%,#03091172 100%),
+   linear-gradient(180deg,#07101d24 0%,transparent 42%,#040c17bc 100%);
+}
+.start-screen::after { opacity:.18; }
+.start-content { top:17%; }
 .start-logo {
- display:flex; gap:14px; font-family:Rampage Pixel,monospace;
- filter:none; animation:start-logo-enter .65s ease-out both;
+ display:flex; gap:10px; font-family:Rampage Pixel,monospace;
+ filter:drop-shadow(0 4px 0 #23170b) drop-shadow(0 8px 5px #050811d9) drop-shadow(0 0 16px #e5a9384a);
+ animation:start-logo-enter .8s ease-out both;
 }
 .start-logo .start-logo-adventurer,.start-logo .start-logo-rampage {
- color:#f3d79a; background:none; -webkit-text-stroke:0; letter-spacing:1px;
- text-shadow:0 2px #8a6d3c,0 5px #333020,0 7px #121710,2px 0 #161a13,-2px 0 #161a13,0 -2px #161a13;
+ color:transparent;
+ background:linear-gradient(#fff2bf 12%,#ffda77 42%,#d99730 46%,#f4bd55 68%,#c4862a 100%);
+ background-clip:text; -webkit-background-clip:text;
+ -webkit-text-stroke:1px #cf9c48;
+ letter-spacing:clamp(1px,.22vw,4px);
 }
-.start-logo .start-logo-adventurer { font-size:clamp(19px,5.3vw,75px); }
-.start-logo .start-logo-rampage { font-size:clamp(28px,7.4vw,105px); color:#f8e4b8; }
-.start-actions { top:59%; gap:14px; }
+.start-logo .start-logo-adventurer { font-size:clamp(19px,5.1vw,74px); }
+.start-logo .start-logo-rampage { font-size:clamp(28px,7.2vw,101px); }
+.start-ornament {
+ margin-top:20px; width:min(255px,52vw);
+ filter:drop-shadow(0 2px 0 #0a0a10);
+}
+.start-actions { top:58%; gap:18px; width:min(345px,85vw); }
 .start-play {
- color:#171c13; background:#d9b878; border:2px solid #f2d799;
- box-shadow:inset 0 -4px #ae8e53,0 3px #161911,0 8px 16px #080d0bad;
+ color:#fff0bd; background:linear-gradient(#2e3035,#131a27 50%,#101520);
+ border:2px solid #dda84f;
+ text-shadow:0 2px #080c15;
+ box-shadow:inset 0 0 0 3px #121923,inset 0 0 0 4px #927144,0 4px #6d4822,0 10px 19px #04070ce0;
 }
 .start-play:hover,.start-play:focus-visible {
- color:#101711; background:#eed399;
- box-shadow:inset 0 -4px #b89a5d,0 3px #161911,0 8px 16px #080d0bad;
+ color:#fff5d0; background:linear-gradient(#403b32,#212635 58%,#151c27);
+ box-shadow:inset 0 0 0 3px #161b24,inset 0 0 0 4px #e3b962,0 4px #855c2a,0 7px 22px #ffb44440;
 }
 .start-secondary { gap:12px; flex-wrap:wrap; justify-content:center; }
 .start-secondary button {
- color:var(--ui-text); background:#19211dec; border:1px solid var(--ui-edge-light);
- padding:11px 12px; text-shadow:none;
+ color:#e7d8af; background:#101827b8; border:1px solid #8d754c;
+ padding:11px 12px; text-shadow:0 1px #101420;
 }
+.start-hint { color:#d4bf93; }
+.start-signature { color:#f0d395; }
 
 .arcade-wrapper .title-main {
  color:var(--ui-gold); background:none; -webkit-text-fill-color:currentColor;
@@ -186,7 +205,8 @@ html.expedition-viewport main[data-game-frame] {
  .start-content { top:12%; }
  .start-logo .start-logo-adventurer { font-size:clamp(18px,4.4vw,44px); }
  .start-logo .start-logo-rampage { font-size:clamp(24px,5.8vw,60px); }
- .start-actions { top:53%; }
+ .start-actions { top:53%; gap:10px; }
+ .start-ornament { margin-top:8px; }
 }
 
 #shop-modal .shop-right-col,#witch-modal .shop-right-col,#camp-inventory .inventory-desk {
