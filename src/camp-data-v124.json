@@ -383,7 +383,7 @@
       "id": "spider-matriarch",
       "name": "Matriarca das aranhas",
       "family": "Aranhas",
-      "behavior": "Cria ninhos e alterna invocações com leques de teias.",
+      "behavior": "Sexta elite, a partir de 18 min. Lança 3 ovos atrás do jogador e 1 à frente, alterna com uma teia grande e fortalece aranhas próximas.",
       "damage": "20 por mordida · teias imobilizam",
       "art": {
         "sheet": "art/enemies/spiders-v96/matriarch/atlas.png",

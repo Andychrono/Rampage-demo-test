@@ -91,6 +91,46 @@ class IslandRunSession{
   this.end('dead');
   return true;
  }
+ moveEnemy(e,p,pace,dt){
+  const crossing=e.obstacleCrossing;
+  if(crossing){
+   crossing.age+=dt;
+   const t=Math.min(1,crossing.age/.45),q=t*t*(3-2*t);
+   e.x=crossing.x+(crossing.to.x-crossing.x)*q;
+   e.y=crossing.y+(crossing.to.y-crossing.y)*q;
+   e.jumpTimer=crossing.age;e.jumpZ=Math.sin(t*Math.PI)*.42;
+   if(t===1){
+    if(!this.terrain.canStand(e.x,e.y,e.radius)){e.x=crossing.x;e.y=crossing.y;}
+    e.obstacleCrossing=null;e.jumping=false;e.jumpZ=0;
+    e.actionLocked=e.enemyKind==='spider';
+   }
+   return;
+  }
+  if(!this.slimeCombat.before(e,p,pace,dt)){e.obstacleProbe=null;return;}
+  this.navigation.move(e,p,pace,dt);
+  if(!e.elite||pace<=0||e.jumping||e.action||e.spiderCast)return;
+  const probe=e.obstacleProbe??={x:e.x,y:e.y,time:this.elapsed};
+  if(this.elapsed-probe.time<1.25)return;
+  e.obstacleProbe=null;
+  if(Math.hypot(e.x-probe.x,e.y-probe.y)>18)return;
+  const dx=p[0]-e.x,dy=p[1]-e.y,distance=Math.hypot(dx,dy),safeGap=e.radius+34;
+  if(distance<safeGap+35)return;
+  const reach=Math.min(150,distance-safeGap);
+  if(this.navigation.clear(e,{x:e.x+dx*reach/distance,y:e.y+dy*reach/distance},e.radius))return;
+  const heading=Math.atan2(dy,dx);
+  for(let step=56;step<=Math.min(300,distance-safeGap);step+=16){
+   for(const angle of [heading,heading+.35,heading-.35,heading+.65,heading-.65]){
+    const to={x:e.x+Math.cos(angle)*step,y:e.y+Math.sin(angle)*step};
+    if(!this.terrain.canStand(to.x,to.y,e.radius+3)||this.navigation.clear(e,to,e.radius))continue;
+    if(Math.hypot(to.x-p[0],to.y-p[1])>distance-30)continue;
+    e.obstacleCrossing={x:e.x,y:e.y,to,age:0};
+    e.navPoint=null;e.hop=null;e.actionLocked=true;e.jumping=true;
+    e.jumpTimer=0;e.jumpDuration=.45;
+    e.angle=angle-Math.PI/2;
+    return;
+   }
+  }
+ }
  move(player,dx,dy){const p=this.ctx.bodyCenter(),actor=this.playerCollider??={x:p[0],y:p[1]};actor.x=p[0];actor.y=p[1];actor.collisionRadius=player.size*.20;this.terrain.move(actor,dx,dy);player.x+=actor.x-p[0];player.y+=actor.y-p[1];}
  spawn(x,y,overrides={}){const profile=SlimeProfiles[overrides.slimeType||'normal'];if(profile.enemyKind==='bat'? !root.BatFlight.clear(this.terrain,x,y):!this.terrain.canStand(x,y,overrides.radius??profile.radius))return null;const enemy={id:++this.serial,x,y,hp:config.slimeHp,maxHp:config.slimeHp,radius:18,age:0,angle:0,jumping:false,jumpZ:0,jumpTimer:0,jumpCooldown:.6,jumpDuration:.88,flash:0,poison:0,poisonTick:.5,poisonDamage:5,slow:0,root:0,dead:false,death:0,stun:0,freeze:0,animationAge:0,pushTime:0,pushVX:0,pushVY:0,...profile,...overrides};this.slimeCombat.init(enemy);this.enemies.push(enemy);return enemy;}
  spawnAround(){return this.director.ambient();}
@@ -227,7 +267,7 @@ class IslandRunSession{
  const leechPerSecond=leechRank?.75+.35*leechRank:0;
  this.lifestealBudget=Math.min(leechPerSecond,this.lifestealBudget+leechPerSecond*dt);this.feedback.step(dt);this.elapsed+=dt;const st=this.run.powerStats(this.run.initialPower);this.attackCooldown=Math.max(0,this.attackCooldown-dt);this.pickupFlash=Math.max(0,this.pickupFlash-dt);this.hp=Math.min(st.maxHp,this.hp+st.healthRegen*dt);this.hurt=Math.max(0,this.hurt-dt);for(const n of this.numbers)n.life-=dt;this.numbers=this.numbers.filter(n=>n.life>0).slice(-140);const p=this.ctx.bodyCenter(),alive=this.enemies.filter(e=>!e.dead);this.slimeCombat.advanceAuras(dt);this.navigation.begin(dt,p,alive,{camera:this.camera,viewport:this.viewport});
  for(const e of this.enemies){e.previousX=e.x;e.previousY=e.y;e.age+=dt;e.flash=Math.max(0,e.flash-dt);if(e.dead){e.death-=dt;continue;}const wasFrozen=e.freeze>0;e.stun=Math.max(0,(e.stun||0)-dt);e.freeze=Math.max(0,(e.freeze||0)-dt);if(wasFrozen&&e.freeze<=0)this.feedback.emit('freeze-end',e.x,e.y,{life:.25});if(e.stun<=0&&e.freeze<=0)e.animationAge=(e.animationAge||0)+dt;const pushing=e.pushTime>0;if(pushing){const pushDt=Math.min(dt,e.pushTime);if(!e.hop)this.terrain.move(e,e.pushVX*pushDt,e.pushVY*pushDt);e.pushTime=Math.max(0,e.pushTime-dt);}e.slow=Math.max(0,e.slow-dt);e.root=Math.max(0,e.root-dt);if(e.poison>0){const duration=Math.min(dt,e.poison);e.poison-=duration;e.poisonTick-=duration;while(e.poisonTick<=1e-8&&!e.dead){this.damage(e,e.poisonDamage,'poison');e.poisonTick+=config.poisonInterval;}}if(e.dead)continue;
-  const pace=(e.root>0||e.stun>0||e.freeze>0||pushing?0:e.slow>0?.5:e.royalMedallionSlowUntil>this.elapsed?.8:1);if(this.slimeCombat.before(e,p,pace,dt))this.navigation.move(e,p,pace,dt);this.slimeCombat.after(e,e.x-e.previousX,e.y-e.previousY,dt);
+  const pace=(e.root>0||e.stun>0||e.freeze>0||pushing?0:e.slow>0?.5:e.royalMedallionSlowUntil>this.elapsed?.8:1);this.moveEnemy(e,p,pace,dt);this.slimeCombat.after(e,e.x-e.previousX,e.y-e.previousY,dt);
   if(!this.devGodMode&&e.slimeType!=='volatile'&&!e.dead&&!e.actionLocked&&e.stun<=0&&e.freeze<=0&&e.jumpZ<.45&&this.hurt<=0&&Math.hypot(e.x-p[0],e.y-p[1])<e.radius+17){const damage=Math.max(1,Math.round((e.touchDamage??config.contactDamage)*st.incoming));this.hp=Math.max(0,this.hp-damage);this.director.onPlayerHit();this.hurt=config.contactInterval;this.feedback.emit('player-hit',p[0],p[1],{angle:Math.atan2(e.y-p[1],e.x-p[0]),life:.24});root.GameAudio?.play('hurt',{volume:.8,cooldown:.4,priority:true});this.number(p[0],p[1]-45,'−'+damage,'#ff9b81');if(this.resolveLethalHit('contact',damage,e.milestoneElite||e.slimeType))return;}
  }
  this.navigation.separate();this.slimeCombat.update(dt);if(!this.active)return;

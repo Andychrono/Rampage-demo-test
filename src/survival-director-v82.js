@@ -4,11 +4,12 @@
 const profiles={mini:{slimeType:'mini',renderSize:36,radius:11,hp:14,maxHp:14,speed:108,touchDamage:8,knockbackMult:1.3,xp:4,hopDuration:.72,hopBoost:1.75,jumpRest:3,jumpSpread:2},normal:{slimeType:'normal',renderSize:58,radius:18,hp:40,maxHp:40,speed:68,touchDamage:10,knockbackMult:1,xp:8,hopDuration:.88,hopBoost:1.6,jumpRest:4,jumpSpread:2.5},big:{slimeType:'big',renderSize:91,radius:28,hp:120,maxHp:120,speed:40,touchDamage:22,knockbackMult:.35,xp:20,hopDuration:1.1,hopBoost:1.35,jumpRest:6,jumpSpread:3}};
 Object.assign(profiles,root.SlimeEncounterProfiles);root.SlimeProfiles=profiles;
 const eliteMilestones=[
- {at:200,slimeType:'big',milestoneElite:'Brutamontes Verde',renderSize:190,radius:52,hp:560,speed:104,touchDamage:17,eliteDefense:0.25,xp:75},
- {at:400,slimeType:'spitter',milestoneElite:'Cuspidora Ácida',renderSize:202,radius:50,hp:850,speed:77,touchDamage:13,eliteDefense:0.28,xp:100},
- {at:600,slimeType:'red',milestoneElite:'Fúria Rubra',renderSize:214,radius:53,hp:1200,speed:108,touchDamage:19,eliteDefense:0.30,xp:130},
- {at:800,slimeType:'prism',milestoneElite:'Gigante Prismático',renderSize:226,radius:55,hp:1600,speed:86,touchDamage:18,eliteDefense:0.33,xp:160},
- {at:1000,slimeType:'hive',milestoneElite:'Colmeia Anciã',renderSize:240,radius:58,hp:2100,speed:86,touchDamage:20,eliteDefense:0.36,xp:200}
+ {at:200,slimeType:'big',milestoneElite:'Brutamontes Verde',renderSize:190,radius:52,hp:800,speed:104,touchDamage:17,eliteDefense:0.25,xp:75},
+ {at:380,slimeType:'spitter',milestoneElite:'Cuspidora Ácida',renderSize:202,radius:50,hp:1000,speed:77,touchDamage:13,eliteDefense:0.28,xp:100},
+ {at:550,slimeType:'red',milestoneElite:'Fúria Rubra',renderSize:214,radius:53,hp:1200,speed:108,touchDamage:19,eliteDefense:0.30,xp:130},
+ {at:720,slimeType:'prism',milestoneElite:'Gigante Prismático',renderSize:226,radius:55,hp:1600,speed:86,touchDamage:18,eliteDefense:0.33,xp:160},
+ {at:900,slimeType:'hive',milestoneElite:'Colmeia Anciã',renderSize:240,radius:58,hp:2100,speed:86,touchDamage:20,eliteDefense:0.36,xp:200},
+ {at:1080,slimeType:'spider-matriarch',milestoneElite:'Matriarca das Aranhas',renderSize:285,radius:48,hp:2600,speed:70,touchDamage:0,eliteDefense:0.28,xp:240}
 ];
 class SurvivalDirector{
  constructor(session){this.session=session;this.reset();}

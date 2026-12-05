@@ -12,9 +12,22 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
  watchProgress(b,p,n){const wantsMotion=Math.hypot(b.x-p[0],b.y-p[1])>=245||!n.clear(b,{x:p[0],y:p[1]},b.radius);if(!wantsMotion){b.progressAnchor=null;b.approachWatch=null;b.progressBlocked=0;return;}const d=Math.hypot(b.x-p[0],b.y-p[1]);let w=b.approachWatch;if(!w||Math.hypot(p[0]-w.px,p[1]-w.py)>200){w=b.approachWatch={at:b.age,best:d,start:d,px:p[0],py:p[1]};}w.best=Math.min(w.best,d);if(b.age-w.at>=4){if(w.start-w.best<45)b.approachStalledUntil=b.age+1.5;b.approachWatch={at:b.age,best:d,start:d,px:p[0],py:p[1]};}if(!b.progressAnchor){b.progressAnchor={x:b.x,y:b.y,at:b.age};return;}const elapsed=b.age-b.progressAnchor.at;if(elapsed<1)return;const net=Math.hypot(b.x-b.progressAnchor.x,b.y-b.progressAnchor.y);b.progressBlocked=net<30?(b.progressBlocked||0)+elapsed:(b.age<(b.approachStalledUntil||0)?2:0);if(net<30){b.routePoint=null;n.nextField=0;n.goal=-1;}b.progressAnchor={x:b.x,y:b.y,at:b.age};},
  recover(b,duration){b.action={kind:'recovery',age:0,duration};b.vx=b.vy=0;b.moving=false;},
  startChase(b,delay=4.8){b.routePoint=null;b.routeAt=0;b.progressAnchor=null;b.approachWatch=null;b.approachStalledUntil=0;b.progressBlocked=0;b.action={kind:'chase',age:0};b.nextAction=b.age+(b.actionDelay??delay);b.vx=b.vy=0;b.moving=false;},
- target(s,b,reach=240){const p=s.ctx.bodyCenter();if(b.ignoreStructures){const lo=s.terrain.boundaryInset+b.radius+6;return{x:Math.max(lo,Math.min(s.terrain.width-lo,p[0])),y:Math.max(lo,Math.min(s.terrain.height-lo,p[1]))};}if(reach>240){for(let r=0;r<=120;r+=30)for(let i=0;i<12;i++){const x=p[0]+Math.cos(i*Math.PI/6)*r,y=p[1]+Math.sin(i*Math.PI/6)*r;if(s.terrain.boundaryClearance(x,y)<b.radius+5)continue;const blockers=s.forest.nearby(x,y,b.radius+180).filter(o=>o.solid&&!o.dead&&s.forest.obstacleDistance(o,x,y)<b.radius+6);if(blockers.length&&blockers.every(o=>o.kind==='hedge'))return{x,y,hedges:blockers};}}
+ leadJump(s,b){
+  const p=s.ctx.bodyCenter(),[vx,vy]=s.playerVelocity||[0,0],speed=Math.hypot(vx,vy);
+  if(!Number.isFinite(speed)||speed<18)return this.target(s,b);
+  const reach=Math.min(180,speed*.82),ux=vx/speed,uy=vy/speed;
+  let aim=p;
+  const samples=Math.ceil(reach/12);
+  for(let i=1;i<=samples;i++){
+   const travel=reach*i/samples,x=p[0]+ux*travel,y=p[1]+uy*travel;
+   if(!s.terrain.canStand(x,y,14))break;
+   aim=[x,y];
+  }
+  return this.target(s,b,90,aim)||this.target(s,b);
+ },
+ target(s,b,reach=240,p=s.ctx.bodyCenter()){if(b.ignoreStructures){const lo=s.terrain.boundaryInset+b.radius+6;return{x:Math.max(lo,Math.min(s.terrain.width-lo,p[0])),y:Math.max(lo,Math.min(s.terrain.height-lo,p[1]))};}if(reach>240){for(let r=0;r<=120;r+=30)for(let i=0;i<12;i++){const x=p[0]+Math.cos(i*Math.PI/6)*r,y=p[1]+Math.sin(i*Math.PI/6)*r;if(s.terrain.boundaryClearance(x,y)<b.radius+5)continue;const blockers=s.forest.nearby(x,y,b.radius+180).filter(o=>o.solid&&!o.dead&&s.forest.obstacleDistance(o,x,y)<b.radius+6);if(blockers.length&&blockers.every(o=>o.kind==='hedge'))return{x,y,hedges:blockers};}}
  for(let r=0;r<=reach;r+=30)for(let i=0;i<12;i++){const x=p[0]+Math.cos(i*Math.PI/6)*r,y=p[1]+Math.sin(i*Math.PI/6)*r;if(s.terrain.canStand(x,y,b.radius+5)&&s.director.connected(x,y,b.radius))return{x,y};}return null;},
- jump(b,s,recovery=false){const target=this.target(s,b,recovery?720:240);if(!target){b.nextAction=b.age+1;return;}b.action={kind:'jump',age:0,from:{x:b.x,y:b.y},target,hit:false};b.attempts.jump++;b.lastJump=b.age;if(recovery){b.recoveryJumps=(b.recoveryJumps||0)+1;b.lastRecovery=b.age;}b.progressBlocked=0;b.progressAnchor=null;b.routePoint=null;b.dashesSinceJump=0;b.vx=b.vy=0;b.moving=false;},
+ jump(b,s,recovery=false){const target=this.target(s,b,recovery?720:240);if(!target){b.nextAction=b.age+1;return;}b.action={kind:'jump',age:0,from:{x:b.x,y:b.y},target,hit:false,leadAtTakeoff:!recovery&&s.forest?.kingEncounter?.stage==='fight'};b.attempts.jump++;b.lastJump=b.age;if(recovery){b.recoveryJumps=(b.recoveryJumps||0)+1;b.lastRecovery=b.age;}b.progressBlocked=0;b.progressAnchor=null;b.routePoint=null;b.dashesSinceJump=0;b.vx=b.vy=0;b.moving=false;},
  moveBody(b,s,dx,dy){
   if(!b.ignoreStructures){s.terrain.move(b,dx,dy);return;}
   const pad=b.radius+6,lo=s.terrain.boundaryInset+pad;
@@ -39,6 +52,15 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
   }
   if(a.kind==='rest'){this.startChase(b,5);a=b.action;}
   if(a.kind==='jump'){
+   if(a.leadAtTakeoff){
+    if(a.age<.45){
+     const [px,py]=s.ctx.bodyCenter();
+     this.face(b,px-b.x,py-b.y,dt);
+    }else{
+     a.target=this.leadJump(s,b)||a.target;
+     a.leadAtTakeoff=false;
+    }
+   }
    if(a.age>=2.25&&!a.hit){a.hit=true;for(const o of a.target.hedges||[]){o.vaultCleared=true;o.solid=false;o.broken=true;o.dead=true;}if(a.target.hedges?.length){f.collisionRevision++;f._visibleKey='';b.brokenHedges=(b.brokenHedges||0)+a.target.hedges.length;}b.x=a.target.x;b.y=a.target.y;f.padImpact={x:b.x,y:b.y,age:0};if(Math.hypot(...s.ctx.bodyCenter().map((v,i)=>v-(i?b.y:b.x)))<170&&s.slimeCombat.hurt(24,'king-slam',b.x,b.y))b.hits.slam++;}
    if(a.age>=2.95){this.startChase(b,5.5);if(q.phase==='pending')q.open();else if(b.slamRecovery)this.recover(b,b.slamRecovery);}return;
   }
