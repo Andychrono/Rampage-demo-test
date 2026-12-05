@@ -4,15 +4,15 @@
 const profiles={mini:{slimeType:'mini',renderSize:36,radius:11,hp:14,maxHp:14,speed:108,touchDamage:8,knockbackMult:1.3,xp:4,hopDuration:.72,hopBoost:1.75,jumpRest:3,jumpSpread:2},normal:{slimeType:'normal',renderSize:58,radius:18,hp:40,maxHp:40,speed:68,touchDamage:10,knockbackMult:1,xp:8,hopDuration:.88,hopBoost:1.6,jumpRest:4,jumpSpread:2.5},big:{slimeType:'big',renderSize:91,radius:28,hp:120,maxHp:120,speed:40,touchDamage:22,knockbackMult:.35,xp:20,hopDuration:1.1,hopBoost:1.35,jumpRest:6,jumpSpread:3}};
 Object.assign(profiles,root.SlimeEncounterProfiles);root.SlimeProfiles=profiles;
 const eliteMilestones=[
- {at:300,slimeType:'big',milestoneElite:'Brutamontes Verde',renderSize:190,radius:52,hp:780,speed:104,touchDamage:17,eliteDefense:0.25,xp:75},
- {at:600,slimeType:'spitter',milestoneElite:'Cuspidora Ácida',renderSize:202,radius:50,hp:1100,speed:77,touchDamage:13,eliteDefense:0.28,xp:100},
- {at:900,slimeType:'red',milestoneElite:'Fúria Rubra',renderSize:214,radius:53,hp:1500,speed:108,touchDamage:19,eliteDefense:0.30,xp:130},
- {at:1200,slimeType:'prism',milestoneElite:'Gigante Prismático',renderSize:226,radius:55,hp:2000,speed:86,touchDamage:18,eliteDefense:0.33,xp:160},
- {at:1500,slimeType:'hive',milestoneElite:'Colmeia Anciã',renderSize:240,radius:58,hp:2600,speed:86,touchDamage:20,eliteDefense:0.36,xp:200}
+ {at:200,slimeType:'big',milestoneElite:'Brutamontes Verde',renderSize:190,radius:52,hp:780,speed:104,touchDamage:17,eliteDefense:0.25,xp:75},
+ {at:400,slimeType:'spitter',milestoneElite:'Cuspidora Ácida',renderSize:202,radius:50,hp:1100,speed:77,touchDamage:13,eliteDefense:0.28,xp:100},
+ {at:600,slimeType:'red',milestoneElite:'Fúria Rubra',renderSize:214,radius:53,hp:1500,speed:108,touchDamage:19,eliteDefense:0.30,xp:130},
+ {at:800,slimeType:'prism',milestoneElite:'Gigante Prismático',renderSize:226,radius:55,hp:2000,speed:86,touchDamage:18,eliteDefense:0.33,xp:160},
+ {at:1000,slimeType:'hive',milestoneElite:'Colmeia Anciã',renderSize:240,radius:58,hp:2600,speed:86,touchDamage:20,eliteDefense:0.36,xp:200}
 ];
 class SurvivalDirector{
  constructor(session){this.session=session;this.reset();}
- reset(){this.nextElite=0;this.eliteRetryAt=0;this.nextEvent=360;this.introducedTypes=new Set();this.eventIndex=0;this.pending=null;this.history=[];this.notice=null;this.lastHit=0;this.recoveryUntil=0;this.comfortSince=null;this.nextSample=0;this.samples=[];this.state=null;this.returnClock=0;this.nextPopulation=0;this.replacements=0;this.lastMotion=null;this.heading=null;this.arrivalEdges=[];this.returnHistory=[];this.pursuitMetrics={retired:0,replaced:0,returned:0,deferred:0};this.topology=null;}
+ reset(){this.nextElite=0;this.eliteRetryAt=0;this.nextEvent=240;this.introducedTypes=new Set();this.eventIndex=0;this.pending=null;this.history=[];this.notice=null;this.lastHit=0;this.recoveryUntil=0;this.comfortSince=null;this.nextSample=0;this.samples=[];this.state=null;this.returnClock=0;this.nextPopulation=0;this.replacements=0;this.lastMotion=null;this.heading=null;this.arrivalEdges=[];this.returnHistory=[];this.pursuitMetrics={retired:0,replaced:0,returned:0,deferred:0};this.topology=null;}
  count(){return this.session.enemies.filter(e=>!e.dead).length;}
  outside(x,y,margin=42){const s=this.session,c=s.camera;return x<c.x-margin||x>c.x+s.viewport.width+margin||y<c.y-margin||y>c.y+s.viewport.height+margin;}
  cap(type){return {mini:3,big:2,spitter:2,volatile:3,guardian:1,blue:3,purple:3,red:3}[type]||(type==="normal"?Math.max(46,this.populationLimit()-18):46);}
@@ -21,7 +21,7 @@ class SurvivalDirector{
   if(this.session.training)return 46;
   if(t<60)return 8+Math.floor(t/12);
   if(t<180)return 13+Math.floor((t-60)/10);
-  return Math.min(100,25+Math.floor((t-180)/21.6));
+  return Math.min(100,25+Math.floor((t-180)/14.4));
  }
  ambientPace(){
   const t=this.session.elapsed;
@@ -100,7 +100,7 @@ class SurvivalDirector{
   this.reset();
   const index=eliteMilestones.findIndex(elite=>elite.at>=t);
   this.nextElite=index<0?eliteMilestones.length:index;
-  this.nextEvent=Math.max(360,t);
+  this.nextEvent=Math.max(240,t);
  }
  update(){
   const s=this.session;

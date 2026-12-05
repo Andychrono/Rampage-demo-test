@@ -1363,6 +1363,28 @@
       "conjunto": null
     },
     {
+      "id": "elmo-da-guarda-gelatinosa",
+      "nome": "Elmo da Guarda Gelatinosa",
+      "categoria": "Cabeça exclusiva",
+      "etapa": 1,
+      "atributos": "Def 4; Vida +3",
+      "limite": "Sem penalidade numérica.",
+      "afinidade": "Para as quatro vocações. Protege a cabeça e aumenta a reserva de vida.",
+      "obtencao": "Baú dourado do King Slime.",
+      "conjunto": null
+    },
+    {
+      "id": "botas-da-corte-gelatinosa",
+      "nome": "Botas da Corte Gelatinosa",
+      "categoria": "Botas exclusivas",
+      "etapa": 1,
+      "atributos": "Def 3; Vida +2",
+      "limite": "Sem penalidade numérica.",
+      "afinidade": "Para as quatro vocações. Protege os pés e aumenta a reserva de vida.",
+      "obtencao": "Baú dourado do King Slime.",
+      "conjunto": null
+    },
+    {
       "id": "medalhao-do-rei-gelatinoso",
       "nome": "Medalhão do Rei Gelatinoso",
       "categoria": "Colar exclusivo",
@@ -1370,7 +1392,7 @@
       "atributos": "Vida +6; coleta +6",
       "limite": "Movimento −2%",
       "afinidade": "Todas as vocações. Aumenta a reserva de vida e facilita a coleta.",
-      "obtencao": "Chefe da etapa 1: garante exatamente uma unidade deste modelo; raridade sorteada da pior até lendária. King Slime; nome e identidade confirmados, efeito proposto.",
+      "obtencao": "Baú dourado do King Slime. Um dos prêmios possíveis, com raridade sorteada.",
       "conjunto": null,
       "poder_exclusivo": "Três danos reais recebidos (no máximo um por segundo) armam uma descarga. O próximo AA libera um pulso viscoso de raio 100, sem dano, com empurrão e slow de 20% por 2s. Recarga de 12s."
     },

@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const buffs={
+ 'ghost-dash':{name:'Ghost Dash',max:1,base:120,text:()=> 'Dash atravessa obstáculos'},
  dash:{name:'Passo das Sombras',max:5,base:20, text:n=>(20-2*n)+' s de recarga do dash'},
  stamina:{name:'Fôlego da Floresta',max:5,base:16,text:n=>'-'+(5*n)+'% de gasto ao correr'},
  speed:{name:'Sopro do Vento',max:5,base:24,text:n=>'+'+(2*n)+'% de velocidade de movimento'},

@@ -42,6 +42,11 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
    if(a.age>=2.25&&!a.hit){a.hit=true;for(const o of a.target.hedges||[]){o.vaultCleared=true;o.solid=false;o.broken=true;o.dead=true;}if(a.target.hedges?.length){f.collisionRevision++;f._visibleKey='';b.brokenHedges=(b.brokenHedges||0)+a.target.hedges.length;}b.x=a.target.x;b.y=a.target.y;f.padImpact={x:b.x,y:b.y,age:0};if(Math.hypot(...s.ctx.bodyCenter().map((v,i)=>v-(i?b.y:b.x)))<170&&s.slimeCombat.hurt(24,'king-slam',b.x,b.y))b.hits.slam++;}
    if(a.age>=2.95){this.startChase(b,5.5);if(q.phase==='pending')q.open();else if(b.slamRecovery)this.recover(b,b.slamRecovery);}return;
   }
+  if(a.kind==='dash-charge'){
+   this.face(b,a.dx,a.dy,dt);
+   if(a.age>=a.duration)b.action={kind:'dash',age:.18,dx:a.dx,dy:a.dy,hit:false};
+   return;
+  }
   if(a.kind==='dash'){
    if(a.age>=.18&&a.age<.76){const previous={x:b.x,y:b.y};this.moveBody(b,s,a.dx*(b.dashSpeed||620)*dt,a.dy*(b.dashSpeed||620)*dt);const moved=Math.hypot(b.x-previous.x,b.y-previous.y);b.distance+=moved;this.face(b,b.x-previous.x,b.y-previous.y,dt);if(moved<620*dt*.3)a.blocked=(a.blocked||0)+dt;else a.blocked=0;if(a.blocked>.06)a.age=.85;if(!a.hit){const p=s.ctx.bodyCenter(),dx=b.x-previous.x,dy=b.y-previous.y,t=clamp(((p[0]-previous.x)*dx+(p[1]-previous.y)*dy)/(dx*dx+dy*dy||1));if(Math.hypot(p[0]-previous.x-dx*t,p[1]-previous.y-dy*t)<b.radius+20){a.hit=true;if(s.slimeCombat.hurt(20,'king-dash',b.x,b.y))b.hits.dash++;}}}
    if(a.age>=.85){this.startChase(b,4.8);if(q.phase==='pending')this.jump(b,s);else if(b.dashRecovery)this.recover(b,b.dashRecovery);}return;
@@ -52,7 +57,8 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
   if(b.age>=b.nextAction){const n=this.navigation(f,s),dx=p[0]-b.x,dy=p[1]-b.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,desired=Math.atan2(dy,dx)-Math.PI/2,aligned=Math.abs(Math.atan2(Math.sin(desired-b.displayAngle),Math.cos(desired-b.displayAngle)))<.45;
    if(b.jumpOnly||b.jumpEvery&&b.age-b.lastJump>=b.jumpEvery){this.jump(b,s);return;}
    if(b.age-b.lastJump>=18&&(b.dashesSinceJump>=2||b.stuck>1.5||distance>1250)){this.jump(b,s);return;}
-   const end={x:b.x+ux*360,y:b.y+uy*360};if(aligned&&(b.ignoreStructures||n.clear(b,end,b.radius+3))){b.action={kind:'dash',age:0,dx:ux,dy:uy,hit:false};b.angle=desired;b.attempts.dash++;b.dashesSinceJump++;b.vx=b.vy=0;b.moving=false;}else b.nextAction=b.age+.4;
+   const reach=b.chargeTime?120:360,end={x:b.x+ux*reach,y:b.y+uy*reach};if((b.chargeTime||aligned)&&(b.ignoreStructures||n.clear(b,end,b.radius+3))){
+    b.action=b.chargeTime?{kind:'dash-charge',age:0,duration:b.chargeTime,dx:ux,dy:uy}:{kind:'dash',age:0,dx:ux,dy:uy,hit:false};b.angle=desired;b.attempts.dash++;b.dashesSinceJump++;b.vx=b.vy=0;b.moving=false;}else b.nextAction=b.age+.4;
   }
 
  },
@@ -65,11 +71,35 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
  },
  draw(g,f,s){const b=f.padKing,q=f.kingPads;if(!b||b.dead||!s)return;const a=b.action;let x=b.x,y=b.y,hidden=false,shadow=1,image=null,rotation=b.displayAngle;
   if(a.kind==='jump'){const t=a.age;if(t<.45)image=assets.jump[0];else if(t<.95){image=assets.jump[Math.min(4,1+Math.floor((t-.45)/.125))];y=b.y-(b.y-s.camera.y+350)*((t-.45)/.5)**2;shadow=1-(t-.45)/.5*.9;}else if(t<1.85){hidden=true;shadow=.1+.6*(t-.95)/1.3;}else if(t<2.25){x=a.target.x;image=assets.jump[t<2.1?5:6];const u=(t-1.85)/.4;y=s.camera.y-350+(a.target.y-s.camera.y+350)*u*u;shadow=.1+.9*(t-.95)/1.3;}else{image=assets.land[Math.min(7,Math.floor((t-2.25)/.1))];}if(t>=.95){x=a.target.x;}}
-  else if(q.phase==='vulnerable')image=Art.kings.normal[Math.floor(q.clock*7)%6];else if(q.visibleColor){if(a.kind==='chase'&&b.moving)image=assets.walkColors[q.visibleColor][Math.floor(b.distance/105*8)%8];else image=Art.kings[q.visibleColor][6];rotation=b.displayAngle;}else if(a.kind==='chase'&&b.moving){image=assets.walk[Math.floor(b.distance/105*8)%8];rotation=b.displayAngle;}else{image=Art.kings.normal[6];if(a.kind==='dash')rotation=b.displayAngle;}
+  else if(f.kingEncounter?.exposed>0&&b.moving){image=assets.walk[Math.floor(b.distance/105*8)%8];rotation=b.displayAngle+Math.sin(b.age*5.2)*.12;}
+  else if(q.phase==='vulnerable'||f.kingEncounter?.exposed>0)image=Art.kings.normal[6];else if(q.visibleColor){if(a.kind==='chase'&&b.moving)image=assets.walkColors[q.visibleColor][Math.floor(b.distance/105*8)%8];else image=Art.kings[q.visibleColor][6];rotation=b.displayAngle;}else if(a.kind==='chase'&&b.moving){image=assets.walk[Math.floor(b.distance/105*8)%8];rotation=b.displayAngle;}else{image=Art.kings.normal[6];if(a.kind==='dash')rotation=b.displayAngle;}
   const ground=a.kind==='jump'&&a.age>=.95?a.target:b;g.save();g.fillStyle='#03100888';g.beginPath();g.ellipse(ground.x,ground.y+8,112*shadow,77*shadow,0,0,Math.PI*2);g.fill();
   if(f.padImpact){const p=f.padImpact,t=p.age;g.globalAlpha=Math.min(1,t/.05)*Math.min(1,(4-t)/1.2);g.drawImage(assets.fx[t<.12?0:t<.55?1:t<1.9?2:3],p.x-190,p.y-190,380,380);if(t<.85){const u=t/.85,r=90+80*(1-(1-u)**2),i=Math.min(3,Math.floor(u*4)),w=r*2/[.49,.72,.88,.91][i];g.globalAlpha=(1-u)*.7;g.drawImage(assets.fx[4+i],p.x-w/2,p.y-w/2,w,w);}g.globalAlpha=1;}
 
-  if(!hidden&&image){g.translate(x,y);g.rotate(rotation);g.imageSmoothingEnabled=false;g.drawImage(image,-160,-190);}g.restore();
+  if(!hidden&&image){
+   g.save();g.translate(x,y);g.rotate(rotation);
+   if(a.kind==='dash-charge'){
+    const tension=clamp(a.age/a.duration);
+    g.scale(1+.14*tension,1-.2*tension);
+    g.filter='brightness('+(1+.25*tension)+')';
+   }
+   g.imageSmoothingEnabled=false;g.drawImage(image,-160,-190);g.restore();
+  }
+  if(!hidden&&(q.phase==='vulnerable'||f.kingEncounter?.exposed>0)){
+   for(let i=0;i<4;i++){
+    const angle=b.age*5+i*Math.PI/2,cx=x+Math.cos(angle)*64,cy=y-138+Math.sin(angle)*15;
+    const size=8+Math.sin(angle)*2;
+    g.fillStyle=i%2?'#fff0b3':'#ffd565';g.strokeStyle='#63442a';g.lineWidth=2;
+    g.beginPath();
+    for(let j=0;j<8;j++){
+     const r=j%2?size*.36:size,a=angle*.5+j*Math.PI/4;
+     const xx=cx+Math.cos(a)*r,yy=cy+Math.sin(a)*r;
+     if(j===0)g.moveTo(xx,yy);else g.lineTo(xx,yy);
+    }
+    g.closePath();g.stroke();g.fill();
+   }
+  }
+  g.restore();
   if(!hidden&&!f.kingEncounter){g.fillStyle='#172014';g.fillRect(x-120,y-176,240,8);g.fillStyle='#a4b86e';g.fillRect(x-119,y-175,238*b.hp/b.maxHp,6);}
  }
 };

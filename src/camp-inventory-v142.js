@@ -10,11 +10,38 @@ try{const old=JSON.parse(localStorage.getItem(storageKey)||'null');if(old?.versi
 while(!window.Camp125)await new Promise(ok=>setTimeout(ok,20));
 await GustavEconomy133.ready;storage=GustavEconomy133.model.snapshot();
 const canEquipSlot=(v,place)=>place!=='arrows'||v==='archer';
+function canEquip(v,item){
+ if(!item||!canEquipSlot(v,slot(item)))return false;
+ const required=item.vocacao?.trim().toLowerCase();
+ return !required||required===v;
+}
 const refsKey='bow-rampage.demo.slime-forest.equipment-instances.v142';let instanceRefs={};try{instanceRefs=JSON.parse(localStorage.getItem(refsKey)||'{}');}catch{}if(!instanceRefs||typeof instanceRefs!=='object'||Array.isArray(instanceRefs))instanceRefs={};for(const v of Object.keys(vocNames))instanceRefs[v]||={};
 function itemForInstance(uid){const row=storage.items.find(i=>i.uid===uid);return row?ItemRarity142.resolve(byId.get(row.model),row):null;}
-function equipped(v,place){if(!canEquipSlot(v,place))return null;const id=outfits[v]?.[place],row=storage.items.find(i=>i.uid===instanceRefs[v]?.[place]&&i.model===id)||storage.items.find(i=>i.model===id);return row?itemForInstance(row.uid):null;}
-function owned(id){return storage.items.some(i=>i.model===id);}
-function prune(){let changed=false;for(const outfit of Object.values(outfits))for(const [s,id]of Object.entries(outfit))if(!owned(id)){delete outfit[s];changed=true;}for(const [v,outfit]of Object.entries(outfits))for(const [place,id]of Object.entries(outfit)){if(!canEquipSlot(v,place)){delete outfit[place];delete instanceRefs[v][place];changed=true;continue;}const old=storage.items.find(i=>i.uid===instanceRefs[v][place]&&i.model===id);if(!old){const row=storage.items.find(i=>i.model===id);if(row)instanceRefs[v][place]=row.uid;else delete instanceRefs[v][place];changed=true;}}if(changed)save();}prune();
+function equipped(v,place){if(!canEquipSlot(v,place))return null;const id=outfits[v]?.[place];if(!canEquip(v,byId.get(id)))return null;const row=storage.items.find(i=>i.uid===instanceRefs[v]?.[place]&&i.model===id)||storage.items.find(i=>i.model===id);return row?itemForInstance(row.uid):null;}
+function prune(){
+ let changed=false;
+ for(const [v,outfit] of Object.entries(outfits)){
+  const refs=instanceRefs[v];
+  for(const [place,id] of Object.entries(outfit)){
+   const item=byId.get(id);
+   const row=storage.items.find(i=>i.uid===refs[place]&&i.model===id)||storage.items.find(i=>i.model===id);
+   if(!canEquip(v,item)||slot(item)!==place||!row){
+    delete outfit[place];
+    changed=true;
+   }else if(refs[place]!==row.uid){
+    refs[place]=row.uid;
+    changed=true;
+   }
+  }
+  for(const place of Object.keys(refs)){
+   if(outfit[place])continue;
+   delete refs[place];
+   changed=true;
+  }
+ }
+ if(changed)save();
+}
+prune();
 function save(){try{localStorage.setItem(previewKey,JSON.stringify(outfits));localStorage.setItem(refsKey,JSON.stringify(instanceRefs));}catch{$('inv-save').textContent='Não foi possível guardar a combinação.';}}
 async function artReady(){if(!artPromise)artPromise=(async()=>{if(!window.EquipmentArt123)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='src/equipment-art-v123.js';s.onload=ok;s.onerror=no;document.body.append(s);});await EquipmentArt123.readyPromise;})();return artPromise;}
 function icon(id){return '<canvas width="128" height="128" data-inv-icon="'+E(id)+'" aria-hidden="true"></canvas>';}
@@ -113,9 +140,9 @@ const slotIcons={
  head:'touca-remendada', neck:'pedra-da-atracao', weapon:'espada-de-treino',
  chest:'gibao-remendado', arrows:'flecha-de-madeira', legs:'calcas-remendadas', boots:'botas-gastas'
 };
-function render(){prune();const outfit=outfits[vocation];$('inv-slots').innerHTML=Object.entries(slots).filter(([place])=>canEquipSlot(vocation,place)).map(([s,n])=>'<button class="inventory-slot inv-'+s+'" data-inv-slot="'+s+'"'+(outfit[s]?ItemRarityAura144.attributes(equipped(vocation,s)):'')+' aria-pressed="'+(s===activeSlot)+'" title="'+E(n+(outfit[s]?' · '+byId.get(outfit[s]).nome:''))+'"><span>'+n+'</span>'+(outfit[s]?icon(outfit[s]):'<span class="inventory-slot-ghost" aria-hidden="true">'+icon(slotIcons[s])+'</span>')+'</button>').join('');paint($('inv-slots'));for(const b of $('inv-slots').querySelectorAll('[data-inv-slot]')){b.onclick=()=>{activeSlot=b.dataset.invSlot;selected=outfit[activeSlot]||null;candidateUid=null;render();$('inv-slots').querySelector('[aria-pressed=true]').focus({preventScroll:true});};b.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-inventory-model'))e.preventDefault();};b.ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('application/x-inventory-model');if(byId.has(id)&&slot(byId.get(id))===b.dataset.invSlot){activeSlot=b.dataset.invSlot;equip(id,e.dataTransfer.getData('application/x-inventory-uid'));}};}
+function render(){prune();const outfit=outfits[vocation];$('inv-slots').innerHTML=Object.entries(slots).filter(([place])=>canEquipSlot(vocation,place)).map(([s,n])=>'<button class="inventory-slot inv-'+s+'" data-inv-slot="'+s+'"'+(outfit[s]?ItemRarityAura144.attributes(equipped(vocation,s)):'')+' aria-pressed="'+(s===activeSlot)+'" title="'+E(n+(outfit[s]?' · '+byId.get(outfit[s]).nome:''))+'"><span>'+n+'</span>'+(outfit[s]?icon(outfit[s]):'<span class="inventory-slot-ghost" aria-hidden="true">'+icon(slotIcons[s])+'</span>')+'</button>').join('');paint($('inv-slots'));for(const b of $('inv-slots').querySelectorAll('[data-inv-slot]')){b.onclick=()=>{activeSlot=b.dataset.invSlot;selected=outfit[activeSlot]||null;candidateUid=null;render();$('inv-slots').querySelector('[aria-pressed=true]').focus({preventScroll:true});};b.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-inventory-model'))e.preventDefault();};b.ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('application/x-inventory-model');if(byId.has(id)&&slot(byId.get(id))===b.dataset.invSlot){equip(id,e.dataTransfer.getData('application/x-inventory-uid'));}};}
 const sum=totals(outfit),count=Object.keys(outfit).length;$('inv-equipped-count').textContent=count+' / '+(vocation==='archer'?7:6)+' espaços';$('inv-totals').innerHTML=sum.rows.length?sum.rows.map(r=>'<div class="inventory-stat"><span>'+E(r.name)+'</span><strong class="'+(r.value<0?'negative':'')+'">'+(r.value>0&&r.name!=='Defesa'?'+':'')+r.value.toLocaleString('pt-BR')+(r.unit==='%'?'%':r.unit==='pontos'&&Math.abs(r.value)===1?' ponto':r.unit?' '+r.unit:'')+'</strong></div>').join(''):'<p>Nenhum bônus de equipamento.</p>';const sets={};for(const id of Object.values(outfit)){const set=byId.get(id)?.conjunto;if(set)sets[set]=(sets[set]||0)+1;}$('inv-sets').textContent=Object.entries(sets).map(([set,n])=>set+' · '+n+'/4 peças').join(' • ');renderCandidates();}
-function equip(id,uid){const item=byId.get(id),row=storage.items.find(i=>i.model===id&&(!uid||i.uid===uid));if(!item||!row||!canEquipSlot(vocation,slot(item)))return;activeSlot=slot(item);outfits[vocation][activeSlot]=id;instanceRefs[vocation][activeSlot]=row.uid;save();candidateUid=null;render();$('inv-slots').querySelector('[data-inv-slot="'+activeSlot+'"]').focus();}
+function equip(id,uid){const item=byId.get(id),row=storage.items.find(i=>i.model===id&&(!uid||i.uid===uid));if(!row||!canEquip(vocation,item))return;activeSlot=slot(item);outfits[vocation][activeSlot]=id;instanceRefs[vocation][activeSlot]=row.uid;save();candidateUid=null;render();$('inv-slots').querySelector('[data-inv-slot="'+activeSlot+'"]').focus();}
 function renderCandidates(){
  const equippedUids=new Set(Object.keys(outfits[vocation]).map(place=>instanceRefs[vocation][place]));
  const list=storage.items.filter(row=>!equippedUids.has(row.uid)).map(row=>({...itemForInstance(row.uid),uid:row.uid}));
@@ -124,7 +151,7 @@ $('inv-candidates').innerHTML=Array.from({length:12},(_,index)=>{
  const item=visibleItems[index];
  return item?'<button'+ItemRarityAura144.attributes(item)+' data-inv-model="'+E(item.id)+'" data-inv-uid="'+E(item.uid)+'" aria-label="'+E(item.nome)+'">'+icon(item.id)+'</button>':'<span class="inventory-empty-pocket" aria-hidden="true"></span>';
 }).join('');
-paint($('inv-candidates'));for(const b of $('inv-candidates').querySelectorAll('[data-inv-model]')){b.type='button';b.setAttribute('aria-pressed',String(b.dataset.invUid===candidateUid));b.onclick=()=>{candidateUid=b.dataset.invUid;for(const card of $('inv-candidates').querySelectorAll('[data-inv-uid]'))card.setAttribute('aria-pressed',String(card===b));renderCandidatePreview();};b.draggable=true;b.ondragstart=e=>{e.dataTransfer.setData('application/x-inventory-model',b.dataset.invModel);e.dataTransfer.setData('application/x-inventory-uid',b.dataset.invUid);};}$('inv-page').textContent=(list.length?page+1:0)+' / '+Math.ceil(list.length/12);$('inv-prev').disabled=page===0;$('inv-next').disabled=(page+1)*12>=list.length;$('inv-page').parentElement.hidden=list.length<=12;if(!list.slice(page*12,page*12+12).some(item=>item.uid===candidateUid))candidateUid=null;renderCandidatePreview();}
+paint($('inv-candidates'));for(const b of $('inv-candidates').querySelectorAll('[data-inv-model]')){b.type='button';b.setAttribute('aria-pressed',String(b.dataset.invUid===candidateUid));b.onclick=()=>{candidateUid=b.dataset.invUid;for(const card of $('inv-candidates').querySelectorAll('[data-inv-uid]'))card.setAttribute('aria-pressed',String(card===b));renderCandidatePreview();};b.draggable=canEquip(vocation,byId.get(b.dataset.invModel));b.ondragstart=e=>{e.dataTransfer.setData('application/x-inventory-model',b.dataset.invModel);e.dataTransfer.setData('application/x-inventory-uid',b.dataset.invUid);};}$('inv-page').textContent=(list.length?page+1:0)+' / '+Math.ceil(list.length/12);$('inv-prev').disabled=page===0;$('inv-next').disabled=(page+1)*12>=list.length;$('inv-page').parentElement.hidden=list.length<=12;if(!list.slice(page*12,page*12+12).some(item=>item.uid===candidateUid))candidateUid=null;renderCandidatePreview();}
 function renderCandidatePreview(){
  const panel=$('inv-detail');
  actionSlot.replaceChildren();
@@ -140,6 +167,7 @@ function renderCandidatePreview(){
   panel.innerHTML='<div><h3>'+E(slots[place])+'</h3><p>Espaço vazio. Selecione uma peça da mochila para ver seus atributos.</p></div>';
   return;
  }
+ const compatible=canEquip(vocation,item);
  const remove=!candidate||candidateUid===instanceRefs[vocation][place];
  const next=remove?null:item;
  const before=totals(current?{[place]:current}:{}).rows;
@@ -160,13 +188,13 @@ function renderCandidatePreview(){
   (item.conjunto?'<p>Conjunto · '+E(item.conjunto)+'</p>':'')+
   '</div><div class="inventory-compare">'+
   (item.afinidade?'<p class="inventory-item-description">'+E(item.afinidade)+'</p>':'')+
-  (canEquipSlot(vocation,place)
+  (compatible
    ?'<h4>'+(remove?'Ao desequipar':'Ao equipar')+'</h4>'+
     (diffs.length?'<ul>'+diffs.join('')+'</ul>':'<p>Sem alteração nos atributos.</p>')
-   :'<p>Flechas são exclusivas do Archer.</p>')+
+   :'<p>Equipamento exclusivo de '+E(item.vocacao||'Archer')+'.</p>')+
   '</div>';
  paint(panel);
- if(!canEquipSlot(vocation,place))return;
+ if(!compatible)return;
  const action=document.createElement('button');
  action.type='button';
  action.id=remove?'inv-remove':'inv-equip';
@@ -231,14 +259,229 @@ button.onclick=async()=>{
 };
 $('inv-close').onclick=close;$('inv-vocation').onchange=e=>{vocation=e.target.value;candidateUid=null;activeSlot=null;render();};$('inv-prev').onclick=()=>{page--;renderCandidates();};$('inv-next').onclick=()=>{page++;renderCandidates();};modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if($('inv-attributes').matches(':popover-open'))$('inv-attributes').hidePopover();else close();}if(e.key==='Tab'){const all=[...modal.querySelectorAll('button:not(:disabled),select,input')].filter(el=>el.getClientRects().length);if(e.shiftKey&&document.activeElement===all[0]){all.at(-1).focus();e.preventDefault();}else if(!e.shiftKey&&document.activeElement===all.at(-1)){all[0].focus();e.preventDefault();}}});
 // Gustav keeps storage and forging; equipment lives at the camp's Inventory.
-const host=document.querySelector('#shop-modal .shop-right-col'),bag=document.createElement('section');bag.className='merchant-backpack-panel';bag.id='merchant-bag';while(host.firstChild)bag.append(host.firstChild);host.append(bag);const nav=document.createElement('nav');nav.className='merchant-stations';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Ofícios do Gustav');nav.innerHTML='<button id="gustav-tab-bag" role="tab" aria-controls="merchant-bag">MOCHILA</button><button id="gustav-tab-forge" role="tab" aria-controls="merchant-forge-panel">BIGORNA</button>';host.prepend(nav);const forge=document.createElement('section');forge.id='merchant-forge-panel';forge.className='merchant-forge-panel';forge.hidden=true;forge.innerHTML='<div class="forge-scene"><img src="art/ui/bow-camp-v125/assets/props/gustav-forge.png" alt="Bigorna do Gustav"><div class="forge-work"><h3>BIGORNA DO GUSTAV</h3><p>O lugar para fabricar e aprimorar equipamentos.</p></div></div><div class="forge-desk"><h3>Fabricação</h3><p>As receitas, materiais e custos ainda serão integrados ao inventário do jogo.</p></div>';host.append(forge);
-function station(id){bag.hidden=id!=='bag';forge.hidden=id!=='forge';for(const b of nav.children){const active=b.id==='gustav-tab-'+id;b.setAttribute('aria-selected',String(active));b.setAttribute('aria-pressed',String(active));}if(id==='bag')renderBag();}
-nav.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...nav.children],index=e.key==='Home'?0:e.key==='End'?tabs.length-1:(tabs.indexOf(document.activeElement)+(e.key==='ArrowLeft'?tabs.length-1:1))%tabs.length;tabs[index].click();tabs[index].focus();};$('gustav-tab-bag').onclick=()=>station('bag');$('gustav-tab-forge').onclick=()=>station('forge');
-const bagPages=document.createElement('nav');bagPages.className='bag-pages';bagPages.innerHTML='<button id="bag-prev" class="btn-close-shop">ANTERIOR</button><span id="bag-page"></span><button id="bag-next" class="btn-close-shop">PRÓXIMA</button>';$('backpack-interior').append(bagPages);$('bag-prev').onclick=()=>{bagPage=Math.max(0,bagPage-1);renderBag();};$('bag-next').onclick=()=>{bagPage=Math.min(Math.ceil(storage.items.length/12)-1,bagPage+1);renderBag();};
-function renderBag(){const firstPageFull=storage.items.length>=12;bagPages.hidden=!firstPageFull;if(!firstPageFull)bagPage=0;if(!storage.items.some(i=>i.uid===bagSelection))bagSelection=null;$('bag-prev').disabled=bagPage===0;const pageCount=Math.max(1,Math.ceil(storage.items.length/12));bagPage=Math.min(bagPage,pageCount-1);$('bag-next').disabled=bagPage>=pageCount-1;$('bag-page').textContent=(bagPage+1)+' / '+pageCount;$('bag-occupancy-val').textContent=storage.items.length;$('bag-total-val').textContent='24';$('backpack-grid-container').innerHTML=Array.from({length:12},(_,cell)=>{const index=bagPage*12+cell,row=storage.items[index];return '<button class="backpack-slot '+(!row?'empty':row.uid===bagSelection?'selected':'')+'" data-rarity="'+(row?ItemRarity142.get(row.rarity).id:'')+'" style="--item-rarity:'+(row?ItemRarity142.get(row.rarity).color:'transparent')+';--rarity-rgb:'+(row?ItemRarity142.get(row.rarity).color.match(/[a-f\d]{2}/gi).map(v=>parseInt(v,16)).join(','):'0,0,0')+'" aria-pressed="'+!!(row&&row.uid===bagSelection)+'" data-bag-uid="'+E(row?.uid||'')+'" title="'+(row?E(byId.get(row.model).nome)+' · '+ItemRarity142.get(row.rarity).name:'Espaço vazio')+'" data-bag-index="'+index+'" aria-label="'+(row?E(byId.get(row.model).nome):'Espaço vazio '+(index+1))+'">'+(row?icon(row.model)+'<i class="bag-rarity-mark" title="'+ItemRarity142.get(row.rarity).name+'"></i>':'<span>◇</span>')+'</button>';}).join('');if(window.EquipmentArt123?.ready)paint($('backpack-grid-container'));$('item-inspect-panel').replaceChildren();}
+const host=document.querySelector('#shop-modal .shop-right-col');
+const bag=document.createElement('section');
+bag.className='merchant-backpack-panel';bag.id='merchant-bag';
+while(host.firstChild)bag.append(host.firstChild);
+host.append(bag);
+const nav=document.createElement('nav');
+nav.className='merchant-stations';
+nav.setAttribute('role','tablist');
+nav.setAttribute('aria-label','Ofícios do Gustav');
+nav.innerHTML='<button id="gustav-tab-bag" role="tab" aria-controls="merchant-bag">MOCHILA</button><button id="gustav-tab-anvil" role="tab" aria-controls="merchant-anvil-panel">BIGORNA</button><button id="gustav-tab-forge" role="tab" aria-controls="merchant-forge-panel">FORJA</button>';
+host.prepend(nav);
+const anvil=document.createElement('section'),forge=document.createElement('section');
+anvil.id='merchant-anvil-panel';forge.id='merchant-forge-panel';
+for(const panel of [anvil,forge]){
+ panel.className='merchant-forge-panel';panel.hidden=true;
+ panel.setAttribute('role','tabpanel');host.append(panel);
+}
+anvil.setAttribute('aria-labelledby','gustav-tab-anvil');
+forge.setAttribute('aria-labelledby','gustav-tab-forge');
+for(const [panel,id,label] of [[anvil,'anvil','FRAGMENTAR'],[forge,'forge','FORJAR']]){
+ panel.innerHTML=`<div class="workbench-bag">
+  <div class="workbench-satchel">
+   <div class="backpack-open-art" aria-hidden="true"></div>
+   <div id="${id}-pockets" class="workbench-pockets" aria-label="Mochila"></div>
+  </div>
+  <footer class="workbench-footer">
+   <nav id="${id}-pages" class="workbench-pages" aria-label="Páginas da mochila">
+    <button type="button" class="btn-close-shop" aria-label="Página anterior">‹</button>
+    <span></span>
+    <button type="button" class="btn-close-shop" aria-label="Próxima página">›</button>
+   </nav>
+   <p id="${id}-status" role="status"></p>
+   <button type="button" id="${id==='anvil'?'forge-break':'forge-craft'}" class="btn-close-shop">${label}</button>
+  </footer>
+ </div>`;
+}
+const portraitFrame=$('seller-hero-frame');
+const stationScene=document.createElement('div');
+stationScene.className='gustav-workbench-scene';
+stationScene.hidden=true;
+stationScene.innerHTML=`<img class="workbench-anvil-art" src="art/ui/gustav-workbenches-v261/anvil.webp" alt="Bigorna vista de cima">
+ <img class="workbench-forge-art" src="art/ui/gustav-workbenches-v261/furnace.webp" alt="Boca da fornalha do Gustav">
+ <button type="button" id="anvil-socket" class="workbench-socket" aria-label="Espaço de equipamento na bigorna"></button>
+ <div id="forge-sockets" class="workbench-sockets" aria-label="Espaços de fragmentos na fornalha"></div>`;
+const workshopFx=document.createElement('div');
+workshopFx.className='workbench-fx';
+workshopFx.hidden=true;
+stationScene.append(workshopFx);
+portraitFrame.append(stationScene);
+function clearWorkshopFx(){
+ workshopFx.hidden=true;
+ workshopFx.replaceChildren();
+ delete workshopFx.dataset.effect;
+}
+function revealWorkshopResult(method,outcome){
+ const anvilResult=method==='fragment';
+ if(portraitFrame.dataset.workbench!==(anvilResult?'anvil':'forge'))return;
+ clearWorkshopFx();
+ const effect=document.createElement('span');
+ effect.className='workbench-impact';
+ effect.setAttribute('aria-hidden','true');
+ const reward=document.createElement('div');
+ reward.className='workbench-reward';
+ reward.style.setProperty('--workbench-rarity',ItemRarity142.get(outcome.rarity||outcome.reward.rarity).color);
+ if(anvilResult){
+  const image=document.createElement('img');
+  image.src=fragmentArt[outcome.category];image.alt=fragmentName(outcome.category);
+  reward.append(image);
+ }else{
+  reward.innerHTML=icon(outcome.reward.model);
+  reward.setAttribute('aria-label',outcome.name);
+  if(window.EquipmentArt123?.ready)paint(reward);
+ }
+ workshopFx.append(effect,reward);
+ workshopFx.dataset.effect=anvilResult?'hammer':'fire';
+ workshopFx.hidden=false;
+ window.CampNPC135?.audio.play(anvilResult?'hammer':'forge-fire');
+}
+function showWorkshop(id){
+ const active=id==='anvil'||id==='forge';
+ if(portraitFrame.dataset.workbench!==id)clearWorkshopFx();
+ stationScene.hidden=!active;
+ if(active)portraitFrame.dataset.workbench=id;else delete portraitFrame.dataset.workbench;
+}
+const forgeModel=GustavEconomy142.model;
+const fragmentArt={
+ chest:'art/ui/gustav-fragments-v255/chest.webp',weapon:'art/ui/gustav-fragments-v255/weapon.webp',
+ legs:'art/ui/gustav-fragments-v255/legs.webp',boots:'art/ui/gustav-fragments-v255/boots.webp',
+ head:'art/ui/gustav-fragments-v255/head.webp',neck:'art/ui/gustav-fragments-v255/neck.webp'
+};
+const fragmentNames={chest:'Armadura',weapon:'Arma',legs:'Calça',boots:'Bota',head:'Capacete',neck:'Colar'};
+let forgeBusy=false,placedItem='',placedRecipe=null;
+const workshopPages={anvil:0,forge:0};
+const anvilSocket=$('anvil-socket'),forgeSockets=$('forge-sockets');
+function fragmentName(category){return 'Fragmento de '+fragmentNames[category].toLowerCase();}
+function refreshForgeItems(){renderForge();}
+function availableEquipment(){
+ const equippedIds=new Set(Object.keys(vocNames).flatMap(v=>Object.keys(slots).map(place=>equipped(v,place)?.instanceUid)));
+ return storage.items.filter(row=>!equippedIds.has(row.uid)&&byId.has(row.model)&&forgeModel.fragmentCategories.includes(slot(byId.get(row.model))));
+}
+const dragType='application/x-gustav-workbench';
+
+function putOnWorkbench(id,key,index){
+ if(forgeBusy||portraitFrame.dataset.workbench!==id||!inventoryUnlocked())return;
+ if(id==='anvil'){
+  if(!availableEquipment().some(row=>row.uid===key))return;
+  placedItem=key;
+ }else{
+  const stack=forgeModel.fragmentStacks(storage.materials).find(row=>row.key===key);
+  if(!stack)return;
+  if(placedRecipe&&placedRecipe.key!==key){
+   $('forge-status').textContent='Use fragmentos da mesma categoria e raridade.';
+   return;
+  }
+  const occupied=placedRecipe?.slots||Array(forgeModel.forgeCost).fill(false);
+  const target=index??occupied.indexOf(false);
+  if(target<0||occupied[target]||occupied.filter(Boolean).length>=stack.quantity)return;
+  occupied[target]=true;placedRecipe={...stack,slots:occupied};
+ }
+ clearWorkshopFx();
+ $(id+'-status').textContent='';
+ renderForge();
+}
+function connectSocket(socket,id,index){
+ socket.ondragover=event=>{
+  if(event.dataTransfer.types.includes(dragType)){event.preventDefault();event.dataTransfer.dropEffect='move';}
+ };
+ socket.ondrop=event=>{
+  event.preventDefault();
+  putOnWorkbench(id,event.dataTransfer.getData(dragType),index);
+ };
+}
+connectSocket(anvilSocket,'anvil');
+anvilSocket.onclick=()=>{if(!forgeBusy){placedItem='';renderForge();}};
+for(let i=0;i<forgeModel.forgeCost;i++){
+ const socket=document.createElement('button');
+ socket.type='button';socket.className='workbench-socket';
+ socket.setAttribute('aria-label','Espaço de fragmento '+(i+1));
+ connectSocket(socket,'forge',i);
+ socket.onclick=()=>{
+  if(forgeBusy||!placedRecipe?.slots[i])return;
+  placedRecipe.slots[i]=false;
+  if(!placedRecipe.slots.includes(true))placedRecipe=null;
+  renderForge();
+ };
+ forgeSockets.append(socket);
+}
+for(const id of ['anvil','forge']){
+ const [previous,,next]=$(`${id}-pages`).children;
+ previous.onclick=()=>{workshopPages[id]--;renderForge();};
+ next.onclick=()=>{workshopPages[id]++;renderForge();};
+}
+function renderWorkshopBag(id,rows){
+ const pages=Math.max(1,Math.ceil(rows.length/12)),page=workshopPages[id]=Math.max(0,Math.min(workshopPages[id],pages-1));
+ const [previous,counter,next]=$(id+'-pages').children;
+ previous.disabled=page===0;next.disabled=page===pages-1;
+ counter.textContent=(page+1)+' / '+pages;
+ $(id+'-pages').hidden=pages===1;
+ const host=$(id+'-pockets');
+ host.replaceChildren(...Array.from({length:12},(_,i)=>{
+  const row=rows[page*12+i];
+  if(!row){const empty=document.createElement('span');empty.className='workbench-pocket-empty';return empty;}
+  const button=document.createElement('button'),key=row.key||row.uid;
+  const rank=ItemRarity142.get(row.rarity);
+  button.type='button';button.className='workbench-pocket';
+  button.dataset.workbenchKey=key;
+  button.style.setProperty('--fragment-rarity',rank.color);
+  button.setAttribute('aria-label',row.key?fragmentName(row.category)+' '+rank.name:byId.get(row.model).nome);
+  button.draggable=!forgeBusy;
+  if(row.key){
+   const image=document.createElement('img');image.src=fragmentArt[row.category];image.alt='';image.draggable=false;
+   const count=document.createElement('strong');count.textContent=row.quantity;
+   button.append(image,count);
+  }else button.innerHTML=icon(row.model);
+  button.onclick=()=>putOnWorkbench(id,key);
+  button.ondragstart=event=>{event.dataTransfer.setData(dragType,key);event.dataTransfer.effectAllowed='move';};
+  return button;
+ }));
+ if(window.EquipmentArt123?.ready)paint(host);
+}
+function renderForge(){
+ const equipment=availableEquipment(),stacks=forgeModel.fragmentStacks(storage.materials);
+ const onAnvil=equipment.find(row=>row.uid===placedItem);
+ if(!onAnvil)placedItem='';
+ const current=placedRecipe&&stacks.find(row=>row.key===placedRecipe.key);
+ if(!current||placedRecipe.slots.filter(Boolean).length>current.quantity)placedRecipe=null;
+ anvilSocket.innerHTML=onAnvil?icon(onAnvil.model):'<span>+</span>';
+ anvilSocket.setAttribute('aria-disabled',String(forgeBusy||!onAnvil));
+ if(onAnvil&&window.EquipmentArt123?.ready)paint(anvilSocket);
+ for(const [i,socket] of [...forgeSockets.children].entries()){
+  const occupied=placedRecipe?.slots[i];
+  socket.innerHTML=occupied?'<img src="'+fragmentArt[placedRecipe.category]+'" alt="">':'<span>+</span>';
+  socket.setAttribute('aria-disabled',String(forgeBusy||!occupied));
+ }
+ $('forge-break').disabled=forgeBusy||!inventoryUnlocked()||!onAnvil;
+ $('forge-craft').disabled=forgeBusy||!inventoryUnlocked()||!placedRecipe?.slots.every(Boolean)||storage.items.length>=forgeModel.capacity;
+ if(!anvil.hidden)renderWorkshopBag('anvil',equipment.filter(row=>row.uid!==placedItem));
+ if(!forge.hidden)renderWorkshopBag('forge',stacks.map(row=>row.key===placedRecipe?.key?{...row,quantity:row.quantity-placedRecipe.slots.filter(Boolean).length}:row).filter(row=>row.quantity>0));
+}
+async function forgeAction(method,...args){
+ if(forgeBusy)return;
+ forgeBusy=true;renderForge();
+ const status=$(method==='fragment'?'anvil-status':'forge-status');
+ try{
+  const outcome=await GustavEconomy142.act(method,...args);
+  if(outcome.ok){
+   if(method==='fragment')placedItem='';else placedRecipe=null;
+   const rarity=ItemRarity142.get(outcome.rarity||outcome.reward.rarity).name;
+   status.textContent=method==='fragment'?outcome.name+' desmontado. Fragmento '+rarity+' guardado.':outcome.name+' · '+rarity+' guardado na mochila.';
+   revealWorkshopResult(method,outcome);
+  }else status.textContent=outcome.message||'Não foi possível concluir.';
+ }catch{status.textContent='Não foi possível concluir.';}
+ finally{forgeBusy=false;refreshForgeItems();}
+}
+$('forge-break').onclick=()=>forgeAction('fragment',placedItem);
+$('forge-craft').onclick=()=>{if(placedRecipe?.slots.every(Boolean))forgeAction('forge',placedRecipe.category,placedRecipe.rarity);};
+function station(id){showWorkshop(id);bag.hidden=id!=='bag';anvil.hidden=id!=='anvil';forge.hidden=id!=='forge';for(const b of nav.children){const active=b.id==='gustav-tab-'+id;b.setAttribute('aria-selected',String(active));b.setAttribute('aria-pressed',String(active));}if(id==='bag')renderBag();else refreshForgeItems();}
+nav.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...nav.children],index=e.key==='Home'?0:e.key==='End'?tabs.length-1:(tabs.indexOf(document.activeElement)+(e.key==='ArrowLeft'?tabs.length-1:1))%tabs.length;tabs[index].click();tabs[index].focus();};$('gustav-tab-bag').onclick=()=>station('bag');$('gustav-tab-forge').onclick=()=>station('forge');$('gustav-tab-anvil').onclick=()=>station('anvil');
+const bagPages=document.createElement('nav');bagPages.className='bag-pages';bagPages.innerHTML='<button id="bag-prev" class="btn-close-shop">ANTERIOR</button><span id="bag-page"></span><button id="bag-next" class="btn-close-shop">PRÓXIMA</button>';$('backpack-interior').append(bagPages);$('bag-prev').onclick=()=>{bagPage=Math.max(0,bagPage-1);renderBag();};$('bag-next').onclick=()=>{bagPage=Math.min(Math.ceil((storage.items.length+forgeModel.fragmentStacks(storage.materials).length)/12)-1,bagPage+1);renderBag();};
+function renderBag(){const contents=[...storage.items,...forgeModel.fragmentStacks(storage.materials).map(fragment=>({...fragment,uid:fragment.key}))];const firstPageFull=contents.length>=12;bagPages.hidden=!firstPageFull;if(!firstPageFull)bagPage=0;if(!contents.some(i=>i.uid===bagSelection))bagSelection=null;$('bag-prev').disabled=bagPage===0;const pageCount=Math.max(1,Math.ceil(contents.length/12));bagPage=Math.min(bagPage,pageCount-1);$('bag-next').disabled=bagPage>=pageCount-1;$('bag-page').textContent=(bagPage+1)+' / '+pageCount;$('bag-occupancy-val').textContent=storage.items.length;$('bag-total-val').textContent='24';$('backpack-grid-container').innerHTML=Array.from({length:12},(_,cell)=>{const index=bagPage*12+cell,row=contents[index];if(row?.key){const rank=ItemRarity142.get(row.rarity);return '<button type="button" class="backpack-slot fragment-pocket" data-bag-uid="'+E(row.key)+'" data-fragment-key="'+E(row.key)+'" data-rarity="'+rank.id+'" style="--item-rarity:'+rank.color+'" aria-pressed="'+(bagSelection===row.key)+'" title="'+E(fragmentName(row.category)+' · '+rank.name)+'"><img src="'+fragmentArt[row.category]+'" alt="'+E(fragmentName(row.category))+'"><strong>'+row.quantity+'</strong></button>';}return '<button class="backpack-slot '+(!row?'empty':row.uid===bagSelection?'selected':'')+'" data-rarity="'+(row?ItemRarity142.get(row.rarity).id:'')+'" style="--item-rarity:'+(row?ItemRarity142.get(row.rarity).color:'transparent')+';--rarity-rgb:'+(row?ItemRarity142.get(row.rarity).color.match(/[a-f\d]{2}/gi).map(v=>parseInt(v,16)).join(','):'0,0,0')+'" aria-pressed="'+!!(row&&row.uid===bagSelection)+'" data-bag-uid="'+E(row?.uid||'')+'" title="'+(row?E(byId.get(row.model).nome)+' · '+ItemRarity142.get(row.rarity).name:'Espaço vazio')+'" data-bag-index="'+index+'" aria-label="'+(row?E(byId.get(row.model).nome):'Espaço vazio '+(index+1))+'">'+(row?icon(row.model)+'<i class="bag-rarity-mark" title="'+ItemRarity142.get(row.rarity).name+'"></i>':'<span>◇</span>')+'</button>';}).join('');if(window.EquipmentArt123?.ready)paint($('backpack-grid-container'));$('item-inspect-panel').replaceChildren();}
 $('backpack-grid-container').addEventListener('click',e=>{const button=e.target.closest('[data-bag-uid]');if(!button?.dataset.bagUid)return;bagSelection=button.dataset.bagUid;for(const b of $('backpack-grid-container').children){const selected=b.dataset.bagUid===bagSelection;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));}});
 document.querySelector('#shop-modal .backpack-title').textContent='MOCHILA';$('backpack-open').querySelector('span').textContent='ABRIR MOCHILA';document.querySelector('.backpack-interior-label').textContent='EQUIPAMENTOS E PERTENCES';$('backpack-close').textContent='FECHAR MOCHILA';window.openShopModal=()=>{Camp125.enterMerchant();station('bag');};$('backpack-open').onclick=()=>{$('backpack-interior').hidden=false;$('backpack-open').hidden=true;renderBag();};$('backpack-close').onclick=()=>{$('backpack-interior').hidden=true;$('backpack-open').hidden=false;};
-function refreshStorage(){try{const v=JSON.parse(localStorage.getItem(storageKey)||'null');if(v?.version===1)storage={...v,items:v.items||[],materials:v.materials||{}};}catch{}prune();renderBag();if(!modal.hidden&&window.EquipmentArt123?.ready){render();}}
+function refreshStorage(){try{const v=JSON.parse(localStorage.getItem(storageKey)||'null');if(v?.version===1)storage={...v,items:v.items||[],materials:v.materials||{}};}catch{}prune();renderBag();if(!forge.hidden||!anvil.hidden)refreshForgeItems();if(!modal.hidden&&window.EquipmentArt123?.ready){render();}}
 window.addEventListener('gustav-economy',refreshStorage);window.addEventListener('storage',refreshStorage);
-window.Inventory142=window.Inventory137=window.Inventory133=window.Inventory131={open,close,items,slot,totals,artReady,refreshStorage,async selectOwned(uid){refreshStorage();const row=storage.items.find(i=>i.uid===uid);if(!row)return;if(await open())equip(row.model,uid);},itemForInstance,equipped,get outfits(){return JSON.parse(JSON.stringify(outfits));},get storage(){return JSON.parse(JSON.stringify(storage));}};if(new URLSearchParams(location.search).get('inventory')==='1')open().catch(console.error);
+window.Inventory142=window.Inventory137=window.Inventory133=window.Inventory131={open,close,items,slot,totals,artReady,refreshStorage,showWorkshop,fragmentName,async selectOwned(uid){refreshStorage();const row=storage.items.find(i=>i.uid===uid);if(!row)return;if(await open())equip(row.model,uid);},itemForInstance,equipped,get outfits(){return JSON.parse(JSON.stringify(outfits));},get storage(){return JSON.parse(JSON.stringify(storage));}};if(new URLSearchParams(location.search).get('inventory')==='1')open().catch(console.error);
 })().catch(e=>{console.error(e);});

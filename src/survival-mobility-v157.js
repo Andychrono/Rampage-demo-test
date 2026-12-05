@@ -5,6 +5,7 @@ const {buffs,level}=MorgraBuffs157;
 const maxStamina=100, recovery=20, drain=25, resumeAt=25;
 let levels={}, stamina=maxStamina, exhausted=false;
 const bonus=id=>buffs[id].perRank*level(levels,id);
+Object.defineProperty(session,'ghostDashUnlocked',{get:()=>level(levels,'ghost-dash')>0});
 Object.defineProperty(session,'goldPickupScale',{get:()=>1+bonus('pickup')});
 const label=document.createElement('label');
 label.className='expedition-stamina';

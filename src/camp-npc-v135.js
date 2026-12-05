@@ -1,12 +1,13 @@
 /* Original Bow Rampage expressions and licensed recordings, bound to current results. */
 (async()=>{'use strict';
 while(!window.GustavShop133||!window.Camp125)await new Promise(r=>setTimeout(r,20));
-const $=id=>document.getElementById(id),events={coin:.5,deal:.32,bag:.4,error:.35,select:.3,back:.3,confirm:.35,book:.35,page:.28,cauldron:.22};
+const $=id=>document.getElementById(id),events={coin:.5,deal:.32,bag:.4,error:.35,select:.3,back:.3,confirm:.35,book:.35,page:.28,cauldron:.22,hammer:.62,'forge-fire':.52};
+const workshopSounds={hammer:'art/audio/camp-npc-v135/hammer.wav','forge-fire':'art/audio/camp-npc-v135/forge-fire.wav'};
 let context,master,decoded=new Map(),loading=new Map(),played=0,failures=0,sequence=0;const voices=new Set(),last=new Map(),counts=new Map();
 const enabled=()=>AdventureJournal.state.sound;
 function volume(){try{const n=Number(localStorage.getItem('bow-rampage.demo.new-game-sfx-volume')??.45);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):.45;}catch{return .45;}}
 async function unlock(){if(!context){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;context=new C();master=context.createGain();master.connect(context.destination);}master.gain.value=enabled()?volume():0;if(context.state==='suspended')await context.resume();return context.state==='running';}
-function load(id){if(decoded.has(id))return Promise.resolve(decoded.get(id));if(!loading.has(id))loading.set(id,fetch('art/audio/camp-npc-v135/'+id+'.wav').then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer();}).then(b=>context.decodeAudioData(b)).then(b=>{decoded.set(id,b);return b;}).catch(()=>{loading.delete(id);failures++;return null;}));return loading.get(id);}
+function load(id){if(decoded.has(id))return Promise.resolve(decoded.get(id));if(!loading.has(id))loading.set(id,fetch(workshopSounds[id]||'art/audio/camp-npc-v135/'+id+'.wav').then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer();}).then(b=>context.decodeAudioData(b)).then(b=>{decoded.set(id,b);return b;}).catch(()=>{loading.delete(id);failures++;return null;}));return loading.get(id);}
 function stop(){sequence++;for(const v of voices){try{v.stop();}catch{}}voices.clear();}
 async function play(id){if(!events[id]||!enabled())return false;const t=performance.now();if(t-(last.get(id)??-1000)<100)return false;last.set(id,t);const seq=sequence;try{if(!await unlock())return false;const buffer=await load(id);if(!buffer||seq!==sequence||!enabled()||document.hidden||performance.now()-t>1500)return false;if(voices.size>=5){if(!['coin','deal','error'].includes(id))return false;const oldest=voices.values().next().value;voices.delete(oldest);try{oldest.stop();}catch{}}const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;gain.gain.value=events[id];source.connect(gain);gain.connect(master);voices.add(source);source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect();};source.start();played++;counts.set(id,(counts.get(id)||0)+1);return true;}catch{failures++;return false;}}
 document.addEventListener('pointerdown',()=>{if(enabled())unlock().then(ok=>{if(ok)for(const id of Object.keys(events))load(id);}).catch(()=>{});},{capture:true});
@@ -42,7 +43,8 @@ window.addEventListener('morgra-purchase',()=>{if(visible('witch')){
 }});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const id=b.id;
 if(id==='gustav-tab-bag'||id==='backpack-open'){say('gustav','Abra sua mochila! Escolha uma peça e eu lhe direi quanto posso pagar.');play('bag');}
-else if(id==='gustav-tab-forge'){say('gustav','Uma boa bigorna nunca fica fria por muito tempo. Ainda estou preparando as receitas desta bancada.');play('select');}
+else if(id==='gustav-tab-anvil'){say('gustav','Na bigorna eu separo o que ainda presta numa peça.');play('select');}
+else if(id==='gustav-tab-forge'){say('gustav','Com os fragmentos certos, eu monto um equipamento novo.');play('select');}
 else if(id==='gustav-tab-shop'){say('gustav',greeting());play('select');}
 else if(id==='backpack-close'||id==='gustav-cancel'||id==='bag-sale-cancel'){say('gustav','Sem pressa. Pode olhar mais um pouco antes de fechar negócio.');play('back');}
 else if(b.matches('[data-offer]')){const o=GustavEconomy133.model.snapshot().merchant.offers.find(o=>o.id===b.dataset.offer);if(o){const s=GustavEconomy133.model.snapshot();say('gustav',o.sold?'Essa peça já foi vendida. Tenho outras esperando por um dono.':s.gold<o.price?'Boa escolha, mas ainda faltam algumas moedas. A floresta sempre guarda oportunidades.':'Gostou dessa peça? Confira os atributos e o preço antes de levar.');}play('select');}

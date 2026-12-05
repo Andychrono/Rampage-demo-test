@@ -14,9 +14,9 @@ art.pose=function(e){const mode=e.wolfMode||'idle';if(e.wolfManualFrame!==undefi
  else frame=(mode==='run'?12:4)+Math.floor((e.wolfPhase||0)*8)%8;
  return this.families[e.wolfVariant||'gray'].frames[frame];
 };
-art.image=function(family,pose,kind){if(!kind)return pose.image;const f=this.families[family],key=f.frames.indexOf(pose)+':'+kind;if(f.variants.has(key))return f.variants.get(key);const cv=document.createElement('canvas');cv.width=pose.image.width;cv.height=pose.image.height;const g=cv.getContext('2d');g.filter=kind==='hit'?'brightness(1.7)':'saturate(.35) brightness(1.16)';g.drawImage(pose.image,0,0);g.filter='none';if(f.variants.size>=24)f.variants.delete(f.variants.keys().next().value);f.variants.set(key,cv);return cv;};
+art.image=function(family,pose,kind){if(!kind)return pose.image;const f=this.families[family],key=f.frames.indexOf(pose)+':'+kind;if(f.variants.has(key))return f.variants.get(key);const cv=document.createElement('canvas');cv.width=pose.image.width;cv.height=pose.image.height;const g=cv.getContext('2d');g.filter=kind==='spectral'?'grayscale(1) sepia(1) saturate(2.4) hue-rotate(152deg) brightness(1.45)':kind==='hit'?'brightness(1.7)':'saturate(.35) brightness(1.16)';g.drawImage(pose.image,0,0);g.filter='none';if(f.variants.size>=24)f.variants.delete(f.variants.keys().next().value);f.variants.set(key,cv);return cv;};
 art.draw=function(g,e,shadow=false,light){const p=this.pose(e),k=(e.renderSize||128)/128;g.save();g.imageSmoothingEnabled=false;
  if(shadow){const sun=light?.shadow||{dx:18,dy:25,shear:-.16,flatten:.69,gain:1.12};g.globalAlpha*=.25*(sun.gain||1);g.translate(e.x+sun.dx*.3,e.y+sun.dy*.3);g.transform(1,0,sun.shear*.4,.78,0,0);}else g.translate(e.x,e.y);
- g.rotate(e.angle||0);const im=shadow?p.shadow:this.image(e.wolfVariant,p,e.flash>0?'hit':e.freeze>0?'freeze':null);g.drawImage(im,p.x*k,p.y*k,im.width*k,im.height*k);g.restore();
+ g.rotate(e.angle||0);const im=shadow?p.shadow:this.image(e.wolfVariant,p,e.spectral?'spectral':e.flash>0?'hit':e.freeze>0?'freeze':null);g.drawImage(im,p.x*k,p.y*k,im.width*k,im.height*k);g.restore();
 };root.WolfArt=art;
 })(window);

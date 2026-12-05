@@ -10,6 +10,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const {buffs,level,price,refund}=MorgraBuffs157;
 const entries=Object.entries(buffs);
 const descriptions={
+ 'ghost-dash':'Atravesse obstáculos durante o dash. O movimento termina em terreno livre dentro do mapa.',
  dash:'Cada estrela reduz em 2 s a recarga do dash.',
  stamina:'Cada estrela reduz em 5% o gasto de stamina ao correr.',
  speed:'Cada estrela aumenta em 2% a velocidade ao andar e correr.',
@@ -19,6 +20,7 @@ const descriptions={
  reroll:'Cada estrela concede um novo sorteio na tela de escolha de habilidades. Os usos são renovados no início da próxima partida.'
 };
 const tips={
+ 'ghost-dash':'Um único encantamento vale para todas as vocações a partir da próxima expedição.',
  dash:'Com Fôlego Renovado e este bônus no máximo, a recarga chega a 4 s.',
  stamina:'Caminhe entre corridas para recuperar stamina.',
  speed:'A velocidade extra ajuda a abrir distância enquanto você recupera stamina.',

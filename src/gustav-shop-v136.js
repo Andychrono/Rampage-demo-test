@@ -23,13 +23,36 @@ rope.onpointermove=e=>{if(e.pointerId!==pointer)return;if(!canPull()){pointer=nu
 rope.onpointerup=e=>{if(e.pointerId!==pointer)return;pointer=null;rope.style.removeProperty('--rope-pull');if(pullDistance>=10){dragReleased=performance.now();pull(pullDistance);}};
 rope.onpointercancel=()=>{pointer=null;rope.style.removeProperty('--rope-pull');};rope.onlostpointercapture=()=>{pointer=null;rope.style.removeProperty('--rope-pull');};
 rope.onclick=()=>{if(performance.now()-dragReleased>400)pull();};
-function show(){panel.hidden=false;$('merchant-bag').hidden=true;$('merchant-forge-panel').hidden=true;for(const b of nav.children){b.setAttribute('aria-selected',String(b===tab));b.setAttribute('aria-pressed',String(b===tab));}render();}
-tab.onclick=show;for(const id of ['gustav-tab-bag','gustav-tab-forge'])$(id).addEventListener('click',()=>{panel.hidden=true;});
+function show(){Inventory131.showWorkshop('shop');panel.hidden=false;$('merchant-bag').hidden=true;$('merchant-anvil-panel').hidden=true;$('merchant-forge-panel').hidden=true;for(const b of nav.children){b.setAttribute('aria-selected',String(b===tab));b.setAttribute('aria-pressed',String(b===tab));}render();}
+tab.onclick=show;for(const id of ['gustav-tab-bag','gustav-tab-anvil','gustav-tab-forge'])$(id).addEventListener('click',()=>{panel.hidden=true;});
 document.querySelector('#shop-modal .speech-text').textContent='Uma boa peça pode mudar sua jornada. São só cinco ofertas; escolha com cuidado. Minhas remessas mudam com suas aventuras.';
 const oldOpen=window.openShopModal;window.openShopModal=()=>{oldOpen();show();};
 function storageChanged(){render();Inventory131.refreshStorage();}window.addEventListener('gustav-economy',storageChanged);window.addEventListener('storage',storageChanged);window.addEventListener('adventure-progress',()=>{if(!panel.hidden)render();});
 const grid=$('backpack-grid-container');
-grid.addEventListener('click',e=>{const b=e.target.closest('[data-bag-index]'),row=b&&economy.snapshot().items[Number(b.dataset.bagIndex)];if(!row)return;inspectOwned(row.uid);});
+grid.addEventListener('click',event=>{
+ const button=event.target.closest('[data-bag-uid]');
+ if(button?.dataset.fragmentKey){inspectFragment(button.dataset.fragmentKey);return;}
+ if(button?.dataset.bagUid)inspectOwned(button.dataset.bagUid);
+});
+function inspectFragment(key,note=''){
+ const stack=economy.fragmentStacks(economy.snapshot().materials).find(row=>row.key===key);
+ const target=$('item-inspect-panel');
+ if(!stack){
+  target.textContent=note;
+  return;
+ }
+ const rank=ItemRarity142.get(stack.rarity);
+ target.innerHTML='<div class="bag-storage-info bag-sale-card"><h3>'+escape(Inventory131.fragmentName(stack.category))+'</h3><p>'+escape(rank.name)+' · '+stack.quantity+' na mochila</p><button id="bag-sell" class="btn-close-shop">VENDER 1 · '+stack.price+' OURO</button><p role="status">'+escape(note)+'</p></div>';
+ $('bag-sell').onclick=async()=>{
+  if(busy)return;
+  busy=true;$('bag-sell').disabled=true;
+  try{
+   const result=await GustavEconomy133.act('sellFragment',key,stack.price);
+   window.dispatchEvent(new CustomEvent('gustav-transaction',{detail:{kind:'sell',result}}));
+   inspectFragment(key,result.ok?'Fragmento vendido.':result.message||'Não foi possível vender.');
+  }finally{busy=false;}
+ };
+}
 function inspectOwned(uid,note=''){
  const row=economy.snapshot().items.find(i=>i.uid===uid);
  if(!row)return;

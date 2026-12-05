@@ -7,7 +7,7 @@ const basePose=art.pose;art.pose=function(e){if(e.wolfLegacyRun)return basePose.
 root.WolfGait.runStride=132;root.WolfGait.walkStride=88;root.WolfGait.runFrames=8;art.steadyRegistration=registration;return art;})();
 art.draw=function(g,e,shadow=false,light){const p=this.pose(e),k=(e.renderSize||128)/128;g.save();g.imageSmoothingEnabled=true;
 if(shadow){const sun=light?.shadow||{dx:18,dy:25,shear:-.16,gain:1.12};g.globalAlpha*=.25*(sun.gain||1);g.translate(e.x+sun.dx*.3,e.y+sun.dy*.3);g.transform(1,0,sun.shear*.4,.78,0,0);}else g.translate(e.x,e.y);
-g.rotate(e.wolfVisualAngle??e.angle??0);const im=shadow?p.shadow:this.image(e.wolfVariant,p,e.flash>0?'hit':e.freeze>0?'freeze':null);g.drawImage(im,p.x*k,p.y*k,im.width*k,im.height*k);g.restore();};
+g.rotate(e.wolfVisualAngle??e.angle??0);const im=shadow?p.shadow:this.image(e.wolfVariant,p,e.spectral?'spectral':e.flash>0?'hit':e.freeze>0?'freeze':null);g.drawImage(im,p.x*k,p.y*k,im.width*k,im.height*k);g.restore();};
 const visual=root.WolfStability={version:90,modeDwell:.16,turnRate:4.5,attackTurnRate:14};
 root.WolfGait.advance=function(e,dx,dy){if(!e.wolfLocomoting||e.action||e.dead||e.freeze>0||e.stun>0||e.root>0||e.pushTime>0)return;const forward=Math.max(0,dx*Math.cos(e.angle+Math.PI/2)+dy*Math.sin(e.angle+Math.PI/2));e.wolfPhase=(e.wolfPhase+forward/(e.wolfMode==='run'?this.runStride:this.walkStride))%1;};
 visual.advance=function(e,dx,dy,dt){if(!Number.isFinite(e.wolfVisualAngle))e.wolfVisualAngle=e.angle||0;if(!e.wolfVisualMode){e.wolfVisualMode=e.wolfMode||'idle';e.wolfVisualPhase=e.wolfPhase||0;}

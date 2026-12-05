@@ -18,7 +18,7 @@ root.InitialPowers={ids,notes,
  describe(build,id){const vocation=Object.keys(ids).find(v=>ids[v]===id);if(!vocation)return '';const rank=build.powers[id]||0;return notes[vocation][Math.min(4,rank)];}
 };
 for(const [id,name,image,icon,description,scalesWith]of [
- ['knight-slash','Slash','art/ui/initial-powers-v152/knight-slash.png','art/ui/initial-powers-v152/knight-slash.png',notes.knight[0],['area','attack-recovery']],
- ['piercing-arrow','Flecha Perfurante','art/ui/initial-powers-v152/piercing-arrow.png','art/ui/initial-powers-v152/piercing-arrow.png',notes.archer[0],['quantity','projectile-speed']]
+ ['knight-slash','Slash','art/ui/initial-powers-v152/knight-slash.png','art/ui/initial-slash-v118.svg',notes.knight[0],['area','attack-recovery']],
+ ['piercing-arrow','Flecha Perfurante','art/ui/initial-powers-v152/piercing-arrow.png','art/ui/initial-arrow-v118.svg',notes.archer[0],['quantity','projectile-speed']]
 ])root.RunCardCatalog.unshift({id,name,kind:'power',group:'Arma inicial',image,icon,description,scalesWith,starterOnly:true});
 })(window);

@@ -65,6 +65,7 @@ const update=session.update;
 session.update=function(dt){
  const result=update.call(this,dt);
  if(this.active)bursts=bursts.filter(burst=>(burst.age+=dt)<.72);
+ if(this.forest.kingEncounter)portal=null;
  if(portal&&this.active&&this.phase==='playing'){
   portal.age+=dt;
   const [x,y]=this.ctx.bodyCenter();

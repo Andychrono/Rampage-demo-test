@@ -82,18 +82,41 @@ const start=()=>{
  const returnLink=button('result-camp-return');
  panel.append(returnLink);
  const showCopy=installCopy(panel);
+ const stats=document.createElement('dl');
+ stats.className='defeat-stats';
+ stats.hidden=true;
+ panel.querySelector('#session-message').after(stats);
+ function updateDefeat(){
+  const lost=s.phase==='dead';
+  panel.classList.toggle('is-defeat',lost);
+  stats.hidden=!lost;
+  if(!lost)return;
+  const duration=Math.floor(s.elapsed/60)+':'+String(Math.floor(s.elapsed%60)).padStart(2,'0');
+  panel.querySelector('#session-title').textContent='Expedição encerrada';
+  panel.querySelector('#session-message').textContent=root.VocationProfiles.get(s.ctx.player.vocation).name+' · Floresta das Slimes'+(s.forest?.kingEncounter?' · King Slime, fase '+s.forest.kingEncounter.phase:'');
+  panel.querySelector('#start-round').textContent='Tentar novamente';
+  stats.replaceChildren();
+  for(const [label,value] of [['Tempo',duration],['Nível',s.run.level],['Abates',s.kills],['XP recolhida',s.collectedXP],['Ouro recolhido',s.forest?.gold||0]]){
+   const box=document.createElement('div'),name=document.createElement('dt'),number=document.createElement('dd');
+   name.textContent=label;number.textContent=value;
+   box.append(name,number);stats.append(box);
+  }
+ }
+
  const oldRestart=s.restart;
  s.restart=function(...args){
   this.forestPause?.hide();
   const result=oldRestart.apply(this,args);
   returnLink.hidden=true;
   showCopy('');
+  updateDefeat();
   return result;
  };
  const oldEnd=s.end;
  s.end=function(...args){
   const result=oldEnd.apply(this,args);
   returnLink.hidden=false;
+  updateDefeat();
   showCopy(this.phase==='dead'?defeatReport():'');
   return result;
  };

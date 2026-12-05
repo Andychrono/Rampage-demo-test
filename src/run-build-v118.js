@@ -8,7 +8,7 @@ const powerModifiers=[
 ];
 class RunBuild {
  constructor(catalog=root.RunCardCatalog,random=Math.random){this.catalog=catalog;this.random=random;this.reset();}
- reset(){this.powers={};this.passives={};this.level=1;this.xp=0;this.pending=0;this.totalXp=0;this.revision=0;if(this.vocation)this.seedInitial();}
+ reset(){this.returnSeedSpent=false;this.powers={};this.passives={};this.level=1;this.xp=0;this.pending=0;this.totalXp=0;this.revision=0;if(this.vocation)this.seedInitial();}
  setVocation(vocation){if(vocation!==null&&!root.VocationProfiles?.all[vocation])throw Error("Vocação inválida");const previous=this.initialPower;this.vocation=vocation;this.initialPower=root.InitialPowers.ids[vocation]||null;if(previous&&previous!==this.initialPower)delete this.powers[previous];this.seedInitial();this.revision++;return this;}
  seedInitial(){this.initialPower=root.InitialPowers.ids[this.vocation]||null;if(this.initialPower&&!this.powers[this.initialPower])this.powers[this.initialPower]=1;}
  maxRank(id){return id==='quantity'?2:LIMITS.maxLevel;}
@@ -19,7 +19,7 @@ class RunBuild {
  quantityBonus(id,baseCount=Infinity){return this.supports(id,'quantity')?Math.min(baseCount,this.rank('quantity')):0;}
  entry(id){return this.catalog.find(c=>c.id===id);}
  owned(card){return(card.kind==='power'?this.powers:this.passives)[card.id]||0;}
- canTake(id){const card=this.entry(id);if(!card||card.starterOnly&&card.id!==this.initialPower)return false;const collection=card.kind==='power'?this.powers:this.passives;return(collection[id]||0)<this.maxRank(id)&&(!!collection[id]||Object.keys(collection).length<(card.kind==='power'?LIMITS.powers:LIMITS.passives));}
+ canTake(id){const card=this.entry(id);if(!card||(id==='return-seed'&&this.returnSeedSpent)||card.starterOnly&&card.id!==this.initialPower)return false;const collection=card.kind==='power'?this.powers:this.passives;return(collection[id]||0)<this.maxRank(id)&&(!!collection[id]||Object.keys(collection).length<(card.kind==='power'?LIMITS.powers:LIMITS.passives));}
  take(id){if(!this.canTake(id))return false;const card=this.entry(id),collection=card.kind==='power'?this.powers:this.passives;collection[id]=(collection[id]||0)+1;this.revision++;return true;}
  supports(id,passive){return this.entry(id)?.scalesWith.includes(passive)??false;}
  powerStats(id){

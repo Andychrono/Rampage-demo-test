@@ -7,7 +7,47 @@ function embers(ctx,x,y,angle,age,speed){const length=Math.min(90,Math.max(0,age
 function hotTrail(ctx,o){const length=Math.min(110,o.age*o.speed);if(length<3)return;ctx.save();ctx.translate(Math.round(o.x),Math.round(o.y));ctx.rotate(o.angle);
  for(const [width,color,alpha] of [[8,'#6e2819',.5],[4.5,'#ce692e',.6],[1.5,'#efb85c',.65]]){ctx.fillStyle=color;ctx.globalAlpha=alpha;ctx.beginPath();for(const side of [1,-1])for(let j=0;j<=14;j++){const u=side===1?j/14:1-j/14,x=-length*u,y=Math.sin(o.age*23-u*10)*3*Math.sin(u*Math.PI)+side*width*(1-u)**.8;if(side===1&&j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.fill();}ctx.restore();}
 function bolt(ctx,o){if(!ready)return;shadow(ctx,o.x,o.y,registration.flightWidth);hotTrail(ctx,o);embers(ctx,o.x,o.y,o.angle,o.age,o.speed);draw(ctx,4+Math.floor(o.age*16)%4,o.x,o.y,o.angle,registration.flightWidth);}
-function ground(engine,ctx,z){if(!ready)return;const t=z.age-z.delay;if(t<0)return;const left=z.life-t,ending=left<.32,width=registration.groundWidth*z.radius/23,index=ending?12+Math.min(3,Math.floor((.32-left)/.08)):8+Math.floor(t*12+z.x*.01)%4,fade=Math.min(1,t/.1,Math.max(0,left)/.12);shadow(ctx,z.x,z.y,width,.16*fade);draw(ctx,index,z.x,z.y,0,width,fade,registration.groundHeightRatio);}
+function ground(engine,ctx,z){
+ if(!ready)return;
+ const t=z.age-z.delay,left=z.life-t;
+ if(t<0||left<=0)return;
+ const fade=Math.min(1,t/.10,left/.26);
+ const scale=z.radius/23, width=registration.groundWidth*scale;
+ const from=z.trailFrom;
+ if(from&&from.expires>engine.time){
+  const dx=z.x-from.x,dy=z.y-from.y,length=Math.hypot(dx,dy);
+  if(length>0&&length<z.radius*3){
+   const heat=fade*Math.min(1,(from.expires-engine.time)/.26);
+   ctx.save();
+   ctx.globalAlpha*=heat;
+   ctx.translate(from.x,from.y);
+   ctx.rotate(Math.atan2(dy,dx));
+   ctx.fillStyle='#642615';
+   ctx.beginPath();
+   ctx.ellipse(length*.5,0,length*.64,6*scale,0,0,Math.PI*2);
+   ctx.fill();
+   ctx.fillStyle='#d95a27';
+   ctx.beginPath();
+   ctx.ellipse(length*.5,0,length*.55,2.8*scale,0,0,Math.PI*2);
+   ctx.fill();
+   ctx.fillStyle='#ffb24a';
+   ctx.fillRect(length*.24,-scale,length*.52,1.4*scale);
+   ctx.restore();
+  }
+ }
+ const phase=((Math.floor(z.x*.11+z.y*.17)%4)+4)%4;
+ const index=left<.32?12+Math.min(3,Math.floor((.32-left)/.08)):8+(Math.floor(t*12)+phase)%4;
+ shadow(ctx,z.x,z.y,width,.16*fade);
+ draw(ctx,index,z.x,z.y,0,width*(.9+phase*.06),fade,registration.groundHeightRatio*(.85+phase*.1));
+ ctx.save();
+ ctx.fillStyle='#ffd18a';
+ for(let i=0;i<2;i++){
+  const rise=(t*1.7+phase*.21+i*.46)%1;
+  ctx.globalAlpha=fade*(1-rise)*.72;
+  ctx.fillRect(Math.round(z.x+(-6+i*12+rise*7)*scale),Math.round(z.y-(5+rise*16)*scale),2,2);
+ }
+ ctx.restore();
+}
 function emit(engine,kind,x,y,angle){engine.flameEvents??=[];engine.flameEvents.push({visualScale:engine.stats?.area||1,kind,x,y,angle,age:0,life:kind==='launch'?.16:.22});if(engine.flameEvents.length>64)engine.flameEvents.shift();}
 function cast(engine,id,p,angle){if(id==='wandering-flames')emit(engine,'launch',p.x,p.y,angle);}
 function contact(engine,x,y,angle){emit(engine,'contact',x,y,angle);}

@@ -1,23 +1,58 @@
 /* Current cards reflect the implemented powers; recipes remain undisclosed. */
 (function(root){root.RunCardCatalog=[
   {
+    "id": "spectral-wolf",
+    "name": "Lobo Espectral",
+    "description": "Um lobo de névoa investe contra um inimigo próximo e fere todos que atravessa. Cada nível aumenta o dano e o alcance. No nível 5, dois lobos atacam em sequência por ângulos diferentes.",
+    "group": "Invocações",
+    "kind": "power",
+    "image": "art/ui/spectral-wolf-v248/card.webp",
+    "icon": "art/ui/spectral-wolf-v248/icon.webp",
+    "scalesWith": ["damage", "area", "attack-speed"]
+  },
+  {
+    "id": "return-seed",
+    "name": "Semente do Retorno",
+    "description": "Ao receber dano fatal, renasça uma vez por expedição com 15, 25, 35, 40 ou 50 de vida, conforme o nível.",
+    "group": "Defensiva",
+    "kind": "passive",
+    "image": "art/ui/run-cards-v243/return-seed.webp",
+    "icon": "art/ui/run-cards-v243/return-seed-icon.webp",
+    "scalesWith": []
+  },
+  {
+    "id": "amber-seal",
+    "name": "Selo de Âmbar",
+    "description": "Deixa uma armadilha no chão a cada 8 s no primeiro nível. Depois de armada, explode quando um inimigo pisa, causando dano e prendendo inimigos próximos. Os níveis aumentam dano, alcance e duração da prisão.",
+    "group": "Controle",
+    "kind": "power",
+    "image": "art/ui/run-cards-v243/amber-seal.webp",
+    "icon": "art/ui/run-cards-v243/amber-seal-icon.webp",
+    "scalesWith": [
+      "damage",
+      "area",
+      "duration",
+      "attack-speed"
+    ]
+  }, 
+  {
     "id": "super-dash",
     "name": "Super Dash",
     "description": "Aumenta em 15% por nível a distância percorrida pelo dash. A recarga continua igual.",
     "group": "Mobilidade",
     "kind": "passive",
-    "image": "art/ui/super-dash-v188.svg",
-    "icon": "art/ui/super-dash-v188.svg",
+    "image": "art/ui/run-cards-v243/super-dash.webp",
+    "icon": "art/ui/run-cards-v243/super-dash-icon.webp",
     "scalesWith": []
   },
   {
     "id": "marsh-bell",
     "name": "Sino do Brejo",
-    "description": "A cada 3,2 s, lança notas coloridas em direções diferentes. Cada nota causa dano e empurra ao acertar. Do nível 1 ao 5, lança 2, 3, 4, 5 e 7 notas.",
+    "description": "Lança notas em várias direções, causando dano e empurrando inimigos. A recarga inicial é de 3,2 s. Do nível 1 ao 5, lança 2, 3, 4, 5 e 10 notas. No nível máximo, toca uma melodia a cada ativação.",
     "group": "Controle",
     "kind": "power",
-    "image": "art/ui/sino-do-brejo-v187.svg",
-    "icon": "art/ui/sino-do-brejo-v187.svg",
+    "image": "art/ui/run-cards-v243/marsh-bell.webp",
+    "icon": "art/ui/run-cards-v243/marsh-bell-icon.webp",
     "scalesWith": ["area", "attack-speed"]
   },
   {
@@ -26,8 +61,8 @@
     "description": "O dash deixa uma trilha que envenena quem passar por ela. Cada inimigo recebe uma aplicação por dash. Níveis aumentam largura, duração e dano.",
     "group": "Mobilidade",
     "kind": "power",
-    "image": "art/ui/rastro-venenoso-v187.svg",
-    "icon": "art/ui/rastro-venenoso-v187.svg",
+    "image": "art/ui/run-cards-v243/venom-dash.webp",
+    "icon": "art/ui/run-cards-v243/venom-dash-icon.webp",
     "scalesWith": ["super-dash", "dash-recovery"]
   },
   {
@@ -50,7 +85,8 @@
     "kind": "power",
     "image": "art/run-cards-20261126/cards/royal-protection-v53.png",
     "icon": "art/run-cards-20261126/icons/royal-protection-v53.png",
-    "scalesWith": ["quantity", "duration"],
+    "scalesWith": ["quantity", "duration",
+      "attack-speed"],
     "originalImage": "art/shared-powers-20261124/cards/royal-protection-v1.png",
     "artAspect": 1
   },
@@ -201,7 +237,7 @@
   {
     "id": "damage",
     "name": "Força",
-    "description": "Aumenta o dano dos poderes compatíveis.",
+    "description": "+15% de dano por nível para poderes compatíveis.",
     "group": "Ofensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/damage.webp",
@@ -212,7 +248,7 @@
   {
     "id": "attack-speed",
     "name": "Ritmo",
-    "description": "Acelera a ativação dos poderes compatíveis.",
+    "description": "+12% de frequência por nível para poderes compatíveis.",
     "group": "Ofensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/attack-speed.webp",
@@ -223,7 +259,7 @@
   {
     "id": "area",
     "name": "Amplitude",
-    "description": "Amplia o tamanho e a área dos efeitos.",
+    "description": "+25% de área por nível para poderes compatíveis.",
     "group": "Ofensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/area.webp",
@@ -245,7 +281,7 @@
   {
     "id": "duration",
     "name": "Persistência",
-    "description": "Prolonga a duração dos seus efeitos.",
+    "description": "+20% de duração por nível para poderes compatíveis.",
     "group": "Ofensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/duration.webp",
@@ -256,7 +292,7 @@
   {
     "id": "projectile-speed",
     "name": "Projétil Veloz",
-    "description": "Seus projéteis viajam mais rápido.",
+    "description": "+18% de velocidade por nível para projéteis compatíveis.",
     "group": "Ofensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/projectile-speed.webp",
@@ -267,7 +303,7 @@
   {
     "id": "critical",
     "name": "Precisão",
-    "description": "Aumenta a chance de acertos críticos.",
+    "description": "+5 pontos percentuais de chance de crítico por nível para poderes compatíveis. Um crítico causa 75% a mais de dano.",
     "group": "Ofensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/critical.webp",
@@ -278,7 +314,7 @@
   {
     "id": "movement",
     "name": "Passo Veloz",
-    "description": "Aumenta a velocidade de movimento.",
+    "description": "+5% de velocidade de movimento por nível.",
     "group": "Mobilidade",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/movement.webp",
@@ -317,7 +353,7 @@
   {
     "id": "attack-recovery",
     "name": "Prontidão",
-    "description": "Reduz a espera entre ataques básicos compatíveis.",
+    "description": "Divide o intervalo de ataques básicos compatíveis por 1,1 no primeiro nível, chegando a 1,5 no quinto.",
     "group": "Utilidade",
     "kind": "passive",
     "image": "art/run-cards-20261126/cards/attack-recovery-v53.png",
@@ -331,7 +367,7 @@
   {
     "id": "health",
     "name": "Vitalidade",
-    "description": "Aumenta a vida máxima.",
+    "description": "+20 de vida máxima por nível.",
     "group": "Defensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/health.webp",
@@ -342,7 +378,7 @@
   {
     "id": "defense",
     "name": "Couraça",
-    "description": "Reduz o dano recebido.",
+    "description": "Reduz o dano recebido em cerca de 15% no primeiro nível e até 47% no quinto, antes do arredondamento.",
     "group": "Defensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/defense.webp",
@@ -362,7 +398,7 @@
   {
     "id": "health-recovery",
     "name": "Regeneração",
-    "description": "Recupera vida ao longo do tempo.",
+    "description": "Recupera 0,45 de vida por segundo por nível.",
     "group": "Defensiva",
     "kind": "passive",
     "image": "art/run-card-thumbnails-20261124/health-recovery.webp",

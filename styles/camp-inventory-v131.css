@@ -395,3 +395,82 @@
 }
 
 #shop-modal #camp-inventory-open[hidden] { display: none !important; }
+
+
+#shop-modal :is(#merchant-anvil-panel,#merchant-forge-panel){min-height:0;overflow:auto}
+#shop-modal #merchant-anvil-panel:not([hidden]){display:flex;flex-direction:column}
+#shop-modal #merchant-forge-panel:not([hidden]){display:flex;flex-direction:column}
+.anvil-scene{flex:1;min-height:355px;display:flex;align-items:flex-end}
+.anvil-scene>img{inset:0;object-position:center 50%;filter:none}
+.anvil-work{position:relative;width:100%;padding:48px 18px 15px;color:#efd196;background:linear-gradient(transparent,#0b1019f7 40%)}
+.anvil-work h3,.forge-furnace h3{margin:0 0 7px;color:#f1ce85;font:inherit;font-size:12px}
+.anvil-work label,.forge-crafting label{display:block;font-size:9px;margin:0 0 5px;color:#ead5aa}
+.anvil-work select,.forge-crafting select{width:100%;padding:6px;color:#efd6a1;background:#101723;border:1px solid #675237;border-radius:3px}
+.anvil-work p,.forge-crafting p{font:12px/1.4 system-ui;margin:7px 0;color:#dfc9a3}
+:is(#anvil-status,#forge-status):empty{display:none}
+:is(.anvil-work,.forge-crafting)>.btn-close-shop{display:block;margin-left:auto}
+.forge-furnace{flex:1;min-height:175px}
+.forge-furnace>img{inset:0;object-position:center 57%;filter:none}
+.forge-furnace h3{position:absolute;inset:auto 0 0;padding:24px 16px 11px;margin:0;background:linear-gradient(transparent,#0b1019f7)}
+.forge-crafting{padding:12px 15px}
+.forge-fragments{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:8px}
+.forge-fragments button{display:grid;justify-items:center;align-content:center;padding:4px 2px;color:#efd8ae;background:#101723;border:1px solid #615044;border-radius:4px;font:11px/1.15 system-ui;cursor:pointer}
+.forge-fragments button[aria-pressed="true"]{border-color:var(--fragment-rarity);background:#2d2419}
+.forge-fragments img{width:38px;height:38px;object-fit:contain}
+.forge-fragments strong{color:var(--fragment-rarity);margin-top:3px}
+@media(max-width:650px){.forge-fragments{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#seller-hero-frame[data-workbench]>.seller-avatar-img,#seller-hero-frame[data-workbench]>.seller-tag-overlay{visibility:hidden}
+.gustav-workbench-scene{position:absolute;inset:0;z-index:2;overflow:hidden}
+.gustav-workbench-scene[hidden]{display:none}
+.gustav-workbench-scene>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+#seller-hero-frame[data-workbench="anvil"] :is(.workbench-forge-art,.workbench-sockets),#seller-hero-frame[data-workbench="forge"] :is(.workbench-anvil-art,#anvil-socket){display:none}
+.workbench-sockets,#anvil-socket{position:absolute;left:50%;top:57%;transform:translate(-50%,-50%)}
+#anvil-socket{left:54%;top:49%}
+.workbench-sockets{display:flex;gap:6px}
+.workbench-socket{display:grid;place-items:center;width:clamp(35px,4vw,58px);aspect-ratio:1;padding:5px;border:1px solid #e8bd71;background:#191713df;color:#e5c393;box-shadow:0 3px 12px #000a;border-radius:4px;cursor:pointer}
+.workbench-socket[aria-disabled="true"]{opacity:1;cursor:default;border-style:dashed;background:#191713aa}
+.workbench-socket :is(img,canvas){width:100%;height:100%;object-fit:contain}
+.workbench-controls{display:flex;flex:1;flex-direction:column;gap:10px;padding:20px;color:#ead5a8;background:#0b1019}
+.workbench-controls h3{font:inherit;font-size:13px;color:#f0cc87;margin:0 0 5px}
+.workbench-controls label{font-size:9px}
+.workbench-controls select{width:100%;padding:7px;color:#efd6a1;background:#101723;border:1px solid #675237;border-radius:3px}
+.workbench-controls p{font:13px/1.4 system-ui;min-height:0;margin:0;color:#dfc9a3}
+.workbench-controls .btn-close-shop{align-self:flex-end}
+.workbench-action{margin-top:auto}
+#shop-modal .fragment-pocket{position:relative}
+#shop-modal .fragment-pocket img{width:80%;height:80%;object-fit:contain;pointer-events:none}
+#shop-modal .fragment-pocket strong{position:absolute;right:4px;bottom:3px;padding:1px 3px;color:var(--item-rarity);background:#14110e;font:700 11px system-ui}
+
+.workbench-bag{display:flex;flex:1;flex-direction:column;justify-content:center;padding:8px 8px 12px}
+.workbench-satchel{position:relative;width:100%;aspect-ratio:614/341}
+.workbench-satchel .backpack-open-art{mask-image:none;filter:brightness(.95)}
+.workbench-pockets{position:absolute;left:15.15%;top:20.23%;width:73%;height:62.17%;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:7.55% 3.37%}
+.workbench-pocket,.workbench-pocket-empty{position:relative;display:grid;place-items:center;border-radius:7px;border:1px solid #ba8b5e65;background:#160e0b70;min-width:0;min-height:0}
+.workbench-pocket{padding:4px;cursor:grab}
+.workbench-pocket:hover,.workbench-pocket:focus-visible{outline:1px solid var(--fragment-rarity);outline-offset:-2px;background:#372312b0}
+.workbench-pocket :is(img,canvas){width:93%;height:93%;object-fit:contain;pointer-events:none;min-height:0}
+.workbench-pocket strong{position:absolute;right:3px;bottom:2px;padding:0 3px;background:#17120e;color:var(--fragment-rarity);font:700 12px system-ui;pointer-events:none}
+.workbench-footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 12px}
+.workbench-pages{display:flex;align-items:center;gap:6px;margin-right:auto}
+.workbench-pages[hidden]{display:none}
+.workbench-footer p{font:12px/1.3 system-ui;color:#ead5a8;margin:0;text-align:right}
+.workbench-footer p:empty{display:none}
+
+/* Art, input and output share the same scene coordinates. */
+.gustav-workbench-scene{isolation:isolate}
+.gustav-workbench-scene>img{display:block;max-width:none;object-position:50% 50%}
+.workbench-fx[hidden]{display:none}
+.workbench-fx{position:absolute;z-index:3;left:50%;top:57%;width:90px;height:90px;transform:translate(-50%,-50%);pointer-events:none}
+.workbench-fx[data-effect="hammer"]{left:54%;top:49%}
+.workbench-impact,.workbench-reward{position:absolute;inset:0;display:grid;place-items:center}
+.workbench-impact{border-radius:50%;mix-blend-mode:screen}
+.workbench-fx[data-effect="hammer"] .workbench-impact{background:radial-gradient(circle,#fff4c9 0%,#faab3975 33%,transparent 67%);animation:workbench-strike .36s ease-out both}
+.workbench-fx[data-effect="fire"] .workbench-impact{background:radial-gradient(ellipse at 50% 75%,#fff0a3,#ff861796 38%,transparent 68%);animation:workbench-fire .8s ease-out both}
+.workbench-reward{inset:12px;border-radius:7px;border:1px solid var(--workbench-rarity);background:#130e0ceb;box-shadow:0 0 16px var(--workbench-rarity);animation:workbench-reveal .44s .14s both}
+.workbench-fx[data-effect="fire"] .workbench-reward{animation-delay:.37s}
+.workbench-reward :is(img,canvas){width:88%;height:88%;object-fit:contain}
+@keyframes workbench-strike{0%{opacity:1;transform:scale(.35)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes workbench-fire{0%{opacity:.4;transform:scale(.6) translateY(10px)}40%{opacity:1}100%{opacity:0;transform:scale(1.45) translateY(-28px)}}
+@keyframes workbench-reveal{0%{opacity:0;transform:translateY(9px) scale(.72)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.workbench-impact{display:none}.workbench-fx .workbench-reward{animation:none}}

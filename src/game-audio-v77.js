@@ -7,7 +7,7 @@ async function unlock(){if(!context){const C=root.AudioContext||root.webkitAudio
 function load(id){if(buffers.has(id))return Promise.resolve(buffers.get(id));if(pending.has(id))return pending.get(id);const p=fetch((['mud-step','stone-step'].includes(id)?'art/audio/environment-v77/':'art/audio/basic-20261124/')+id+'.wav').then(r=>{if(!r.ok)throw Error('Sound unavailable '+id);return r.arrayBuffer();}).then(a=>context.decodeAudioData(a)).then(b=>{buffers.set(id,b);return b;});pending.set(id,p);return p;}
 function play(id,{x,y,volume:gain=.65,cooldown=.09,priority=false}={}){if(!context||context.state!=='running'||muted||volume<=0||!ids.includes(id))return false;const now=context.currentTime;if(now-(last.get(id)??-10)<cooldown){blocked++;return false;}const session=root.IslandSession,p=session?.ctx?.bodyCenter();let pan=0,attenuation=1;if(p&&Number.isFinite(x)&&Number.isFinite(y)){const d=Math.hypot(x-p[0],y-p[1]);if(d>1100)return false;attenuation=Math.max(.12,1-d/1300);pan=Math.max(-.8,Math.min(.8,(x-p[0])/850));}if(voices.size>=12){if(!priority){blocked++;return false;}const oldest=voices.values().next().value;voices.delete(oldest);oldest.stop();}last.set(id,now);const requested=now;
 load(id).then(buffer=>{if(context.currentTime-requested>.22||muted||context.state!=='running')return;if(voices.size>=12){if(!priority){blocked++;return;}const oldest=voices.values().next().value;voices.delete(oldest);oldest.stop();}const source=context.createBufferSource(),g=context.createGain();source.buffer=buffer;g.gain.value=gain*attenuation;let panNode;if(context.createStereoPanner){panNode=context.createStereoPanner();panNode.pan.value=pan;source.connect(g);g.connect(panNode);panNode.connect(master);}else{source.connect(g);g.connect(master);}voices.add(source);source.onended=()=>{voices.delete(source);source.disconnect();g.disconnect();panNode?.disconnect();};source.start();played++;}).catch(()=>{});return true;}
-let marshBellStrike;
+let marshBellStrike,lastBellAccent=-Infinity;
 function bellStrike(){
  if(marshBellStrike)return marshBellStrike;
  const rate=context.sampleRate,length=Math.round(rate*.95);
@@ -29,11 +29,12 @@ function bell(notes){
  if(!context||context.state!=='running'||muted||volume<=0)return false;
  const scale=[0,2,4,5,7,9,11],now=context.currentTime;
  for(const {note,delay=0,accent} of notes){
-  if(scale[note]===undefined)continue;
+  if(scale[note]===undefined||(accent&&now-lastBellAccent<.06))continue;
+  if(accent)lastBellAccent=now;
   const source=context.createBufferSource(),gain=context.createGain();
   source.buffer=bellStrike();
   source.playbackRate.value=2**(scale[note]/12);
-  gain.gain.value=accent?.11:.31;
+  gain.gain.value=accent?.025:.095;
   source.connect(gain);gain.connect(master);
   source.onended=()=>{source.disconnect();gain.disconnect();};
   source.start(now+delay);
