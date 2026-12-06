@@ -33,7 +33,7 @@ function revealBuild(f,s){
  }
  panel.replaceChildren(heading,text('p','O impacto do King Slime deixou você atordoado. Escolha as habilidades que levará para o confronto.'),kept);
  const form=document.createElement('form');
- const selections=[],synergyLabels=new Map();
+ const selections=[];
  for(const [label,type,items,maximum] of [['Poder extra','radio',extraPowers,1],['Passivas','checkbox',run.passives,3]]){
   const group=document.createElement('fieldset');
   const counter=text('span','');
@@ -53,13 +53,6 @@ function revealBuild(f,s){
    const icon=document.createElement('img');icon.src=card.icon;icon.alt='';
    const copy=text('span','');
    copy.append(text('strong',card.name),text('small','Nível '+rank));
-   if(type==='checkbox'){
-    const synergy=text('small','');
-    synergy.className='king-choice-synergy';
-    synergy.hidden=true;
-    synergyLabels.set(id,synergy);
-    copy.append(synergy);
-   }
    option.append(input,icon,copy);
    options.append(option);inputs.push(input);
   }
@@ -78,12 +71,6 @@ function revealBuild(f,s){
    for(const input of inputs){
     if(input.type==='checkbox')input.disabled=checked>=count&&!input.checked;
    }
-  }
-  const activePowers=[basic,...selections[0].inputs.filter(input=>input.checked).map(input=>input.value)];
-  for(const [id,label] of synergyLabels){
-   const compatible=activePowers.map(power=>run.entry(power)).filter(card=>card?.scalesWith.includes(id));
-   label.hidden=!compatible.length;
-   label.textContent=compatible.length?'Afeta '+compatible.map(card=>card.name).join(', '):'';
   }
   confirm.disabled=selections.some(({inputs,count})=>inputs.filter(input=>input.checked).length!==count);
  };

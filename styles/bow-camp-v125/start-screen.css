@@ -9,8 +9,9 @@ body.start-active{height:100dvh;min-height:0;overflow:hidden}
 .start-content{position:absolute;top:17%;left:50%;transform:translateX(-50%);width:min(950px,95vw);text-align:center}
 .start-logo{margin:0;display:flex;align-items:center;flex-direction:column;gap:12px;font-weight:400;animation:start-logo-enter 1s cubic-bezier(.2,.7,.2,1) both,start-logo-float 5s ease-in-out 1s infinite;filter:drop-shadow(0 7px 0 #11100d) drop-shadow(0 0 22px #e3ac392b)}
 .start-logo span{display:block;position:relative;background:linear-gradient(#fff2b2 3%,#ffdc58 40%,#dba32d 46%,#ffce47 65%,#b7791b);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:1px #b9862a;paint-order:stroke fill;line-height:1.2;letter-spacing:4px}
-.start-logo .start-logo-bow{font-size:clamp(40px,5.5vw,88px)}
-.start-logo .start-logo-rampage{font-size:clamp(32px,6.1vw,100px)}
+
+.start-logo .start-logo-adventurer{font-size:clamp(16px,5.1vw,75px)}
+.start-logo .start-logo-rampage{font-size:clamp(24px,6.1vw,100px)}
 .start-ornament{display:flex;align-items:center;justify-content:center;gap:12px;margin:26px auto 0;width:min(300px,45vw);opacity:.8}
 .start-ornament::before,.start-ornament::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#d6b867)}
 .start-ornament::after{transform:rotate(180deg)}
@@ -40,6 +41,6 @@ body.start-active{height:100dvh;min-height:0;overflow:hidden}
 @keyframes start-controls-enter{from{opacity:0}40%{opacity:0}to{opacity:1}}
 @keyframes start-mote{0%,100%{opacity:0;transform:translateY(8px)}45%{opacity:.65}75%{opacity:.3;transform:translateY(-20px)}}
 @keyframes start-depart{to{opacity:0;filter:blur(3px);transform:scale(1.025)}}
-@media(max-width:600px){.start-content{top:23%}.start-logo{gap:12px}.start-logo span{letter-spacing:0}.start-logo .start-logo-bow{font-size:43px}.start-logo .start-logo-rampage{font-size:clamp(27px,9vw,42px)}.start-actions{top:57%;width:min(310px,80vw)}.start-play{padding:20px}.start-signature{bottom:25px;font-size:7px}.start-scene{background-position:50% center}.start-screen::before{background:linear-gradient(#030b1644,#030b1633 45%,#02090bcc)}}
-@media(max-height:550px){.start-content{top:10%}.start-logo .start-logo-bow{font-size:32px}.start-logo .start-logo-rampage{font-size:48px}.start-ornament{margin-top:12px}.start-actions{top:55%;gap:10px}.start-play{padding:15px}.start-signature{bottom:10px}.start-secondary{gap:28px}}
+@media(max-width:600px){.start-content{top:23%}.start-logo{gap:12px}.start-logo span{letter-spacing:0}.start-logo .start-logo-rampage{font-size:clamp(27px,9vw,42px)}.start-actions{top:57%;width:min(310px,80vw)}.start-play{padding:20px}.start-signature{bottom:25px;font-size:7px}.start-scene{background-position:50% center}.start-screen::before{background:linear-gradient(#030b1644,#030b1633 45%,#02090bcc)}}
+@media(max-height:550px){.start-content{top:10%}.start-logo .start-logo-rampage{font-size:clamp(24px,6.1vw,48px)}.start-ornament{margin-top:12px}.start-actions{top:55%;gap:10px}.start-play{padding:15px}.start-signature{bottom:10px}.start-secondary{gap:28px}}
 @media(prefers-reduced-motion:reduce){.start-screen *,.start-screen{animation:none!important;transition:none!important}}

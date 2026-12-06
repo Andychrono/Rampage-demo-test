@@ -7,6 +7,5 @@
 .illustration-card{display:flex;flex-direction:column;align-items:stretch;border:1px solid #756348;border-radius:8px;overflow:hidden;background:#102018}.illustration-card>img,.illustration-card>.power-card-frame{flex-shrink:0}.illustration-card img{aspect-ratio:1;object-fit:cover;object-position:top;width:100%;height:auto}.illustration-card .card-copy{position:static;padding:12px 14px 14px;min-height:126px;box-sizing:border-box}.illustration-card .card-copy p{font-size:13px;line-height:1.4}.illustration-card[aria-pressed="true"]{outline:3px solid #d7b876;outline-offset:3px}
 
 .illustration-card .card-copy p { font-size: 14px; line-height: 1.5; }
-.illustration-card .card-copy .card-active-synergy { margin: 8px 0 0; color: #c6dc9d; font-size: 12px; }
 .illustration-card .card-icon-fallback { object-fit: contain; padding: 22%; box-sizing: border-box; }
 .illustration-card:focus-visible:not([aria-pressed="true"]) { outline: 2px dashed #e7ca90; outline-offset: 2px; }

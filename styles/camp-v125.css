@@ -8,3 +8,10 @@
 @media(max-width:760px){.journal-book.witch-book{height:620px;padding:11% 10% 20%;gap:7%}.journal-controls input,.journal-controls select{font-size:8px;width:100%}.journal-book p{font-size:12px}.journal-creature{font-size:12px}.journal-art{height:100px}.journal-selection .stage-heading{padding:55px 12px 15px}.journal-selection .stage-heading>button{top:10px}.current-copy{font-size:8px}}
 
 .camp-achievements{display:block;margin:12px auto;background:#101722b8;border:1px solid #526077;border-radius:3px;padding:10px 18px;color:#cbd6e5;font:9px "Press Start 2P",monospace;cursor:pointer}
+
+@media (min-width:901px) and (max-height:850px) {
+ .arcade-wrapper .arcade-header { margin-bottom:9px; }
+ .arcade-wrapper .characters-roster .hero-card { height:clamp(205px,40dvh,345px); }
+ .arcade-wrapper .camp-roster-routes .characters-roster { margin-block:4px 12px; }
+ .arcade-wrapper .camp-guide-face { width:59px; }
+}
