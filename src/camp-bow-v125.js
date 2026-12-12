@@ -1,6 +1,6 @@
 (async()=>{'use strict';
-const $=id=>document.getElementById(id),J=AdventureJournal,E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),data=await(await fetch('src/camp-data-v124.json?v=279')).json();
-const ids=['knight','sorcerer','druid','archer'],power={knight:'Slash',archer:'Flecha Perfurante',sorcerer:'Faísca Arcana',druid:'Esporos Venenosos'},weapons={knight:'ESPADA',archer:'ARCO',sorcerer:'WAND',druid:'ROD'};
+const $=id=>document.getElementById(id),J=AdventureJournal,E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),data=await(await fetch('src/camp-data-v124.json?v=329')).json();
+const ids=['knight','sorcerer','druid','archer'],power=Object.fromEntries(ids.map(vocation=>[vocation,RunCardCatalog.find(card=>card.id===InitialPowers.ids[vocation]).name])),weapons={knight:'ESPADA',archer:'ARCO',sorcerer:'WAND',druid:'ROD'};
 let selected=J.state.vocation,catalogReady=false;
 const cache=new Map();function load(src){if(!cache.has(src))cache.set(src,new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(src));im.src=src;}));return cache.get(src);}
 async function cropped(art,{cleanEdges=false}={}){
@@ -75,9 +75,44 @@ function returnToCamp(id,route){
 window.selectHero=name=>{selected=name.toLowerCase();J.choose(selected);const p=VocationProfiles.get(selected);$('rev-name').textContent=p.name;$('rev-badge-title').textContent='VOCAÇÃO • '+weapons[selected];$('rev-image').src='art/ui/vocation-reveal-v126/'+revealArt[selected];$('rev-image').alt=p.name;$('rev-weapon-title').textContent=power[selected];$('rev-desc').innerHTML=E(InitialPowers.notes[selected][0])+'<br><br>'+E(p.strong)+'<br>'+E(p.weak);document.querySelector('.stats-grid').innerHTML=[['VIDA',p.maxHp+' PV'],['ATAQUE',p.basicInterval.toFixed(2)+' s'],['DASH',p.dashCooldown.toFixed(2)+' s'],['PODERES','Inicial + 4']].map(([name,value])=>'<div class="stat-item"><span class="stat-label">'+name+'</span><strong class="current-stat">'+value+'</strong></div>').join('');$('reveal-screen').style.display='flex';};
 window.closeReveal=()=>{$('reveal-screen').style.display='none';};
 const stageArt='art/ui/bow-camp-v125/assets/maps/slime-forest-selection.png';
-window.confirmStartGame=()=>{$('stage-modal').hidden=false;$('stage-options').hidden=false;$('stage-details').hidden=true;$('stage-options').innerHTML='<button class="stage-card" id="forest-choice"><span class="stage-card-art"><img src="'+stageArt+'" alt="Floresta das Slimes"></span><span class="stage-card-caption"><strong>FLORESTA DAS SLIMES</strong><small>PRIMEIRA REGIÃO</small></span></button>';$('forest-choice').onclick=()=>{$('stage-options').hidden=true;$('stage-details').hidden=false;$('stage-preview-art').src=stageArt;$('stage-preview-title').textContent='Floresta das Slimes';$('stage-region').textContent='PRIMEIRA REGIÃO';$('stage-mode-options').innerHTML='<button class="stage-mode selected" type="button">SOBREVIVÊNCIA</button>';$('stage-mode-info').textContent='Uma expedição de 20 minutos na floresta. Ao fim da contagem, enfrente King Slime.';$('stage-note').textContent=VocationProfiles.get(selected).name+' começa com '+power[selected]+'. Novas escolhas aparecem ao evoluir.';};};
+let stageMode='normal';
+function renderStageModes(){
+ const unlocked=StageModes.isUnlocked('slime-forest');
+ const mode=StageModes.stages['slime-forest'];
+ const options=$('stage-mode-options');
+ options.replaceChildren();
+ for(const [id,label] of [['normal','Sobrevivência'],['frenesi','Frenesi']]){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='stage-mode'+(id===stageMode?' selected':'');
+  button.setAttribute('aria-pressed',String(id===stageMode));
+  button.textContent=label;
+  button.disabled=id==='frenesi'&&!unlocked;
+  button.onclick=()=>{stageMode=id;renderStageModes();options.querySelector('[aria-pressed="true"]').focus();};
+  options.append(button);
+ }
+ const pct=value=>new Intl.NumberFormat('pt-BR',{style:'percent',signDisplay:'exceptZero'}).format(value-1);
+ $('stage-mode-info').textContent=stageMode==='frenesi'
+  ?('Sobrevivência sem limite de tempo. Os inimigos ficam mais fortes e King Slime fica fora da expedição. '+pct(mode.moveSpeed)+' movimento · '+pct(mode.projectileSpeed)+' velocidade de projéteis · '+pct(mode.xp)+' XP de monstros comuns · '+pct(mode.damage)+' dano causado · '+pct(mode.gold)+' ouro.')
+  :unlocked?'Sobreviva 20 minutos e enfrente King Slime.':'Sobreviva 20 minutos e derrote King Slime para desbloquear o Frenesi.';
+}
+window.confirmStartGame=()=>{$('stage-modal').hidden=false;$('stage-options').hidden=false;$('stage-details').hidden=true;$('stage-options').innerHTML='<button class="stage-card" id="forest-choice"><span class="stage-card-art"><img src="'+stageArt+'" alt="Floresta das Slimes"></span><span class="stage-card-caption"><strong>FLORESTA DAS SLIMES</strong><small>PRIMEIRA REGIÃO</small></span></button>';$('forest-choice').onclick=()=>{stageMode='normal';$('stage-options').hidden=true;$('stage-details').hidden=false;$('stage-preview-art').src=stageArt;$('stage-preview-title').textContent='Floresta das Slimes';$('stage-region').textContent='PRIMEIRA REGIÃO';renderStageModes();$('stage-note').textContent=VocationProfiles.get(selected).name+' começa com '+power[selected]+'. Novas escolhas aparecem ao evoluir.';};};
 $('stage-back').onclick=()=>{if(!$('stage-details').hidden){$('stage-details').hidden=true;$('stage-options').hidden=false;}else $('stage-modal').hidden=true;};
-$('stage-continue').onclick=()=>{J.choose(selected);J.flush();location.href='island-play.html?v=127&entry=camp&autostart=1&vocation='+selected;};
+const stageContinue=$('stage-continue');
+stageContinue.onclick=()=>{
+ if(stageContinue.disabled)return;
+ J.choose(selected);
+ J.flush();
+ stageContinue.disabled=true;
+ $('stage-modal').hidden=true;
+ window.ExpeditionLoading191?.show();
+ location.href='island-play.html?v=332&entry=camp&autostart=1&vocation='+selected+'&mode='+stageMode;
+};
+window.addEventListener('pageshow',event=>{
+ if(!event.persisted||!stageContinue.disabled)return;
+ stageContinue.disabled=false;
+ window.ExpeditionLoading191?.hide();
+});
 function enterMerchant(){resetCamp();$('shop-modal').style.display='flex';arriveAt('merchant','shop-modal');}
 window.openShopModal=()=>{enterMerchant();prepareCatalog().catch(console.error);};
 const questSpeech = {

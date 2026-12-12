@@ -68,7 +68,7 @@
         frame(selected)+'<dl>'+field('Dano base',(preview||kills>=limits.behavior)?selected.damage:locked(kills,limits.behavior))+
         field('Vida observada',(preview||kills>=limits.health)?life:locked(kills,limits.health))+
         field('Comportamento',(preview||kills>=limits.behavior)?selected.behavior:locked(kills,limits.behavior))+
-        field('Saque e experiência',(preview||kills>=limits.loot)?selected.loot+(xp!=null?' '+xp+' XP por abate.':''):locked(kills,limits.loot))+'</dl>';
+        field('Saque e experiência',(preview||kills>=limits.loot)?selected.eliteLoot?[selected.loot,'Elite: 1 a 3 níveis diretos e ouro ou baú com equipamento raro ou superior.'].filter(Boolean).join(' '):selected.loot+(xp!=null?' '+xp+' XP por abate.':''):locked(kills,limits.loot))+'</dl>';
       paint(detail);
     }
 

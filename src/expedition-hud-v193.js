@@ -22,10 +22,13 @@ root.addEventListener('keydown',event=>{
 const $=id=>document.getElementById(id);
 const gold=document.createElement('div');
 gold.className='expedition-gold';
-gold.innerHTML='<span aria-hidden="true">◆</span> <strong>0</strong> ouro';
+gold.innerHTML='<span aria-hidden="true"></span> <strong>0</strong> ouro';
 const goldCount=gold.querySelector('strong');
 const clock=$('clock').parentElement;
 const kills=$('kills').parentElement;
+clock.replaceChildren($('clock'));
+clock.setAttribute('aria-label','Tempo restante');
+kills.replaceChildren($('kills'),' abates');
 const scoreboard=document.createElement('div');
 scoreboard.className='expedition-scoreboard';
 clock.before(scoreboard);
@@ -53,6 +56,13 @@ function drawMap(canvas,session){
   g.fillStyle=color;g.fill();
  };
  const [px,py]=session.ctx.bodyCenter();
+ if(forest.kingEncounter?.phase===2){
+  const colors={blue:'#599bf7',red:'#f26260',green:'#77cf68',purple:'#c58aeb',black:'#222330'};
+  for(const pad of forest.kingPads.pads){
+   marker(pad.x,pad.y,9,'#eee4c9');
+   marker(pad.x,pad.y,7,colors[pad.color]);
+  }
+ }
  marker(px,py,8,'#101b20');marker(px,py,5,'#f7f4e9');
 }
 function renderBuild(container,run){
@@ -62,7 +72,7 @@ function renderBuild(container,run){
   const heading=document.createElement('h3');
   heading.textContent=label;
   group.append(heading);
-  const owned=Object.entries(collection);
+  const owned=Object.entries(collection).filter(([id])=>id!==run.initialPower);
   if(!owned.length){
    const empty=document.createElement('p');
    empty.textContent=label==='Poderes'?'Nenhum poder adquirido.':'Nenhuma passiva adquirida.';
@@ -74,14 +84,68 @@ function renderBuild(container,run){
    icon.src=card.icon;icon.alt='';
    const copy=document.createElement('div'),title=document.createElement('strong'),description=document.createElement('p');
    title.textContent=card.name+' · Nível '+rank;
-   description.textContent=id===run.initialPower?root.InitialPowers.describe(run,id):card.description;
+   description.textContent=card.description;
    copy.append(title,description);row.append(icon,copy);group.append(row);
   }
   container.append(group);
  }
 }
+const controlsKey='bow-rampage.demo.slime-forest.controls-tutorial.v293';
+const controlsSteps=[
+ {until:5,text:'Use WASD ou as setas direcionais para andar.'},
+ {until:11,target:'.expedition-dash',text:'Pressione Espaço enquanto anda para dar um dash. Aqui aparece o tempo para usar o dash de novo.'},
+ {until:17,target:'.expedition-stamina',text:'Segure Shift enquanto anda para correr. A stamina baixa ao correr e se recupera ao caminhar.'},
+ {until:23,target:'.expedition-attack',text:'Mire com o mouse e use o clique esquerdo ou J para atacar. Segure para repetir.'}
+];
+let controls=null,controlsSeen=false;
+function showControlStep(step){
+ if(controls.step===step)return;
+ controls.target?.classList.remove('is-tutorial-target');
+ controls.target=step?.target?document.querySelector(step.target):null;
+ controls.target?.classList.add('is-tutorial-target');
+ controls.note.hidden=!step;
+ if(step){
+  const keys=root.ExpeditionControls;
+  if(step.target==='.expedition-dash')controls.note.textContent=step.text.replace('Espaço',keys.describe('dash'));
+  else if(step.target==='.expedition-stamina')controls.note.textContent=step.text.replace('Shift',keys.describe('sprint').replace('Shift esq. / Shift dir.','Shift'));
+  else if(step.target==='.expedition-attack')controls.note.textContent=step.text.replace('clique esquerdo',keys.describeMouse()).replace('ou J','ou '+keys.describe('attack'));
+  else{
+   const movement=['up','left','down','right'].map(keys.describe).join(', ');
+   controls.note.textContent=movement==='W / ↑, A / ←, S / ↓, D / →'?step.text:'Use '+movement+' para andar.';
+  }
+ }
+ controls.step=step;
+}
+function startControls(session){
+ if(controls){
+  showControlStep(null);
+  controls.note.remove();
+  controls=null;
+ }
+ if(controlsSeen||session.training||session.exploration||new URLSearchParams(location.search).get('entry')!=='camp')return;
+ try{if(localStorage.getItem(controlsKey)==='1')return;}catch{}
+ const note=document.createElement('p');
+ note.id='expedition-controls-note';
+ note.setAttribute('role','status');
+ document.querySelector('main>.resources').append(note);
+ controls={note};
+ updateControls(session);
+}
+function updateControls(session){
+ if(!controls)return;
+ if(session.phase!=='playing'||!session.active){showControlStep(null);return;}
+ const step=controlsSteps.find(({until})=>session.elapsed<until);
+ if(step){showControlStep(step);return;}
+ showControlStep(null);
+ controls.note.remove();
+ controls=null;
+ controlsSeen=true;
+ try{localStorage.setItem(controlsKey,'1');}catch{}
+}
 root.ExpeditionHud193={
  drawMap,
+ startControls,
+ updateControls,
  refreshBuild(session){
   const build=document.querySelector(".expedition-pause-build");
   if(build)renderBuild(build,session.run);
@@ -94,7 +158,7 @@ root.ExpeditionHud193={
 const life=document.createElement('meter');
 life.id='hp';life.min=0;life.max=100;life.value=100;life.setAttribute('aria-label','Vida');
 const health=document.querySelector('.health');
-health.prepend(Object.assign(document.createElement('span'),{className:'expedition-heart',textContent:'♥'}));
+health.prepend(Object.assign(document.createElement('span'),{className:'expedition-heart'}));
 health.firstElementChild.setAttribute('aria-hidden','true');
 health.append(life);
 clock.classList.add('expedition-clock');
@@ -106,7 +170,7 @@ const actions=dash.closest('label');
 actions.classList.add('expedition-actions');
 const dashBadge=document.createElement('span');
 dashBadge.className='expedition-dash';
-dashBadge.innerHTML='<span>➤ Dash</span>';
+dashBadge.textContent='Dash';
 dashBadge.append(dash);
 const attackBadge=document.createElement('span');
 attackBadge.className='expedition-attack';
@@ -128,18 +192,25 @@ root.ForestPause.install=function(session){
  map.className='expedition-pause-map';
  const legend=$('forest-map-legend');
  legend.classList.add('expedition-map-legend-hidden');
- map.append($('forest-map-message'),$('forest-map'),legend);
+ const mapTitle=document.createElement('h3');
+ mapTitle.textContent='Mapa da expedição';
+ map.append(mapTitle,$('forest-map-message'),$('forest-map'),legend);
  const options=document.createElement('details');
  options.className='expedition-settings';
  options.innerHTML='<summary>Opções</summary><div class="expedition-options"></div>';
  const controls=options.lastElementChild;
  controls.append($('sound-toggle'),document.querySelector('.sound-volume'),$('fullscreen'));
  const help=document.createElement('details');
- help.innerHTML='<summary>Controles</summary><p>WASD ou setas · Mover<br>Shift · Correr<br>Espaço · Dash<br>Clique, segure o mouse ou J · Atacar<br>E · Abrir baú</p>';
+ help.className='expedition-controls';
+ help.innerHTML='<summary>Controles</summary>';
+ root.ExpeditionControls.mount(help,panel,session);
  const portrait=document.createElement('img');
  portrait.className='expedition-pause-portrait';
  portrait.alt='';
- menu.append($('forest-pause-title'),portrait,$('forest-resume'),options,help);
+ menu.append($('forest-pause-title'),portrait,$('forest-resume'),options);
+ const mainColumn=document.createElement('div');
+ mainColumn.className='expedition-pause-main';
+ mainColumn.append(map,help);
  const build=document.createElement('div');
  build.className='expedition-pause-build';
  new MutationObserver(()=>{
@@ -147,6 +218,6 @@ root.ForestPause.install=function(session){
   renderBuild(build,session.run);
   portrait.src='art/ui/bow-camp-v125/assets/characters/'+session.ctx.player.vocation+'_idle.png';
  }).observe(panel,{attributes:true,attributeFilter:['hidden']});
- section.prepend(menu,map,build);
+ section.prepend(menu,mainColumn,build);
 };
 })(window);

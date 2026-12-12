@@ -3,6 +3,10 @@
 const Boss=root.KingPadBoss, Art=root.KingPadArt, Base=root.ForestScene;
 const phaseHealth=[600,600,600], chaosSize=50;
 const firstPhaseDamageMultiplier=2.5;
+const jumpSequences=[{count:3,tempo:.85},{count:5,tempo:1.02},{count:7,tempo:1.20},{count:10,tempo:1.40}];
+const jumpRestSeconds=7, phaseOneDamageFraction=.25;
+const padNames={blue:'azul',red:'vermelho',green:'verde',purple:'roxo',black:'preto'};
+const padHintKey='bow-rampage.demo.slime-forest.king-pads-tutorial.v328';
 const hud=document.createElement('section');
 hud.className='king-encounter-hud';
 hud.hidden=true;
@@ -128,20 +132,29 @@ function updateHUD(f,s){
  const vulnerable=f.kingPads.phase==='vulnerable'||encounter.exposed>0;
  hud.classList.toggle('is-vulnerable',vulnerable);
  hud.classList.toggle('is-guarded',!vulnerable);
- let detail=vulnerable?'Vulnerável':encounter.phase===2?'Em fúria · Escudo ativo':'Invulnerável';
- if(encounter.phase===3)detail=vulnerable?'Vulnerável · '+Math.ceil(encounter.exposed)+' s':'Monstros restantes · '+remaining(encounter);
+ let detail=vulnerable?'Vulnerável':'Invulnerável';
+ if(encounter.phase===2&&!vulnerable){
+  const color=padNames[b.action.padColor];
+  detail=color?
+   (encounter.padHint?'Atraia o salto até o piso '+color+' e desvie. Esc abre o mapa.':'Salto · piso '+color):
+   (encounter.padHint?'Observe a cor antes do salto. Esc abre o mapa.':'Aguardando o salto');
+ }
+ if(encounter.phase===3)detail=vulnerable?'Vulnerável':'Monstros restantes · '+remaining(encounter);
  if(status.textContent!==detail)status.textContent=detail;
 }
 function remaining(e){return e.pending+e.wave.filter(mob=>!mob.dead).length;}
 function summon(s,e){
  if(e.pending===0)return;
- const [x,y]=s.ctx.bodyCenter(),type=e.phase===3?['normal','blue','red','purple'][e.pending%4]:'normal';
+ const [x,y]=s.ctx.bodyCenter();
+ const type=['normal','blue','red','purple'][(e.pending+e.waveIndex-1)%4];
  const profile=root.SlimeProfiles[type];
+ const hp=Math.round(profile.hp*(1+(e.waveIndex-1)*.3));
+ const touchDamage=Math.round((profile.touchDamage??10)*(1+(e.waveIndex-1)*.15));
  for(let i=0;i<48;i++){
   const angle=s.random()*Math.PI*2,radius=250+s.random()*650;
   const px=x+Math.cos(angle)*radius,py=y+Math.sin(angle)*radius;
   if(!s.director.connected(px,py,profile.radius)||s.enemies.some(m=>!m.dead&&Math.hypot(m.x-px,m.y-py)<m.radius+profile.radius))continue;
-  const mob=s.spawn(px,py,{slimeType:type,persistentPursuer:true,kingSummon:true});
+  const mob=s.spawn(px,py,{slimeType:type,hp,maxHp:hp,touchDamage,persistentPursuer:true,kingSummon:true});
   if(!mob)continue;
   e.wave.push(mob);
   e.pending--;
@@ -151,7 +164,7 @@ function summon(s,e){
 function staggerAway(b,s,dt){
  const [px,py]=s.ctx.bodyCenter(),away=Math.atan2(b.y-py,b.x-px);
  const heading=away+Math.sin(b.age*5.2)*.73;
- const speed=105+Math.sin(b.age*9)*19,x=b.x,y=b.y;
+ const speed=165+Math.sin(b.age*9)*19,x=b.x,y=b.y;
  for(const offset of [0,.7,-.7,1.35,-1.35]){
   const angle=heading+offset;
   if(Math.cos(angle-away)<.08)continue;
@@ -172,9 +185,12 @@ root.ForestScene=class extends Base{
   if(panel.open)panel.close();
   panel.classList.remove('king-build-panel');
   this.kingEncounter=null;this.padKing=null;this.padKingNav=null;this.padImpact=null;
-  this.padInvasions=[];this.kingPads?.reset();hud.hidden=true;
+  this.padInvasions=[];
+  if(this.kingPads){this.kingPads.damagePerPad=false;this.kingPads.reset();}
+  hud.hidden=true;
  }
  startKingEncounter(s){
+  if(s.mode?.endless)return;
   this.padKing=Boss.make();
   const [px,py]=s.ctx.bodyCenter(),b=this.padKing;
   let from={x:px,y:py};
@@ -203,16 +219,33 @@ root.ForestScene=class extends Base{
  }
  enterKingPhase(s,phase){
   const b=this.padKing,e=this.kingEncounter,q=this.kingPads;
-  Object.assign(e,{phase,wave:[],pending:phase===3?chaosSize:0,exposed:0,time:0,nextSummon:1,nextSpawn:0});
-  Object.assign(b,{maxHp:phaseHealth[phase-1],hp:phaseHealth[phase-1],speed:[145,195,195][phase-1],
+  Object.assign(e,{phase,wave:[],waveIndex:1,pending:phase===3?chaosSize:0,exposed:0,time:0,nextSpawn:0,jumpSequence:0,jumps:0,restLeft:0,restFloor:0});
+  Object.assign(b,{maxHp:phaseHealth[phase-1],hp:phaseHealth[phase-1],speed:[145,195,195][phase-1]*(s.mode?.movement??1),
+   jumpOnly:phase<=2,jumpTempo:1,
    lastJump:b.age,jumpEvery:[8.5,13,10][phase-1],actionDelay:[2.5,3.6,2.8][phase-1],
-   chargeTime:[.9,.8,.72][phase-1],dashSpeed:[620,740,750][phase-1],
+   chargeTime:[.9,.8,.72][phase-1],dashSpeed:[620,740,750][phase-1]*(s.mode?.movement??1),
    slamRecovery:phase===2?2.6:.85,dashRecovery:[.6,1.7,.65][phase-1]});
-  q.reset();q.deferVulnerability=phase===2;
+  q.reset();q.deferVulnerability=false;q.damagePerPad=phase===2;q.bossLanding=phase===2;
   this.padInvasions=[];
-  if(phase===2)q.start();
+  if(phase===2){
+   e.padHint=true;
+   try{e.padHint=localStorage.getItem(padHintKey)!=='1';}catch{}
+   q.start();
+  }
   if(phase===3)s.enemies=[];
-  Boss.startChase(b,phase===1?7:2.4);
+  if(phase===1)this.startKingJumpSequence(s);
+  else Boss.startChase(b,2.4);
+ }
+ startKingJumpSequence(s,advance=false){
+  const b=this.padKing,e=this.kingEncounter,q=this.kingPads;
+  if(advance)e.jumpSequence=Math.min(e.jumpSequence+1,jumpSequences.length-1);
+  e.jumps=0;
+  e.restLeft=0;
+  q.phase='passive';
+  q.remaining=0;
+  b.jumpTempo=jumpSequences[e.jumpSequence].tempo;
+  Boss.startChase(b,0);
+  Boss.jump(b,s);
  }
  step(dt,s){
   super.step(dt,s);
@@ -220,23 +253,43 @@ root.ForestScene=class extends Base{
   if(e?.stage!=='fight'||b.dead)return;
   e.time+=dt;
   if(e.pending&&e.time>=e.nextSpawn){e.nextSpawn=e.time+.065;summon(s,e);}
+  if(b.stun>0){
+   b.stun=Math.max(0,b.stun-dt);
+   b.age+=dt;
+   b.moving=false;
+   return;
+  }
   if(e.phase===3){
    if(e.exposed>0){
-    e.exposed=Math.max(0,e.exposed-dt);
-    if(e.exposed===0){e.wave=[];e.pending=chaosSize;Boss.startChase(b,1);}
-    else{b.age+=dt;staggerAway(b,s,dt);}
+    b.age+=dt;staggerAway(b,s,dt);
    }else if(remaining(e)===0){
-    e.exposed=10;
-    b.action={kind:'rest',age:0};b.vx=b.vy=0;b.moving=false;
+    e.exposed=1;
+    b.action={kind:'chase',age:0};b.vx=b.vy=0;b.moving=false;
    }else Boss.step(this,dt,s);
-  }else{
-   if(e.phase===1&&q.phase==='sealed'){q.phase='passive';q.flash=0;}
-   Boss.step(this,dt,s);
-   if(e.phase===1&&b.action.kind==='jump'&&b.action.hit){
-    q.phase='vulnerable';q.remaining=6;
-    b.action={kind:'rest',age:0};b.vx=b.vy=0;b.moving=false;
+  }else if(e.phase===1){
+   if(e.restLeft>0){
+    e.restLeft=Math.max(0,e.restLeft-dt);
+    if(e.restLeft===0){
+     this.startKingJumpSequence(s,true);
+    }
    }
-   if(e.phase===2)Boss.invasions(this,dt,s);
+   const previous=b.action;
+   Boss.step(this,dt,s);
+   if(previous.kind==='jump'&&previous.hit&&b.action!==previous){
+    if(++e.jumps>=jumpSequences[e.jumpSequence].count){
+     e.restLeft=jumpRestSeconds;
+     e.restFloor=Math.max(0,b.hp-b.maxHp*phaseOneDamageFraction);
+     q.phase='vulnerable';q.remaining=Infinity;
+     b.action={kind:'rest',age:0};b.vx=b.vy=0;b.moving=false;
+    }else Boss.jump(b,s);
+   }
+  }else{
+   if(q.phase==='vulnerable'&&e.padHint){
+    e.padHint=false;
+    try{localStorage.setItem(padHintKey,'1');}catch{}
+   }
+   Boss.step(this,dt,s);
+   Boss.invasions(this,dt,s);
   }
  }
  ground(g,camera,w,h){
@@ -294,6 +347,7 @@ root.ForestScene=class extends Base{
   chest.open=true;s.active=false;s.ctx.clearInput();root.VocationAttackReview.pause();
   root.GameAudio?.play('confirm',{priority:true});
   const reward=result.reward,rarity=root.ItemRarity142.get(reward.rarity);
+  encounter.rewardName=reward.name+' · '+rarity.name;
   const icon=document.createElement('canvas');icon.width=icon.height=120;
   const name=text('h2',reward.name);name.style.color=rarity.color;
   panel.replaceChildren(text('p','Baú do King Slime'),icon,name,text('p',rarity.name+' · Guardado no inventário'));
@@ -304,11 +358,7 @@ root.ForestScene=class extends Base{
   setTimeout(()=>{
    if(this.kingEncounter!==encounter)return;
    panel.close();s.active=true;s.end('won');
-   setTimeout(async()=>{
-    if(this.kingEncounter!==encounter||s.phase!=='won')return;
-    const saved=await root.ExpeditionLoot.settle();
-    if(saved.ok&&s.phase==='won')location.href='index.html?camp=1';
-   },2200);
+   root.ExpeditionLoot?.settle()?.catch(console.error);
   },3800);
   return true;
  }
@@ -316,7 +366,7 @@ root.ForestScene=class extends Base{
   const others=super.damageables();
   return this.kingEncounter?.stage==='fight'&&!this.padKing.dead?[...others,this.padKing]:others;
  }
- hit(target,damage,s,source){
+ hit(target,damage,s,source,critical=false){
   if(target!==this.padKing||!this.kingEncounter)return super.hit(target,damage,s,source);
   const e=this.kingEncounter;
   if(e.stage!=='fight'||target.dead||!Number.isFinite(damage)||damage<=0)return;
@@ -336,25 +386,39 @@ root.ForestScene=class extends Base{
   }
   const applied=damage*(e.phase===1?firstPhaseDamageMultiplier:1);
   if(target.guardLabel){target.guardLabel.life=0;target.guardLabel=null;}
-  const effectiveDamage=Math.min(target.hp,applied);
-  target.hp=Math.max(0,target.hp-effectiveDamage);
+  const floor=e.phase===1?e.restFloor:e.phase===2?target.maxHp*(5-this.kingPads.index)/5:
+   e.phase===3?target.maxHp*(4-e.waveIndex)/4:0;
+  const effectiveDamage=Math.min(target.hp-floor,applied);
+  if(effectiveDamage<=0)return;
+  target.hp=Math.max(floor,target.hp-effectiveDamage);
   target.damageFxAt=target.age;
   target.damageFxAngle=angle;
+  if(critical)s.feedback.emit('critical',target.x,target.y-45,{life:.32,size:1.35});
   s.applyLifesteal?.(effectiveDamage,source,target);
   if(e.phase===1||target.age-(target.damageLabelAt??-Infinity)>.22){
    s.number(target.x,target.y-135,Math.max(1,Math.round(effectiveDamage)),'#fff0a8');
    target.damageLabelAt=target.age;
   }
   if(target.hp>0){
-   if(e.phase===1){
-    this.kingPads.phase='passive';this.kingPads.remaining=0;
-    Boss.startChase(target);
+   if(target.hp===floor){
+    if(e.phase===1){
+     this.startKingJumpSequence(s,true);
+     return;
+    }
+    if(e.phase===2)this.kingPads.nextDamagePad();
+    if(e.phase===3){
+     e.exposed=0;e.wave=[];e.waveIndex++;e.pending=chaosSize;e.nextSpawn=e.time;
+    }
+    Boss.startChase(target,1);
    }
    return;
   }
   if(e.phase<3){this.enterKingPhase(s,e.phase+1);return;}
   target.dead=true;
   hud.hidden=true;
+  if(!s.training&&!s.exploration){
+   s.frenzyUnlocked=root.StageModes?.defeat('slime-forest','king-slime')??false;
+ }
   e.stage='reward';e.chest={x:target.x,y:target.y,open:false};
   s.enemies=[];s.enemyDrawList=[];s.powers.reset();s.slimeCombat.reset();
   s.phase='king-treasure';s.active=true;s.ctx.clearInput();

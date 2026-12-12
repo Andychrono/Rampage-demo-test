@@ -10,22 +10,22 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const {buffs,level,price,refund}=MorgraBuffs157;
 const entries=Object.entries(buffs);
 const descriptions={
- 'ghost-dash':'Atravesse obstáculos durante o dash. O movimento termina em terreno livre dentro do mapa.',
- dash:'Cada estrela reduz em 2 s a recarga do dash.',
- stamina:'Cada estrela reduz em 5% o gasto de stamina ao correr.',
- speed:'Cada estrela aumenta em 2% a velocidade ao andar e correr.',
- health:'Cada estrela acrescenta 6 pontos à sua vida máxima.',
- recovery:'Cada estrela aumenta em 5% a recuperação de stamina ao caminhar.',
- pickup:'Cada estrela aumenta em 6% o alcance para recolher XP e ouro.',
- reroll:'Cada estrela concede um novo sorteio na tela de escolha de habilidades. Os usos são renovados no início da próxima partida.'
+ 'ghost-dash':'Atravesse obstáculos com o dash e termine o movimento em terreno livre.',
+ dash:'Reduz em 2 segundos a recarga do dash por estrela.',
+ stamina:'Gaste 5% menos stamina ao correr por estrela.',
+ speed:'Caminhe e corra 2% mais rápido por estrela.',
+ health:'Ganhe 6 pontos de vida máxima por estrela.',
+ recovery:'Recupere stamina 5% mais rápido ao caminhar por estrela.',
+ pickup:'Recolha gemas de XP e moedas de 6% mais longe por estrela.',
+ reroll:'Ganhe um novo sorteio de cartas por estrela em cada expedição.'
 };
 const tips={
  'ghost-dash':'Um único encantamento vale para todas as vocações a partir da próxima expedição.',
- dash:'Com Fôlego Renovado e este bônus no máximo, a recarga chega a 4 s.',
+ dash:'Com cinco estrelas, a recarga base fica em 10 segundos.',
  stamina:'Caminhe entre corridas para recuperar stamina.',
  speed:'A velocidade extra ajuda a abrir distância enquanto você recupera stamina.',
  health:'Você começa a próxima expedição com a reserva de vida maior.',
- recovery:'Combine com Fôlego da Floresta para correr por mais tempo entre caminhadas.',
+ recovery:'A recuperação acontece enquanto você caminha.',
  pickup:'Recolha gemas e moedas do chão mantendo distância dos inimigos.',
  reroll:'Um novo sorteio troca as ofertas disponíveis sem gastar a melhoria.'
 };

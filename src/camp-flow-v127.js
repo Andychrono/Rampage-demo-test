@@ -25,9 +25,10 @@ function formatTime(time){
  const seconds=Math.floor(time);
  return Math.floor(seconds/60)+'min '+String(seconds%60).padStart(2,'0')+'s';
 }
-function defeatReport(){
+function expeditionReport(){
+ const won=s.phase==='won';
  const build=s.run.snapshot();
- const duration=formatTime(s.elapsed);
+ const duration=formatTime(s.duration);
  const version=document.querySelector('meta[name="game-build"]')?.content||'indisponível';
  const first=s.director.firstEliteArrival;
  const fatal=s.fatalDamage;
@@ -37,18 +38,19 @@ function defeatReport(){
   ?(damageNames[fatal.source]||fatal.source)+(fatal.attacker?' · '+(enemyNames[fatal.attacker]||fatal.attacker):'')+' · '+fatal.damage+' de dano'
   :'Não registrado';
  const vocation=root.VocationProfiles.get(s.ctx.player.vocation).name;
- const modes=s.training?'Treino':s.exploration?'Exploração':'Sobrevivência';
+ const modes=s.training?'Treino':s.exploration?'Exploração':s.mode?.endless?'Frenesi':'Sobrevivência';
  const cards=entries=>Object.entries(entries).filter(([,rank])=>rank>0).map(([id,rank])=>{
   const card=root.RunCardCatalog.find(card=>card.id===id);
   return (card?.name||id)+' Nv. '+rank;
  }).join(', ')||'Nenhum';
  return [
-  'Adventurer Rampage · Floresta das Slimes · '+modes+' · Derrota',
+  'Adventurer Rampage · Floresta das Slimes · '+modes+' · '+(won?'Vitória':'Derrota'),
   vocation+' · '+duration+' · nível '+build.level+' · '+s.kills+' abates · '+(s.forest?.gold||0)+' ouro recolhido · '+s.collectedXP+' XP recolhida',
   'Versão: '+version,
-  'Primeiro elite: '+(first?first.name+' às '+formatTime(first.time):'Não apareceu'),
-  'Dano fatal: '+cause,
+  'Primeiro elite: '+(first?first.name+' às '+formatTime(first.time/(s.mode?.pace??1)):'Não apareceu'),
+  ...(won?[]:['Dano fatal: '+cause]),
   ...(bossPhase?[ 'King Slime: fase '+bossPhase ]:[]),
+  ...(forest?.kingEncounter?.rewardName?['Recompensa: '+forest.kingEncounter.rewardName]:[]),
   'Ouro no chão: '+(forest?.groundGoldDropped||0)+' caído · '+(forest?.gold||0)+' recolhido · '+(forest?.chestGold||0)+' de baús (direto na mochila)',
   'Poderes: '+cards(build.powers),
   'Passivas: '+cards(build.passives)
@@ -114,7 +116,7 @@ const start=()=>{
   panel.classList.toggle('is-defeat',lost);
   stats.hidden=!lost;
   if(!lost)return;
-  const duration=Math.floor(s.elapsed/60)+':'+String(Math.floor(s.elapsed%60)).padStart(2,'0');
+  const duration=Math.floor(s.duration/60)+':'+String(Math.floor(s.duration%60)).padStart(2,'0');
   panel.querySelector('#session-title').textContent='Expedição encerrada';
   panel.querySelector('#session-message').textContent=root.VocationProfiles.get(s.ctx.player.vocation).name+' · Floresta das Slimes'+(s.forest?.kingEncounter?' · King Slime, fase '+s.forest.kingEncounter.phase:'');
   panel.querySelector('#start-round').textContent='Tentar novamente';
@@ -140,7 +142,7 @@ const start=()=>{
   const result=oldEnd.apply(this,args);
   returnLink.hidden=false;
   updateDefeat();
-  showCopy(this.phase==='dead'?defeatReport():'');
+  showCopy(['dead','won'].includes(this.phase)?expeditionReport():'');
   return result;
  };
 };

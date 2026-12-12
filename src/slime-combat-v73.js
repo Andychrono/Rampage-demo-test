@@ -57,7 +57,7 @@ class SlimeCombat{
    if(a.kind==='spit'){const dx=a.target[0]-e.x,dy=a.target[1]-e.y,n=Math.hypot(dx,dy)||1,mouth=(e.renderSize||63)*.32;
     for(const [index,to] of a.landings.entries()){
      if(this.shots.length>=(e.milestoneElite?12:6))break;
-     if(this.session.terrain.canStand(to[0],to[1],12))this.shots.push({from:[e.x+dx/n*mouth,e.y+dy/n*mouth],to,age:-index*.12,life:e.milestoneElite?.65:.8,owner:e.id,elite:e.milestoneElite});
+     if(this.session.terrain.canStand(to[0],to[1],12))this.shots.push({from:[e.x+dx/n*mouth,e.y+dy/n*mouth],to,age:-index*.12,life:(e.milestoneElite?.65:.8)/(this.session.mode?.projectile??1),owner:e.id,elite:e.milestoneElite});
     }this.metrics.spits++;e.specialCooldown=e.milestoneElite?2.2:4.8;this.begin(e,'recover',.4,{after:'spit'});return false;}
    if(a.kind==='inflate'){const dx=p[0]-e.x,dy=p[1]-e.y,n=Math.hypot(dx,dy)||1;let reach=0;for(let d=8;d<=Math.min(210,n);d+=8){if(!this.session.terrain.canStand(e.x+dx/n*d,e.y+dy/n*d,e.radius+3))break;reach=d;}const to=[e.x+dx/n*reach,e.y+dy/n*reach];e.angle=Math.atan2(dy,dx)-Math.PI/2;this.begin(e,'bomb-air',.52,{from:[e.x,e.y],to});e.jumping=true;e.jumpTimer=0;e.jumpDuration=.52;return false;}
    if(a.kind==='bomb-air'){e.jumping=false;e.jumpZ=0;this.wave(e,'explosion',112,20);this.metrics.detonations++;e.dead=true;e.death=.22;e.selfDetonated=true;e.action=null;e.actionLocked=false;return false;}

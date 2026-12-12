@@ -3,12 +3,29 @@
 const colors=['blue','red','green','purple','black'],rgb=[[42,92,185],[162,39,36],[43,129,61],[113,47,153],[30,35,40]],trial=location.pathname.endsWith('king-pads-trial-v119.html');
 class KingPadPuzzle{
  constructor(pads,random=Math.random){this.pads=pads;this.random=random;this.reset();}
- reset(){this.phase='passive';this.sequence=[];this.index=0;this.remaining=0;this.last=null;this.clock=0;this.metrics={steps:0,correct:0,wrong:0,solved:0};this.events=[];this.flash=0;this.nextFlash=0;for(const p of this.pads){p.glow=0;p.occupied=false;p.latched=false;p.litFor=0;}}
+ reset(){this.bossLanding=false;this.phase='passive';this.sequence=[];this.index=0;this.remaining=0;this.last=null;this.clock=0;this.metrics={steps:0,correct:0,wrong:0,solved:0};this.events=[];this.flash=0;this.nextFlash=0;for(const p of this.pads){p.glow=0;p.occupied=false;p.latched=false;p.litFor=0;}}
  start(excludedFirst=null){const previous=this.sequence?.join(',');this.sequence=colors.slice();for(let i=4;i>0;i--){const j=Math.floor(this.random()*(i+1));[this.sequence[i],this.sequence[j]]=[this.sequence[j],this.sequence[i]];}if(this.sequence[0]===excludedFirst){const j=1+Math.floor(this.random()*4);[this.sequence[0],this.sequence[j]]=[this.sequence[j],this.sequence[0]];}if(this.sequence.join(',')===previous){const j=1+(this.sequence[1]===excludedFirst?1:0);[this.sequence[0],this.sequence[j]]=[this.sequence[j],this.sequence[0]];}for(const p of this.pads){p.latched=false;p.litFor=0;p.glow=0;}this.index=0;this.phase='sealed';this.remaining=0;this.flash=.95;this.nextFlash=this.clock+10;}
- get visibleColor(){return this.phase==='sealed'&&this.flash>0?this.color:null;}
+ get visibleColor(){return !this.bossLanding&&this.phase==='sealed'&&(this.damagePerPad||this.flash>0)?this.color:null;}
  open(){this.phase='vulnerable';this.remaining=12;this.flash=0;}
  get color(){return this.phase==='sealed'?this.sequence[this.index]:null;}
- enter(p){p.litFor=5;p.glow=1;this.metrics.steps++;if(this.phase!=='sealed')return;
+ nextDamagePad(){this.phase='sealed';this.remaining=0;}
+ land(x,y){
+  if(!this.bossLanding||this.phase!=='sealed')return;
+  const pad=this.pads.find(p=>Math.hypot(x-p.x,y-p.y)<p.radius);
+  if(pad)this.enter(pad,true);
+ }
+ enter(p,fromBoss=false){if(this.bossLanding&&!fromBoss)return;p.litFor=5;p.glow=1;this.metrics.steps++;if(this.phase!=='sealed')return;
+  if(this.damagePerPad){
+   if(p.latched&&!this.bossLanding)return;
+   if(p.color!==this.color){
+    this.metrics.wrong++;this.last='wrong';this.events.push({kind:'wrong',color:p.color});
+    return;
+   }
+   p.latched=true;this.index++;this.metrics.correct++;this.last='correct';
+   if(this.index===this.sequence.length)this.metrics.solved++;
+   this.phase='vulnerable';this.remaining=Infinity;
+   return;
+  }
   if(p.color!==this.color){this.metrics.wrong++;this.events.push({kind:'wrong',color:p.color});this.start(p.color);p.litFor=.8;p.glow=1;this.last='wrong';return;}
   p.latched=true;p.litFor=0;this.index++;this.metrics.correct++;this.last='correct';if(this.index===5){if(this.deferVulnerability)this.phase='pending';else this.open();this.metrics.solved++;this.last='solved';}
  }

@@ -53,7 +53,7 @@ class Combat extends Base{
  before(e,p,pace,dt){if(!spider(e))return super.before(e,p,pace,dt);e.actionLocked=true;e.spiderLocomoting=false;if(e.dead||pace<=0)return false;e.spiderBirth=Math.max(0,e.spiderBirth-dt);e.spiderCooldown=Math.max(0,e.spiderCooldown-dt);e.spiderSpecial=Math.max(0,e.spiderSpecial-dt);e.spiderAngry=Math.max(0,(e.spiderAngry||0)-dt);const dx=p[0]-e.x,dy=p[1]-e.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,type=e.slimeType;
  if(e.spiderCast)return false;
  e.spiderGoal=[...p];e.spiderSpeed=e.speed;
- if(type==='spider-hunter'){e.spiderSpeed=d>85&&((e.age+e.id*.41)%3.2<.9||e.spiderAngry>0)?210:105;}
+ if(type==='spider-hunter'){e.spiderSpeed=e.speed*(d>85&&((e.age+e.id*.41)%3.2<.9||e.spiderAngry>0)?2:1);}
  if(type==='spider-weaver'||type==='spider-widow'){const range=type==='spider-weaver'?235:195;if(d<range-45)e.spiderGoal=[p[0]-ux*range,p[1]-uy*range];else if(d<range+35)e.spiderGoal=[e.x-uy*45,e.y+ux*45];if(e.spiderSpecial<=0&&d>95&&d<390&&this.session.navigation.clear(e,{x:p[0],y:p[1]},5)){this.beginSpider(e,type==='spider-weaver'?'web':'venom',.58,p);e.spiderSpecial=type==='spider-weaver'?3.8:4.2;return false;}}
  if(type==='spider-matriarch'&&e.spiderSpecial<=0&&d<500){const kind=e.spiderBroodTurn++%2===0?'brood':'web-fan';this.beginSpider(e,kind,kind==='brood'?1.15:.7,p);e.spiderSpecial=kind==='brood'?8:5.5;return false;}
  const reach=type==='spiderling'?30:type==='spider-matriarch'?90:58;if(d<reach&&e.spiderCooldown<=0&&e.spiderBirth<=0&&this.session.navigation.clear(e,{x:p[0],y:p[1]},4)){this.beginSpider(e,'bite',.25,p);e.spiderCooldown=type==='spiderling'?1:1.2;this.spiderMetrics.melee++;return false;}
@@ -64,7 +64,7 @@ class Combat extends Base{
  const wide=a.kind==='web-fan',kind=a.kind==='venom'?'venom':'web',dx=a.target[0]-e.x,dy=a.target[1]-e.y,base=Math.atan2(dy,dx),distance=Math.min(390,Math.hypot(dx,dy));if(this.spiderShots.length<24){
   const from=[e.x+Math.cos(base)*e.renderSize*.16,e.y+Math.sin(base)*e.renderSize*.16];
   const to=[e.x+Math.cos(base)*distance,e.y+Math.sin(base)*distance];
-  this.spiderShots.push({kind,wide,from,to,age:0,life:Math.max(.35,distance/340),angle:base,owner:e.id});
+  this.spiderShots.push({kind,wide,from,to,age:0,life:Math.max(.35,distance/340)/(this.session.mode?.projectile??1),angle:base,owner:e.id});
  }this.spiderMetrics[kind==='web'?'webs':'venom']++;}
  after(e,dx,dy,dt){if(!spider(e))return super.after(e,dx,dy,dt);if(e.dead||dt<1e-7||e.freeze>0||e.stun>0||e.root>0||e.pushTime>0)return;if(e.spiderCast){const a=e.spiderCast;if(a.aiming){const desired=Math.atan2(a.target[1]-e.y,a.target[0]-e.x)-Math.PI/2,error=wrap(desired-e.angle),turn=clamp(error,-2.2*dt,2.2*dt);e.angle+=turn;e.spiderVisualAngle=e.angle;e.spiderPhase=(e.spiderPhase+Math.abs(turn)*e.renderSize*.18/64)%1;if(Math.abs(wrap(desired-e.angle))<.20)a.aiming=false;return;}a.age+=dt;const release=a.kind==='bite'?.085:a.duration*.54;if(!a.released&&a.age>=release){a.released=true;this.launchSpider(e,a);}if(a.age>=a.duration)e.spiderCast=null;}else if(e.spiderLocomoting){const forward=Math.max(0,dx*Math.cos(e.angle+Math.PI/2)+dy*Math.sin(e.angle+Math.PI/2)),stride=e.slimeType==='spiderling'?26:e.spiderVariant==='matriarch'?105:64;e.spiderPhase=(e.spiderPhase+forward/stride)%1;}e.spiderVisualAngle=e.angle;}
  update(dt){super.update(dt);const s=this.session,p=s.ctx.bodyCenter();this.birthBrood(dt);nests.step(this.spiderNests,dt,s);

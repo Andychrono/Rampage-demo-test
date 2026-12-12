@@ -1,74 +1,113 @@
 (function(root){
  'use strict';
- if(!document.documentElement.classList.contains('expedition-loading'))return;
- const screen=document.getElementById('expedition-loading-screen');
- const status=document.getElementById('expedition-load-status');
- const charge=document.querySelector('.expedition-charge');
- const trail=charge.querySelector('.expedition-charge-fill');
- const track=charge.querySelector('.expedition-slime-track');
- const readout=document.getElementById('expedition-load-percent');
- const back=document.getElementById('expedition-load-back');
+ const html=document.documentElement;
+ const screen=document.createElement('section');
+ screen.id='expedition-loading-screen';
+ screen.setAttribute('aria-labelledby','expedition-load-title');
+ screen.innerHTML=`
+  <div class="expedition-load-panel">
+   <h2 id="expedition-load-title">Floresta das Slimes</h2>
+   <p id="expedition-load-status" role="status">Preparando a expedição</p>
+   <div class="expedition-charge" aria-hidden="true">
+    <span class="expedition-charge-fill"></span>
+    <span class="expedition-slime-track"><span class="expedition-slime"><span class="expedition-slime-frame"><span class="expedition-slime-strip"></span></span></span></span>
+   </div>
+   <a id="expedition-load-back" href="index.html?camp=1" hidden>Voltar ao acampamento</a>
+  </div>`;
+ document.currentScript.before(screen);
+
+ const status=screen.querySelector('#expedition-load-status');
+ const back=screen.querySelector('#expedition-load-back');
+ const fill=screen.querySelector('.expedition-charge-fill');
+ const track=screen.querySelector('.expedition-slime-track');
+ const strip=screen.querySelector('.expedition-slime-strip');
+ const arrivalKey='expedition-loading-start';
+ const loadEstimateKey='expedition-loading-estimate-ms';
+ const initialLoadMs=21000;
+ const visualMarginMs=2000;
  const reducedMotion=root.matchMedia('(prefers-reduced-motion: reduce)');
- // The on-screen percentage is choreography, independent of asset progress.
- const visualLoadMs=20000;
- let motion=[],stops=[],frame=0,failed=false;
+ const now=()=>performance.timeOrigin+performance.now();
+ let estimatedLoadMs=initialLoadMs;
+ try{
+  const saved=Number(root.localStorage.getItem(loadEstimateKey));
+  if(Number.isFinite(saved)&&saved>0)estimatedLoadMs=saved;
+ }catch{}
+ const visualLoadMs=estimatedLoadMs+visualMarginMs;
+ let startedAt=0,motion=[];
+ let failed=false;
 
- function move(nextStops,duration,easing='linear'){
-  stops=nextStops;
-  const options={duration,easing,fill:'forwards'};
-  const animations=[
-   track.animate(stops.map(({amount,offset})=>({offset,transform:'translateX('+amount+'%)'})),options),
-   trail.animate(stops.map(({amount,offset})=>({offset,transform:'scaleX('+amount/100+')'})),options)
+ function move(points,duration,elapsed=0,easing='linear'){
+  const options={duration,fill:'both',easing};
+  const next=[
+   track.animate(points.map(([offset,amount])=>({offset,transform:'translateX('+amount*100+'%)'})),options),
+   fill.animate(points.map(([offset,amount])=>({offset,transform:'scaleX('+amount+')'})),options)
   ];
-  const startTime=document.timeline.currentTime;
-  for(const animation of animations)animation.startTime=startTime;
+  const start=document.timeline.currentTime-elapsed;
+  for(const animation of next)animation.startTime=start;
   for(const animation of motion)animation.cancel();
-  motion=animations;
+  motion=next;
+  return next[0];
  }
- function display(){
-  const progress=motion[0].effect.getComputedTiming().progress??0;
-  const endIndex=Math.max(1,stops.findIndex(stop=>stop.offset>=progress));
-  const before=stops[endIndex-1],after=stops[endIndex];
-  const fraction=(progress-before.offset)/(after.offset-before.offset);
-  const distance=before.amount+(after.amount-before.amount)*fraction;
-  const whole=Math.min(100,Math.floor(distance+.0001));
-  if(charge.getAttribute('aria-valuenow')!==String(whole)){
-   charge.setAttribute('aria-valuenow',whole);
-   readout.textContent=whole+'%';
-  }
-  return distance;
+ function extend(animation,from){
+  animation.finished.then(()=>{
+   if(motion[0]!==animation||failed)return;
+   const next=from+(1-from)*.5;
+   extend(move([[0,from],[1,next]],visualLoadMs),next);
+  },()=>{});
  }
- function tick(){
-  display();
-  frame=root.requestAnimationFrame(tick);
+ function begin(start){
+  startedAt=start;
+  // Leave enough distance for visible forward motion when the phase takes longer.
+  const points=[[0,0],[.25,.78],[.4,.92],[.65,.975],[1,.992]];
+  extend(move(points,visualLoadMs*4,Math.max(0,now()-start)),.992);
  }
- move([
-  {amount:0,offset:0},{amount:85,offset:.2},{amount:96,offset:.5},{amount:99,offset:1}
- ],visualLoadMs*5);
- frame=root.requestAnimationFrame(tick);
-
+ function show(){
+  const start=now();
+  try{root.sessionStorage.setItem(arrivalKey,String(start));}catch{}
+  html.classList.add('expedition-loading');
+  begin(start);
+ }
+ function hide(){
+  for(const animation of motion)animation.cancel();
+  motion=[];
+  try{root.sessionStorage.removeItem(arrivalKey);}catch{}
+  html.classList.remove('expedition-loading');
+ }
  async function enter(start){
   if(failed)return;
-  const current=display();
-  const duration=reducedMotion.matches?0:Math.max(160,Math.min(750,(100-current)*11));
-  move([{amount:current,offset:0},{amount:100,offset:1}],duration,'cubic-bezier(.48,.18,.78,.62)');
-  await motion[0].finished.catch(()=>{});
+  const loadedIn=now()-startedAt;
+  if(loadedIn>0){
+   try{root.localStorage.setItem(loadEstimateKey,String(.7*estimatedLoadMs+.3*loadedIn));}catch{}
+  }
+  if(!reducedMotion.matches){
+   const width=track.getBoundingClientRect().width;
+   const translate=new DOMMatrixReadOnly(getComputedStyle(track).transform).m41;
+   const from=width?Math.max(0,Math.min(1,translate/width)):0;
+   const duration=Math.min(1500,Math.max(100,(1-from)*visualLoadMs*.28));
+   for(const animation of strip.getAnimations())animation.updatePlaybackRate(1.7);
+   await move([[0,from],[1,1]],duration,0,'cubic-bezier(.45,.24,.7,.58)').finished;
+   await new Promise(resolve=>root.requestAnimationFrame(resolve));
+  }
   if(failed)return;
-  display();
-  root.cancelAnimationFrame(frame);
   start();
-  document.documentElement.classList.remove('expedition-loading');
-  screen.hidden=true;
+  hide();
  }
  function fail(){
   failed=true;
-  root.cancelAnimationFrame(frame);
   for(const animation of motion)animation.pause();
   screen.classList.add('expedition-load-failed');
   status.textContent='A fase não pôde ser carregada.';
   back.hidden=false;
   back.focus();
  }
- root.ExpeditionLoading191={enter,fail};
- root.addEventListener('load',()=>{if(!root.IslandGame||!root.AdventureJournal)fail();},{once:true});
+ root.ExpeditionLoading191={show,hide,enter,fail};
+ if(html.classList.contains('expedition-loading')){
+  let start=now();
+  try{
+   start=Number(root.sessionStorage.getItem(arrivalKey))||start;
+   root.sessionStorage.removeItem(arrivalKey);
+  }catch{}
+  begin(start);
+  root.addEventListener('load',()=>{if(!root.IslandGame||!root.AdventureJournal)fail();},{once:true});
+ }
 })(window);

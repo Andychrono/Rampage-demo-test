@@ -5,14 +5,13 @@ html.expedition-loading body { background: #101a15; overflow: hidden; }
 .expedition-loading #expedition-loading-screen {
  position: fixed;
  inset: 0;
- z-index: 20000;
+ z-index: 30000;
  display: grid;
  place-items: end center;
  padding: clamp(18px, 7vh, 72px) 22px;
  box-sizing: border-box;
  background: linear-gradient(180deg, #08130d15 30%, #07100ceb 100%),
-   url('../art/ui/forest-loading-v191.png') center / cover no-repeat,
-   url('../art/ui/bow-camp-v125/assets/maps/slime-forest-selection.png') center / cover no-repeat #101a15;
+   url('../art/ui/forest-loading-v191.png') center / cover no-repeat #101a15;
  color: #fff1c7;
  font-family: system-ui, sans-serif;
 }
@@ -30,17 +29,16 @@ html.expedition-loading body { background: #101a15; overflow: hidden; }
  height: 15px;
  border: 1px solid #b69e60;
  border-radius: 7px;
- background: #101a13;
+ background: linear-gradient(#263f22, #182c18);
  box-shadow: 0 0 0 3px #09120cc2, 0 5px 18px #0009;
 }
 .expedition-charge-fill {
  display: block;
  height: 100%;
- width: 100%;
+ border-radius: 6px;
  transform: scaleX(0);
  transform-origin: left;
  will-change: transform;
- border-radius: 6px 9px 9px 6px;
  background:
   radial-gradient(ellipse at 25% 38%, #d7fd9270 0 13%, transparent 31%) 0 0 / 36px 100%,
   linear-gradient(#9bd064, #65a83b 44%, #357229 76%, #254721);
@@ -60,15 +58,27 @@ html.expedition-loading body { background: #101a15; overflow: hidden; }
  height: 56px;
  pointer-events: none;
  transform: translate(-50%, -50%);
- background: url('../art/ui/forest-loading-slime-east-v199.png') no-repeat;
  filter: drop-shadow(0 3px 5px #000b);
- animation: expedition-slime-crawl 640ms steps(8) infinite;
 }
-@keyframes expedition-slime-crawl { to { background-position-x: -512px; } }
-.expedition-load-failed .expedition-slime { animation-play-state: paused; }
-#expedition-load-percent { display: block; margin-top: 12px; font: 700 18px ui-monospace, monospace; }
+.expedition-slime-frame {
+ display: block;
+ width: 100%;
+ height: 100%;
+ overflow: hidden;
+}
+.expedition-slime-strip {
+ display: block;
+ width: 512px;
+ height: 100%;
+ background: url('../art/ui/forest-loading-slime-east-v199.png') no-repeat;
+ will-change: transform;
+ animation: expedition-slime-crawl 640ms steps(8, end) infinite;
+}
+@keyframes expedition-slime-crawl { to { transform: translateX(-512px); } }
+.expedition-load-failed .expedition-slime-strip { animation-play-state: paused; }
 #expedition-load-back[hidden] { display: none; }
 #expedition-load-back { display: inline-block; color: #fff1c7; padding: 8px 14px; }
 @media (prefers-reduced-motion: reduce) {
- .expedition-slime { animation: none; }
+ .expedition-slime-track { transform: translateX(50%) !important; }
+ .expedition-slime-strip { animation: none; }
 }

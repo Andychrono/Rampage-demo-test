@@ -1,7 +1,19 @@
 /* Isolated phase-two encounter. Main survival only receives passive plates. */
 (function(root){'use strict';const trial=root.KingPadTrial,clamp=x=>Math.max(0,Math.min(1,x)),Art=root.KingPadArt,assets={};
 async function atlas(name,path,metaPath,indices){const [record,im]=await Promise.all([fetch(metaPath).then(r=>r.json()),(async()=>{const i=new Image();i.src=path;await i.decode();return i;})()]);const frames=[];if(name==='fx'){const r=record['impact-fx'];for(const f of r.frames){const cv=document.createElement('canvas');cv.width=cv.height=320;const g=cv.getContext('2d'),k=320/r.cell[0];g.drawImage(im,...f.rect,160+(f.rect[0]-f.cellX-f.anchor[0])*k,160+(f.rect[1]-f.cellY-f.anchor[1])*k,f.rect[2]*k,f.rect[3]*k);frames.push(cv);}assets[name]=frames;return;}for(const index of indices){const f=record.frames[index],cv=document.createElement('canvas');cv.width=cv.height=320;const g=cv.getContext('2d'),k=280/record.referenceWidth;g.imageSmoothingEnabled=false;g.drawImage(im,...f.rect,160-f.rect[2]*k/2,274-f.rect[3]*k,f.rect[2]*k,f.rect[3]*k);frames.push(cv);}assets[name]=frames;}
-const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','art/enemies/king-slime-impact-v109/impact-fx.png','art/enemies/king-slime-impact-v109/registration.json',[]),atlas('walk','art/enemies/king-slime-motion-v107/motion.png','art/enemies/king-slime-motion-v107/registration.json',[8,9,10,11,12,13,14,15]),atlas('jump','art/enemies/king-slime-jump-v108/actions.png','art/enemies/king-slime-jump-v108/registration.json',[3,4,5,6,7,8,9]),atlas('land','art/enemies/king-slime-radial-v112/recovery.png','art/enemies/king-slime-radial-v112/registration.json',[0,1,2,3,4,5,6,7])]).then(()=>{assets.walkColors={};for(const color of ['blue','red','green','purple','black'])assets.walkColors[color]=assets.walk.map(im=>{const c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(im,0,0);return Art.tint(c,color);});});},
+function coloredFrames(frames){
+ const palette={};
+ for(const color of ['blue','red','green','purple','black']){
+  palette[color]=frames.map(im=>{
+   const c=document.createElement('canvas');
+   c.width=c.height=320;
+   c.getContext('2d').drawImage(im,0,0);
+   return Art.tint(c,color);
+  });
+ }
+ return palette;
+}
+const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','art/enemies/king-slime-impact-v109/impact-fx.png','art/enemies/king-slime-impact-v109/registration.json',[]),atlas('walk','art/enemies/king-slime-motion-v107/motion.png','art/enemies/king-slime-motion-v107/registration.json',[8,9,10,11,12,13,14,15]),atlas('jump','art/enemies/king-slime-jump-v108/actions.png','art/enemies/king-slime-jump-v108/registration.json',[3,4,5,6,7,8,9]),atlas('land','art/enemies/king-slime-radial-v112/recovery.png','art/enemies/king-slime-radial-v112/registration.json',[0,1,2,3,4,5,6,7])]).then(()=>{assets.walkColors=coloredFrames(assets.walk);assets.jumpColors=coloredFrames(assets.jump);assets.landColors=coloredFrames(assets.land);});},
  make(){return{kind:'king-puzzle',environment:true,id:-113,x:4096,y:3072,radius:88,renderSize:280,hp:600,maxHp:600,dead:false,speed:145,jumpCooldown:Infinity,angle:0,displayAngle:0,vx:0,vy:0,stuck:0,lastJump:-20,dashesSinceJump:0,age:0,distance:0,nextAction:6,turn:0,action:{kind:'chase',age:0},hits:{dash:0,slam:0,contact:0},attempts:{dash:0,jump:0}};},
  navigation(f,s){if(f.padKingNav)return f.padKingNav;const n=new root.EnemyNavigation(s.terrain);n.build=function(){const radius=f.padKing.radius+4;for(let y=0;y<this.rows;y++)for(let x=0;x<this.cols;x++)this.open[y*this.cols+x]=this.terrain.canStand((x+.5)*32,(y+.5)*32,radius)?1:0;this.nextField=0;this.goal=-1;if(Number.isFinite(this.terrain.scenery.collisionRevision))this.signature=this.terrain.scenery.collisionRevision;};n.build();n.waypoint=function(actor,target){const radius=actor.radius+1,direct={x:target[0],y:target[1]};if(this.clear(actor,direct,radius))return direct;
  const cx=Math.floor(actor.x/32),cy=Math.floor(actor.y/32),candidates=[];for(let dy=-10;dy<=10;dy++)for(let dx=-10;dx<=10;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=this.cols||y>=this.rows)continue;const i=y*this.cols+x;if(!this.open[i]||this.distance[i]<0)continue;const p={x:(x+.5)*32,y:(y+.5)*32},distance=Math.hypot(p.x-actor.x,p.y-actor.y);candidates.push({i,p,score:this.distance[i]+distance/32});}
@@ -27,7 +39,14 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
  },
  target(s,b,reach=240,p=s.ctx.bodyCenter()){if(b.ignoreStructures){const lo=s.terrain.boundaryInset+b.radius+6;return{x:Math.max(lo,Math.min(s.terrain.width-lo,p[0])),y:Math.max(lo,Math.min(s.terrain.height-lo,p[1]))};}if(reach>240){for(let r=0;r<=120;r+=30)for(let i=0;i<12;i++){const x=p[0]+Math.cos(i*Math.PI/6)*r,y=p[1]+Math.sin(i*Math.PI/6)*r;if(s.terrain.boundaryClearance(x,y)<b.radius+5)continue;const blockers=s.forest.nearby(x,y,b.radius+180).filter(o=>o.solid&&!o.dead&&s.forest.obstacleDistance(o,x,y)<b.radius+6);if(blockers.length&&blockers.every(o=>o.kind==='hedge'))return{x,y,hedges:blockers};}}
  for(let r=0;r<=reach;r+=30)for(let i=0;i<12;i++){const x=p[0]+Math.cos(i*Math.PI/6)*r,y=p[1]+Math.sin(i*Math.PI/6)*r;if(s.terrain.canStand(x,y,b.radius+5)&&s.director.connected(x,y,b.radius))return{x,y};}return null;},
- jump(b,s,recovery=false){const target=this.target(s,b,recovery?720:240);if(!target){b.nextAction=b.age+1;return;}b.action={kind:'jump',age:0,from:{x:b.x,y:b.y},target,hit:false,leadAtTakeoff:!recovery&&s.forest?.kingEncounter?.stage==='fight'};b.attempts.jump++;b.lastJump=b.age;if(recovery){b.recoveryJumps=(b.recoveryJumps||0)+1;b.lastRecovery=b.age;}b.progressBlocked=0;b.progressAnchor=null;b.routePoint=null;b.dashesSinceJump=0;b.vx=b.vy=0;b.moving=false;},
+ jump(b,s,recovery=false){const target=this.target(s,b,recovery?720:240);if(!target){b.nextAction=b.age+1;return;}b.action={kind:'jump',age:0,from:{x:b.x,y:b.y},target,hit:false,leadAtTakeoff:!recovery&&s.forest?.kingEncounter?.stage==='fight'};
+  const pads=s.forest?.kingPads;
+  if(pads?.bossLanding&&pads.color){
+   b.action.padColor=pads.color;
+   b.action.windupTempo=pads.index===0?.36:.50;
+   b.action.leadAtTakeoff=true;
+  }
+  b.attempts.jump++;b.lastJump=b.age;if(recovery){b.recoveryJumps=(b.recoveryJumps||0)+1;b.lastRecovery=b.age;}b.progressBlocked=0;b.progressAnchor=null;b.routePoint=null;b.dashesSinceJump=0;b.vx=b.vy=0;b.moving=false;},
  moveBody(b,s,dx,dy){
   if(!b.ignoreStructures){s.terrain.move(b,dx,dy);return;}
   const pad=b.radius+6,lo=s.terrain.boundaryInset+pad;
@@ -44,7 +63,7 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
   b.ignoreClearFor=free?(b.ignoreClearFor||0)+dt:0;
   if(b.age-b.ignoreSince>=6&&b.ignoreClearFor>=2){b.ignoreStructures=false;b.ignoreClearFor=0;b.routePoint=null;b.vx=b.vy=0;s.terrain.safePositions.set(b,{x:b.x,y:b.y});}
  },
- step(f,dt,s){const b=f.padKing,q=f.kingPads;if(!b||b.dead)return;b.age+=dt;this.updateBypass(b,s,dt);if(f.padImpact){f.padImpact.age+=dt;if(f.padImpact.age>4)f.padImpact=null;}let a=b.action;a.age+=dt;const grounded=a.kind!=='jump'||a.age<.45||a.age>=2.25;if(grounded&&q.phase!=='vulnerable'&&a.kind!=='dash'&&Math.hypot(b.x-s.ctx.bodyCenter()[0],b.y-s.ctx.bodyCenter()[1])<b.radius+17&&s.slimeCombat.hurt(18,'king-contact',b.x,b.y))b.hits.contact++;if(a.kind==='jump'&&q.flash>0)q.flash+=dt;
+ step(f,dt,s){const b=f.padKing,q=f.kingPads;if(!b||b.dead)return;b.age+=dt;this.updateBypass(b,s,dt);if(f.padImpact){f.padImpact.age+=dt;if(f.padImpact.age>4)f.padImpact=null;}let a=b.action;a.age+=a.kind==='jump'?dt*(a.age<.45&&a.windupTempo?a.windupTempo:(b.jumpTempo??1)):dt;const grounded=a.kind!=='jump'||a.age<.45||a.age>=2.25;if(grounded&&q.phase!=='vulnerable'&&a.kind!=='dash'&&Math.hypot(b.x-s.ctx.bodyCenter()[0],b.y-s.ctx.bodyCenter()[1])<b.radius+17&&s.slimeCombat.hurt(18,'king-contact',b.x,b.y))b.hits.contact++;if(a.kind==='jump'&&q.flash>0)q.flash+=dt;
   if(q.phase==='vulnerable'){b.action={kind:'rest',age:a.kind==='rest'?a.age:0};b.vx=b.vy=0;b.moving=false;return;}
   if(a.kind==='recovery'){
    if(a.age>=a.duration)this.startChase(b);
@@ -57,11 +76,11 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
      const [px,py]=s.ctx.bodyCenter();
      this.face(b,px-b.x,py-b.y,dt);
     }else{
-     a.target=this.leadJump(s,b)||a.target;
+     a.target=(a.padColor?this.target(s,b):this.leadJump(s,b))||a.target;
      a.leadAtTakeoff=false;
     }
    }
-   if(a.age>=2.25&&!a.hit){a.hit=true;for(const o of a.target.hedges||[]){o.vaultCleared=true;o.solid=false;o.broken=true;o.dead=true;}if(a.target.hedges?.length){f.collisionRevision++;f._visibleKey='';b.brokenHedges=(b.brokenHedges||0)+a.target.hedges.length;}b.x=a.target.x;b.y=a.target.y;f.padImpact={x:b.x,y:b.y,age:0};if(Math.hypot(...s.ctx.bodyCenter().map((v,i)=>v-(i?b.y:b.x)))<170&&s.slimeCombat.hurt(24,'king-slam',b.x,b.y))b.hits.slam++;}
+   if(a.age>=2.25&&!a.hit){a.hit=true;for(const o of a.target.hedges||[]){o.vaultCleared=true;o.solid=false;o.broken=true;o.dead=true;}if(a.target.hedges?.length){f.collisionRevision++;f._visibleKey='';b.brokenHedges=(b.brokenHedges||0)+a.target.hedges.length;}b.x=a.target.x;b.y=a.target.y;f.padImpact={x:b.x,y:b.y,age:0};if(Math.hypot(...s.ctx.bodyCenter().map((v,i)=>v-(i?b.y:b.x)))<170&&s.slimeCombat.hurt(24,'king-slam',b.x,b.y))b.hits.slam++;if(a.padColor)q.land(b.x,b.y);}
    if(a.age>=2.95){this.startChase(b,5.5);if(q.phase==='pending')q.open();else if(b.slamRecovery)this.recover(b,b.slamRecovery);}return;
   }
   if(a.kind==='dash-charge'){
@@ -92,9 +111,9 @@ const Boss={ready:null,prepare(){return this.ready??=Promise.all([atlas('fx','ar
   if(s.director.returnElite(e,t)){e.padOffscreenSince=null;e.padReturnAfter=t+4;f.padReturnAt=t+.28;f.padReturnMetrics.returned++;}else{e.padRetryAt=t+.6;f.padReturnMetrics.deferred++;}}
  },
  draw(g,f,s){const b=f.padKing,q=f.kingPads;if(!b||b.dead||!s)return;const a=b.action;let x=b.x,y=b.y,hidden=false,shadow=1,image=null,rotation=b.displayAngle;
-  if(a.kind==='jump'){const t=a.age;if(t<.45)image=assets.jump[0];else if(t<.95){image=assets.jump[Math.min(4,1+Math.floor((t-.45)/.125))];y=b.y-(b.y-s.camera.y+350)*((t-.45)/.5)**2;shadow=1-(t-.45)/.5*.9;}else if(t<1.85){hidden=true;shadow=.1+.6*(t-.95)/1.3;}else if(t<2.25){x=a.target.x;image=assets.jump[t<2.1?5:6];const u=(t-1.85)/.4;y=s.camera.y-350+(a.target.y-s.camera.y+350)*u*u;shadow=.1+.9*(t-.95)/1.3;}else{image=assets.land[Math.min(7,Math.floor((t-2.25)/.1))];}if(t>=.95){x=a.target.x;}}
+  if(a.kind==='jump'){const t=a.age,jump=assets.jumpColors[a.padColor]||assets.jump,land=assets.landColors[a.padColor]||assets.land;if(t<.45)image=jump[0];else if(t<.95){image=jump[Math.min(4,1+Math.floor((t-.45)/.125))];y=b.y-(b.y-s.camera.y+350)*((t-.45)/.5)**2;shadow=1-(t-.45)/.5*.9;}else if(t<1.85){hidden=true;shadow=.1+.6*(t-.95)/1.3;}else if(t<2.25){x=a.target.x;image=jump[t<2.1?5:6];const u=(t-1.85)/.4;y=s.camera.y-350+(a.target.y-s.camera.y+350)*u*u;shadow=.1+.9*(t-.95)/1.3;}else{image=land[Math.min(7,Math.floor((t-2.25)/.1))];}if(t>=.95){x=a.target.x;}}
   else if(f.kingEncounter?.exposed>0&&b.moving){image=assets.walk[Math.floor(b.distance/105*8)%8];rotation=b.displayAngle+Math.sin(b.age*5.2)*.12;}
-  else if(q.phase==='vulnerable'||f.kingEncounter?.exposed>0)image=Art.kings.normal[6];else if(q.visibleColor){if(a.kind==='chase'&&b.moving)image=assets.walkColors[q.visibleColor][Math.floor(b.distance/105*8)%8];else image=Art.kings[q.visibleColor][6];rotation=b.displayAngle;}else if(a.kind==='chase'&&b.moving){image=assets.walk[Math.floor(b.distance/105*8)%8];rotation=b.displayAngle;}else{image=Art.kings.normal[6];if(a.kind==='dash')rotation=b.displayAngle;}
+  else if(q.phase==='vulnerable')image=Art.kings.normal[Math.floor(a.age*7)%6];else if(q.visibleColor){if(a.kind==='chase'&&b.moving)image=assets.walkColors[q.visibleColor][Math.floor(b.distance/105*8)%8];else image=Art.kings[q.visibleColor][6];rotation=b.displayAngle;}else if(a.kind==='chase'&&b.moving){image=assets.walk[Math.floor(b.distance/105*8)%8];rotation=b.displayAngle;}else{image=Art.kings.normal[6];if(a.kind==='dash')rotation=b.displayAngle;}
   const ground=a.kind==='jump'&&a.age>=.95?a.target:b;g.save();g.fillStyle='#03100888';g.beginPath();g.ellipse(ground.x,ground.y+8,112*shadow,77*shadow,0,0,Math.PI*2);g.fill();
   if(f.padImpact){const p=f.padImpact,t=p.age;g.globalAlpha=Math.min(1,t/.05)*Math.min(1,(4-t)/1.2);g.drawImage(assets.fx[t<.12?0:t<.55?1:t<1.9?2:3],p.x-190,p.y-190,380,380);if(t<.85){const u=t/.85,r=90+80*(1-(1-u)**2),i=Math.min(3,Math.floor(u*4)),w=r*2/[.49,.72,.88,.91][i];g.globalAlpha=(1-u)*.7;g.drawImage(assets.fx[4+i],p.x-w/2,p.y-w/2,w,w);}g.globalAlpha=1;}
 

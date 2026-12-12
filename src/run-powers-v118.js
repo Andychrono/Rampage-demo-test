@@ -1,7 +1,5 @@
 /* Autonomous auxiliaries: world-space trajectories, swept hits and bounded contact/DoT. */
 (function(root){'use strict';
-const amberSealSprite=typeof root.Image==='function'?new root.Image():null;
-if(amberSealSprite)amberSealSprite.src='art/ui/amber-seal-v250/trap.webp';
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Ground-control progression: level one leaves gaps; upgrades can overlap patches.
 const frostLevels=Object.freeze([{count:1,radius:62,life:3.8},{count:1,radius:67,life:4.2},{count:2,radius:72,life:4.6},{count:2,radius:77,life:5},{count:3,radius:82,life:5.4}].map(Object.freeze));
@@ -12,7 +10,10 @@ const marshBellMelody=[
  {note:3,delay:.84}, {note:1,delay:.96}, {note:4,delay:1.08}, {note:0,delay:1.26}
 ];
 const stormRadii=Object.freeze([46,50,54,58,62]);
-const settings=Object.freeze({'spectral-wolf':{interval:6.5,damage:23},'amber-seal':{interval:8,damage:24,radius:54},'marsh-bell':{interval:3.2},'arrow-rain':{interval:9,damage:16,radius:25},knives:{interval:1.6,damage:17,speed:420,radius:8,life:1.8},'royal-protection':{interval:0,damage:17},'arcane-spark':{interval:1.9,damage:25,speed:500,radius:12,life:1.7},'poison-spores':{interval:2.8,damage:8,speed:275,radius:14,life:2.6},'returning-axe':{interval:4.8,damage:25,speed:560,radius:40,life:4.1},'astral-spear':{interval:3.6,damage:32,speed:720,radius:11,life:1.35},'storm-call':{interval:3.4,damage:32,radius:46},'wandering-flames':{interval:3.3,damage:15,speed:240,radius:15,life:2.2},'frost-crystals':{interval:6,damage:10,radius:62},'hungry-roots':{interval:5,damage:7,radius:128},meteor:{interval:7.5,damage:65,radius:78,magmaDamage:10},'guardian-totem':{interval:10,damage:14},'spectral-ravens':{interval:9,damage:13},'repulsion-seal':{interval:18,damage:16,radius:140}});
+const settings=Object.freeze({'spectral-wolf':{interval:6.5,damage:23},'amber-seal':{interval:8,damage:24,radius:88},'marsh-bell':{interval:3.2},'arrow-rain':{interval:9,damage:16,radius:25},knives:{interval:1.6,damage:17,speed:420,radius:8,life:1.8},'royal-protection':{interval:0,damage:17},'arcane-spark':{interval:1.9,damage:25,speed:500,radius:12,life:1.7},'poison-spores':{interval:2.8,damage:8,speed:275,radius:14,life:2.6},'returning-axe':{interval:4.8,damage:25,speed:560,radius:40,life:4.1},'astral-spear':{interval:3.6,damage:32,speed:720,radius:11,life:1.35},'storm-call':{interval:3.4,damage:32,radius:46},'wandering-flames':{interval:4.8,damage:26,speed:300,life:2.6},'frost-crystals':{interval:6,damage:10,radius:62},'hungry-roots':{interval:6.5,damage:19,radius:38},meteor:{interval:7.5,damage:65,radius:78,magmaDamage:10},'guardian-totem':{interval:10,damage:14},'spectral-ravens':{interval:9,damage:13},'repulsion-seal':{interval:18,damage:16,radius:140}});
+const zoneCycles=new Set(['amber-seal','storm-call','frost-crystals','meteor','hungry-roots','repulsion-seal']);
+const summonCycles=new Set(['repulsion-seal','spectral-ravens','guardian-totem']);
+const summonRecovery=.45;
 function segment(a,b,e,r=0){const dx=b.x-a.x,dy=b.y-a.y,q=clamp(((e.x-a.x)*dx+(e.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);return{q,hit:Math.hypot(e.x-a.x-dx*q,e.y-a.y-dy*q)<=e.radius+r};}
 // Sweep the projectile in the target's frame of reference for this tick.
 function movingSegment(a,b,target,radius=0){
@@ -37,7 +38,7 @@ function axePosition(o,age){const u=clamp(age/o.life,0,1),reach=o.reach||1100,wi
 
 class RunPowers {
  constructor(session){this.session=session;this.reset();}
- reset(){for(const b of this.burns?.values()||[])b.enemy.burn=0;this.burns=new Map();this.dashTrails=[];this.spectralWolves=[];this.activeTrail=null;this.bellNotes=[];this.bellHitNote=0;this.bellImpacts=[];this.time=0;this.finalPowerEvents=[];this.orbitIntroAt=null;this.royals=[];this.royalNext=0;this.royalCenter=null;this.vfxEvents=[];this.pilotEvents=[];this.poisonEvents=[];this.flameEvents=[];this.ravenEvents=[];this.cooldowns={};this.objects=[];this.zones=[];this.summons=[];this.flashes=[];this.rains=[];this.orbitHits=new Map();this.activations={};this.hits={};this.serial=0;}
+ reset(){for(const b of this.burns?.values()||[])b.enemy.burn=0;this.burns=new Map();this.dashTrails=[];this.spectralWolves=[];this.activeTrail=null;this.bellNotes=[];this.bellPlayingUntil=0;this.bellHitNote=0;this.bellImpacts=[];this.time=0;this.finalPowerEvents=[];this.orbitIntroAt=null;this.royals=[];this.royalNext=0;this.royalCenter=null;this.vfxEvents=[];this.pilotEvents=[];this.poisonEvents=[];this.flameEvents=[];this.ravenEvents=[];this.cooldowns={};this.objects=[];this.zones=[];this.summons=[];this.flashes=[];this.rains=[];this.orbitHits=new Map();this.activations={};this.hits={};this.serial=0;}
  get build(){return this.session.run;}
  get stats(){return this.build.stats();}
  powerStats(id){
@@ -56,16 +57,58 @@ class RunPowers {
  hurt(e,base,id,rank,options={}){if(e.dead)return;this.session.hit(e,base*(1+.28*(rank-1)),id,{...options,canCrit:options.canCrit!==false});this.hits[id]=(this.hits[id]||0)+1;}
  flash(x,y,color,radius=18){this.flashes.push({x,y,color,radius,age:0,life:.25});}
  projectile(id,rank,x,y,angle,options={}){const s=settings[id]||settings['arcane-spark'],stats=this.powerStats(id==='demon-fire'?'repulsion-seal':id);this.objects.push({id,rank,x,y,origin:{x,y},angle,speed:(s.speed||420)*stats.projectileSpeed,radius:(s.radius||7)*stats.area,visualScale:stats.area,age:0,life:(s.life||1.7)/stats.projectileSpeed,screenBounded:id!=='returning-axe',hit:new Set(),trail:[],...options});}
- zone(id,rank,x,y,options={}){if(!this.session.terrain.landAt(x,y))return false;const s=settings[id],stats=this.powerStats(id);this.zones.push({id,rank,x,y,radius:(s.radius||48)*stats.area,damage:s.damage,visualArea:stats.area,age:0,delay:0,life:1,hit:new Set(),ticks:new Map(),...(id==='meteor'?{skyStartY:Math.min((this.session.camera?.y??this.rainBounds().y)-100*stats.area,y-200)}:{}),...(id==='storm-call'?{skyStartY:this.rainBounds().y-110}:{}),...(id==='hungry-roots'?{radius:rootRadii[clamp(rank,1,5)-1]*stats.area,halfWidth:12,followPlayer:true}:{}),...options});return true;}
- cast(id,rank){if(id==='spectral-wolf')return this.castSpectralWolf(rank);const stats=this.powerStats(id),target=id==='arcane-spark'?this.nearestEnemy():null;if(id==='arcane-spark'&&!target)return false;const stormTargets=id==='storm-call'?this.visibleEnemies():null;if(stormTargets&&!stormTargets.length)return false;
+ zone(id,rank,x,y,options={}){if(!this.session.terrain.landAt(x,y))return false;const s=settings[id],stats=this.powerStats(id);this.zones.push({id,rank,x,y,radius:(s.radius||48)*stats.area,damage:s.damage,visualArea:stats.area,age:0,delay:0,life:1,hit:new Set(),ticks:new Map(),...(id==='meteor'?{skyStartY:Math.min((this.session.camera?.y??this.rainBounds().y)-100*stats.area,y-200)}:{}),...(id==='storm-call'?{skyStartY:this.rainBounds().y-110}:{}),...options});return true;}
+ executionActive(id){
+  if(zoneCycles.has(id)&&this.zones.some(zone=>zone.id===id))return true;
+  if(summonCycles.has(id))return this.summons.some(actor=>actor.id===id);
+  if(id==='spectral-wolf')return this.spectralWolves.length>0;
+  if(id==='arrow-rain')return this.rains.length>0;
+  if(id==='returning-axe')return this.objects.some(object=>object.id===id&&!object.expired);
+  if(id==='marsh-bell')return this.time<this.bellPlayingUntil;
+  return false;
+ }
+ cast(id,rank){
+ if(this.executionActive(id))return false;
+ if(id==='spectral-wolf')return this.castSpectralWolf(rank);
+ if(id==='marsh-bell')return this.castMarshBell(rank,this.center());
+ const zonesBefore=this.zones.length,summonsBefore=this.summons.length;
+ const stats=this.powerStats(id),target=id==='arcane-spark'?this.nearestEnemy():null;if(id==='arcane-spark'&&!target)return false;
  const socket=['arcane-spark','poison-spores','wandering-flames'].includes(id)?this.session.ctx.powerOrigin?.(id):null,p=socket?{x:socket[0],y:socket[1]}:this.center(),s=settings[id],n=this.count(id,rank),angle=target?Math.atan2(target.y-p.y,target.x-p.x):this.forward()+(this.build.random()-.5)*.7;
- if(id==='arrow-rain'){if(!this.visibleEnemies(true).length)return false;const base=[3,5,8,12,18][rank-1];this.rains.push({rank,age:0,life:(1.8+rank*.1)*stats.duration,nextDrop:0,total:Math.round((base+this.build.quantityBonus(id,base))*stats.duration),emitted:0,castBounds:this.rainBounds(rank),area:stats.area,hits:new Map(),drops:[],bounds:null});}
- else if(['knives','arcane-spark','poison-spores','returning-axe','astral-spear','wandering-flames'].includes(id)){
-  for(let i=0;i<n;i++){const spread=id==='arcane-spark'?0:(i-(n-1)/2)*(id==='knives'?.16:.24),direction=id==='returning-axe'?this.forward()+spread:angle+spread;this.projectile(id,rank,p.x,p.y,direction,{pierce:id==='astral-spear'||id==='returning-axe'||id==='wandering-flames',damage:s.damage,trailAt:0,curveSide:this.build.random()<.5?-1:1,...(id==='returning-axe'?{reach:.8*this.rayReach(p,direction),backReach:this.rayReach(p,direction+Math.PI)+160*stats.area}:{})});}
+ if(id==='arrow-rain'){
+  const base=[3,5,8,12,18][rank-1];
+  const total=Math.max(1,Math.round((base+this.build.quantityBonus(id,base))*stats.duration));
+  const volley=this.rainVolley(total);
+  if(!volley.targets.length)return false;
+  this.rains.push({...volley,rank,age:0,life:(1.8+rank*.1)*stats.duration,nextDrop:0,total,emitted:0,area:stats.area,drops:[],bounds:null});
+ }
+ else if(['knives','arcane-spark','poison-spores','returning-axe','astral-spear'].includes(id)){
+  for(let i=0;i<n;i++){const spread=id==='arcane-spark'?0:(i-(n-1)/2)*(id==='knives'?.16:.24),direction=id==='returning-axe'?this.forward()+spread:angle+spread;this.projectile(id,rank,p.x,p.y,direction,{pierce:id==='astral-spear'||id==='returning-axe',damage:s.damage,curveSide:this.build.random()<.5?-1:1,...(id==='returning-axe'?{reach:.8*this.rayReach(p,direction),backReach:this.rayReach(p,direction+Math.PI)+160*stats.area}:{})});}
  }else if(id==='storm-call'){
-  for(let i=0;i<n&&stormTargets.length;i++){const index=Math.min(stormTargets.length-1,Math.floor(this.build.random()*stormTargets.length)),e=stormTargets.splice(index,1)[0];this.zone(id,rank,e.x,e.y,{delay:.32,life:.58,damage:s.damage,radius:stormRadii[clamp(Math.floor(rank),1,5)-1]*stats.area,targetId:e.id});}
+  const total=n+2;
+  const volley=this.rainVolley(total);
+  if(!volley.targets.length)return false;
+  const radius=stormRadii[clamp(Math.floor(rank),1,5)-1]*stats.area;
+  for(let i=0;i<total;i++){
+   const target=volley.targets[i];
+   const point=target||this.rainGroundPoint(volley.castBounds);
+   if(!point)continue;
+   this.zone(id,rank,point.x,point.y,{
+    delay:.32+i*.075,life:.58,damage:s.damage,radius,target,targetId:target?.id,volley
+   });
+  }
  }else if(id==='hungry-roots'){
-  if(this.zones.some(z=>z.id===id))return false;this.zone(id,rank,p.x,p.y,{delay:.7,life:3.1*stats.duration,damage:s.damage,followPlayer:true});
+  if(!this.castHungryRoots(rank,p,stats))return false;
+ }else if(id==='wandering-flames'){
+  const targets=this.spellTargets(p,470).slice(0,n);
+  if(!targets.length)return false;
+  for(const enemy of targets){
+   const direction=Math.atan2(enemy.y-p.y,enemy.x-p.x);
+   this.projectile(id,rank,p.x,p.y,direction,{
+    radius:(23+2*(rank-1))*stats.area,
+    visualScale:(1+.07*(rank-1))*stats.area,
+    life:s.life*stats.duration
+   });
+  }
  }else if(['frost-crystals','meteor'].includes(id)){
   const frost=id==='frost-crystals'?frostLevel(rank):null,frozenThisCast=frost?new Set():null;
   const meteorTargets=frost?[]:this.visibleEnemies(true).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
@@ -76,9 +119,99 @@ class RunPowers {
   for(let i=0;i<Math.min(n,10);i++)this.summons.push({id,rank,x:p.x+Math.cos(i*2.4)*35,y:p.y+Math.sin(i*2.4)*35,age:0,life:10*stats.duration,fire:0,visualScale:stats.area,angle:angle+i*.7,turnSide:i%2?-1:1,waypoint:this.randomPoint(260,TAU),ticks:new Map(),serial:++this.serial});
  }else if(id==='amber-seal'){
   if(!this.session.terrain.canStand(p.x,p.y))return false;
-  if(!this.zone(id,rank,p.x,p.y,{delay:.45,life:18,radius:(s.radius+5*(rank-1))*stats.area}))return false;
- }else if(id==='repulsion-seal'){if(this.zones.some(z=>z.id===id)||this.summons.some(a=>a.id===id))return false;this.zone(id,rank,p.x,p.y,{delay:4.6,life:2,damage:0,visualArea:stats.area});}
- root.ArcanePilot?.cast(this,id,p,angle);root.PoisonPowerArt?.cast(this,id,p,angle);root.FlamePowerArt?.cast(this,id,p,angle);if(['arcane-spark','poison-spores','wandering-flames'].includes(id))root.GameAudio?.play('magic',{x:p.x,y:p.y,volume:.3,cooldown:.12});this.activations[id]=(this.activations[id]||0)+1;return true;}
+  if(!this.zone(id,rank,p.x,p.y,{delay:.45,life:18,radius:(s.radius+7*(rank-1))*stats.area,triggerRadius:(34+2*(rank-1))*stats.area}))return false;
+ }else if(id==='repulsion-seal'){this.zone(id,rank,p.x,p.y,{delay:4.6,life:2,damage:0,visualArea:stats.area});}
+ if(zoneCycles.has(id)&&this.zones.length===zonesBefore)return false;
+ if(id==='guardian-totem'&&this.summons.length===summonsBefore)return false;
+ root.ArcanePilot?.cast(this,id,p,angle);root.PoisonPowerArt?.cast(this,id,p,angle);if(['arcane-spark','poison-spores','wandering-flames'].includes(id))root.GameAudio?.play('magic',{x:p.x,y:p.y,volume:.3,cooldown:.12});this.activations[id]=(this.activations[id]||0)+1;return true;}
+ castHungryRoots(rank,point,stats){
+  const id='hungry-roots',level=clamp(rank,1,5)-1;
+  const reach=(264+30*level)*stats.area,radius=(12+1.8*level)*stats.area;
+  const start=(this.session.ctx.player?.size??150)*.32+8;
+  const heading=this.forward(),base=2+level;
+  const arms=base+this.build.quantityBonus(id,base);
+  const side=this.activations[id]%2?-1:1;
+  const offsets=[0,Math.PI,Math.PI/2,-Math.PI/2,Math.PI/4,-3*Math.PI/4,-Math.PI/4,3*Math.PI/4];
+  const hit=new Set(),startCount=this.zones.length;
+  for(const [index,offset] of offsets.slice(0,arms).entries()){
+   const angle=heading+offset*side,dx=Math.cos(angle),dy=Math.sin(angle);
+   let length=0;
+   const steps=Math.ceil(reach/10);
+   for(let i=1;i<=steps;i++){
+    const distance=reach*i/steps;
+    if(!this.session.terrain.landAt(point.x+dx*distance,point.y+dy*distance))break;
+    length=distance;
+   }
+   if(length-start<14)continue;
+   const laneCount=length-start<112*stats.area?1:2;
+   const laneLength=(length-start)/(laneCount+(laneCount-1)*.42);
+   const lanes=Array.from({length:laneCount},(_,i)=>{
+    const entry=start+i*laneLength*1.42;
+    return {entry,exit:entry+laneLength};
+   });
+   const growthTime=1.52,bodyLength=68*stats.area;
+   const speed=(length-start)/growthTime;
+   const delay=index<2?0:.075*(index-1);
+   this.zone(id,rank,point.x,point.y,{
+    radius,angle,dx,dy,length,lanes,bodyLength,speed,delay,rootStart:start,
+    life:growthTime+.9*stats.duration,hit
+   });
+  }
+  return this.zones.length>startCount;
+ }
+ rootHits(z,elapsed,stats){
+  const head=z.rootStart+z.speed*elapsed,tail=head-z.bodyLength;
+  for(const {entry,exit} of z.lanes){
+   const start=Math.max(entry,tail),end=Math.min(exit,head);
+   if(end<=start)continue;
+   const from={x:z.x+z.dx*start,y:z.y+z.dy*start};
+   const to={x:z.x+z.dx*end,y:z.y+z.dy*end};
+   for(const e of this.enemies()){
+    if(z.hit.has(e.id)||!this.isSpellTarget(e)||!segment(from,to,e,z.radius).hit)continue;
+    z.hit.add(e.id);
+    this.hurt(e,z.damage,z.id,z.rank,{knockback:0});
+    this.session.applyStatus?.(e,'root',(.7+.12*(z.rank-1))*stats.duration);
+   }
+  }
+ }
+ isSpellTarget(e){
+  return (!e.environment||e.kind==='king-puzzle')&&e.kind!=='witch-frog'&&e.hp>0&&
+   !(e.kind==='king-puzzle'&&e.action?.kind==='jump'&&e.action.age>=.45&&!e.action.hit);
+ }
+ spellTargets(origin,range){
+  return this.enemies().filter(e=>this.isSpellTarget(e)&&
+   (e.x-origin.x)**2+(e.y-origin.y)**2<=range**2
+  ).sort((a,b)=>(a.x-origin.x)**2+(a.y-origin.y)**2-((b.x-origin.x)**2+(b.y-origin.y)**2));
+ }
+ stepWanderingFlame(o,dt){
+  if(o.age>=o.life||this.outsideView(o)){o.expired=true;return;}
+  const dx=Math.cos(o.angle)*o.speed*dt,dy=Math.sin(o.angle)*o.speed*dt;
+  const next={x:o.x+dx,y:o.y+dy};
+  for(const enemy of this.enemies()){
+   if(o.hit.has(enemy.id)||!this.isSpellTarget(enemy))continue;
+   const reach=o.radius+enemy.radius,ex=enemy.previousX??enemy.x,ey=enemy.previousY??enemy.y;
+   if(Math.max(ex,enemy.x)<Math.min(o.x,next.x)-reach||Math.min(ex,enemy.x)>Math.max(o.x,next.x)+reach||
+      Math.max(ey,enemy.y)<Math.min(o.y,next.y)-reach||Math.min(ey,enemy.y)>Math.max(o.y,next.y)+reach)continue;
+   if(!movingSegment(o,next,enemy,o.radius).hit)continue;
+   o.hit.add(enemy.id);
+   this.hurt(enemy,settings[o.id].damage,o.id,o.rank,{origin:[o.x,o.y],knockback:0});
+   root.FlamePowerArt?.contact(this,enemy.x,enemy.y,o.angle);
+  }
+  Object.assign(o,next);
+ }
+ processAmberSeal(z,dt,stats){
+  if(z.triggerAge!=null){z.triggerAge+=dt;if(z.triggerAge>=.45)z.age=z.delay+z.life;return;}
+  const targets=this.spellTargets(z,z.radius+130);
+  if(!targets.some(e=>segment({x:e.previousX??e.x,y:e.previousY??e.y},e,{x:z.x,y:z.y,radius:z.triggerRadius},e.radius).hit))return;
+  z.triggerAge=0;
+  z.life=Math.max(z.life,z.age-z.delay+.45);
+  for(const e of targets){
+   if(Math.hypot(e.x-z.x,e.y-z.y)>z.radius+e.radius)continue;
+   if(!e.shield)this.hurt(e,z.damage,z.id,z.rank,{knockback:0});
+   this.session.stunFromAmber?.(e,(.9+.17*(z.rank-1))*stats.duration);
+  }
+  root.GameAudio?.play('zap',{x:z.x,y:z.y,volume:.38,cooldown:.2});
+ }
  // Targets are stable during this simulation substep; health/death stay live.
  // Never retain the list across substeps, resets, or exceptions.
  startVenomDash(){
@@ -153,7 +286,7 @@ class RunPowers {
     if(enemy.dead||enemy.environment||wolf.hit.has(enemy))continue;
     if(!movingSegment(wolf,next,enemy,18*wolf.area).hit)continue;
     wolf.hit.add(enemy);
-    this.hurt(enemy,settings[id].damage,id,wolf.rank,{origin:[wolf.x,wolf.y],knockback:0,canCrit:false});
+    this.hurt(enemy,settings[id].damage,id,wolf.rank,{origin:[wolf.x,wolf.y],knockback:0});
     this.flash(enemy.x,enemy.y,'#97dcff',14*wolf.area);
    }
    Object.assign(wolf,next);
@@ -193,6 +326,7 @@ class RunPowers {
    const angle=start+index*TAU/notes.length;
    this.bellNotes.push({...p,note,angle,rank,age:0,size:12*area,hit:false});
   }
+  this.bellPlayingUntil=this.time+notes.at(-1).delay+.18;
   root.GameAudio?.bell?.(notes);
   this.activations['marsh-bell']=cast+1;
   return true;
@@ -211,7 +345,7 @@ class RunPowers {
     if(impact.hit&&impact.q<first){target=enemy;first=impact.q;}
    }
    if(target){
-    this.hurt(target,7,'marsh-bell',note.rank,{origin:[note.x,note.y],knockback:38+9*(note.rank-1),canCrit:false});
+    this.hurt(target,7,'marsh-bell',note.rank,{origin:[note.x,note.y],knockback:38+9*(note.rank-1)});
     this.bellImpacts.push({x:target.x,y:target.y,note:note.note,age:0});
     root.GameAudio?.bell?.([{note:this.bellHitNote++%8,delay:0,accent:true}]);
     note.hit=true;
@@ -283,39 +417,36 @@ class RunPowers {
  }
  updateStep(dt){this.session.follow?.();this.time+=dt;root.ArcanePilot?.step(this,dt);root.PoisonPowerArt?.step(this,dt);root.FlamePowerArt?.step(this,dt);root.RavenPowerArt?.step(this,dt);root.RemainingPowerArt?.step(this,dt);this.updateBurns(dt);const p=this.center();
  this.updateNewPowers(dt,p);
- for(const [id,rank] of Object.entries(this.build.powers)){if(id===this.build.initialPower||id==='venom-dash')continue;if(id==='royal-protection'){this.orbit(dt,rank,p);continue;}const s=this.powerStats(id);this.cooldowns[id]=Math.max(0,(this.cooldowns[id]||0)-dt);if(this.cooldowns[id]<=1e-8&&(id==='marsh-bell'?this.castMarshBell(rank,p):this.cast(id,rank)))this.cooldowns[id]=id==='hungry-roots'?.7+3.1*s.duration+1.2/s.attackSpeed:settings[id].interval/(s.attackSpeed*(1+.06*(rank-1)));}
+ for(const [id,rank] of Object.entries(this.build.powers)){
+  if(id===this.build.initialPower||id==='venom-dash')continue;
+  if(id==='royal-protection'){
+   this.orbit(dt,rank,p);
+   continue;
+  }
+  let remaining=Math.max(0,(this.cooldowns[id]||0)-dt);
+  if(summonCycles.has(id)&&this.executionActive(id))remaining=Math.max(remaining,summonRecovery);
+  if(remaining<=1e-8&&this.cast(id,rank)){
+   const stats=this.powerStats(id);
+   remaining=settings[id].interval/(stats.attackSpeed*(1+.06*(rank-1)));
+  }
+  this.cooldowns[id]=remaining;
+ }
  this.updateRain(dt);
  for(const o of this.objects){const s=this.powerStats(o.id==='demon-fire'?'repulsion-seal':o.id);o.age+=dt;const before={x:o.x,y:o.y};o.trail.push(before);if(o.trail.length>7)o.trail.shift();
+  if(o.id==='wandering-flames'){this.stepWanderingFlame(o,dt);continue;}
   if(o.id==='returning-axe'){if(!o.returning)o.reach=.8*this.rayReach(o.origin,o.angle);o.backReach=this.rayReach(o.origin,o.angle+Math.PI)+160*(o.visualScale||1);if(o.age>=o.life*.5&&!o.returning){o.returning=true;o.hit.clear();}Object.assign(o,axePosition(o,o.age));}else{o.x+=Math.cos(o.angle)*o.speed*dt;o.y+=Math.sin(o.angle)*o.speed*dt;}
   const impacts=[];for(const e of this.enemies()){if(o.hit.has(e.id))continue;const reach=o.radius+e.radius;const ex=e.previousX??e.x,ey=e.previousY??e.y;if(Math.max(ex,e.x)<Math.min(before.x,o.x)-reach||Math.min(ex,e.x)>Math.max(before.x,o.x)+reach||Math.max(ey,e.y)<Math.min(before.y,o.y)-reach||Math.min(ey,e.y)>Math.max(before.y,o.y)+reach)continue;const h=movingSegment(before,o,e,o.radius);if(h.hit)impacts.push({e,...h});}impacts.sort((a,b)=>a.q-b.q);
-  for(const h of impacts){o.hit.add(h.e.id);if(['astral-spear','returning-axe','knives'].includes(o.id))root.RemainingPowerArt?.contact(this,o.id,h.e.x,h.e.y,o.angle);this.hurt(h.e,o.damage,o.id==='totem-bolt'?'guardian-totem':o.id==='demon-fire'?'repulsion-seal':o.id,o.rank,{origin:[before.x,before.y]});if(o.id==='poison-spores')root.PoisonPowerArt?.contact(this,h.e.x,h.e.y,o.angle);if(o.id==='wandering-flames'||o.id==='demon-fire')root.FlamePowerArt?.contact(this,h.e.x,h.e.y,o.angle);if(!['arcane-spark','poison-spores','wandering-flames','demon-fire','astral-spear','returning-axe','knives'].includes(o.id))this.flash(h.e.x,h.e.y,o.id==='poison-spores'?'#a3ef80':'#e9d2fc');if(o.id==='demon-fire'&&!h.e.dead)this.applyBurn(h.e,o.rank);if(o.id==='poison-spores'&&!h.e.dead)this.session.poison(h.e,4.5*s.duration,5*(1+.28*(o.rank-1))*s.damage);if(!o.pierce&&(!h.e.environment||h.e.kind==='king-puzzle')){o.expired=true;break;}}
+  for(const h of impacts){o.hit.add(h.e.id);if(['astral-spear','returning-axe','knives'].includes(o.id))root.RemainingPowerArt?.contact(this,o.id,h.e.x,h.e.y,o.angle);this.hurt(h.e,o.damage,o.id==='totem-bolt'?'guardian-totem':o.id==='demon-fire'?'repulsion-seal':o.id,o.rank,{origin:[before.x,before.y]});if(o.id==='poison-spores')root.PoisonPowerArt?.contact(this,h.e.x,h.e.y,o.angle);if(o.id==='demon-fire')root.FlamePowerArt?.contact(this,h.e.x,h.e.y,o.angle);if(!['arcane-spark','poison-spores','demon-fire','astral-spear','returning-axe','knives'].includes(o.id))this.flash(h.e.x,h.e.y,o.id==='poison-spores'?'#a3ef80':'#e9d2fc');if(o.id==='demon-fire'&&!h.e.dead)this.applyBurn(h.e,o.rank);if(o.id==='poison-spores'&&!h.e.dead)this.session.poison(h.e,4.5*s.duration,5*(1+.28*(o.rank-1))*s.damage);if(!o.pierce&&(!h.e.environment||h.e.kind==='king-puzzle')){o.expired=true;break;}}
   if(o.id==='poison-spores')root.PoisonPowerArt?.trail(this,o);
-  if(!o.expired&&(o.screenBounded?this.outsideView(o):o.age>=o.life)){if(o.id==='poison-spores')root.PoisonPowerArt?.fade(this,o);if(o.id==='arcane-spark')root.ArcanePilot?.fade(this,o.x,o.y,o.angle);o.expired=true;}if(o.id==='arcane-spark'&&o.expired)root.ArcanePilot?.fadeWake(this,o);if(o.id==='wandering-flames'&&o.age>=o.trailAt){o.trailAt=o.age+.18;
-   const life=2.3*s.duration;
-   if(this.zone('wandering-flames',o.rank,o.x,o.y,{radius:23*s.area,life,damage:6,delay:0,trailFrom:o.lastGroundFlame})){
-    o.lastGroundFlame={x:o.x,y:o.y,expires:this.time+life};
-   }else o.lastGroundFlame=null;
-  }
+  if(!o.expired&&(o.screenBounded?this.outsideView(o):o.age>=o.life)){if(o.id==='poison-spores')root.PoisonPowerArt?.fade(this,o);if(o.id==='arcane-spark')root.ArcanePilot?.fade(this,o.x,o.y,o.angle);o.expired=true;}if(o.id==='arcane-spark'&&o.expired)root.ArcanePilot?.fadeWake(this,o);
  }
- for(const z of this.zones){const s=this.powerStats(z.id),previousCenter={x:z.x,y:z.y};if(z.id==='hungry-roots'){const rank=this.build.powers[z.id];if(!rank){z.life=0;z.age=z.delay;continue;}z.rank=rank;z.x=p.x;z.y=p.y;z.radius=rootRadii[clamp(rank,1,5)-1]*s.area;z.visualArea=s.area;z.halfWidth=(12+rank*1.5)*s.area;z.density=rank; }z.age+=dt;if(z.id==='storm-call'&&!z.fired&&z.targetId!==undefined){const target=this.visibleEnemies().find(e=>e.id===z.targetId);if(!target){z.cancelled=true;z.age=z.delay+z.life;continue;}z.x=target.x;z.y=target.y;}if(z.age<z.delay)continue;const elapsed=z.age-z.delay;
+ for(const z of this.zones){const s=this.powerStats(z.id);z.age+=dt;if(z.id==='storm-call'&&!z.fired)this.trackRainTarget(z);if(z.age<z.delay)continue;const elapsed=z.age-z.delay;
   if(z.id==='meteor'){if(elapsed>=z.life)continue;const touching=this.enemies().filter(e=>Math.hypot(e.x-z.x,e.y-z.y)<=z.radius+e.radius);if(!z.fired){z.fired=true;for(const e of touching){this.hurt(e,z.damage,z.id,z.rank,{origin:[z.x,z.y]});z.ticks.set(e.id,this.time+.5);}}if(elapsed>=.35)for(const e of touching)if(!e.dead&&this.time>=(z.ticks.get(e.id)||0)){z.ticks.set(e.id,this.time+.5);this.hurt(e,settings.meteor.magmaDamage,z.id,z.rank,{canCrit:false,knockback:0});}}
-  else if(z.id==='amber-seal'){
-   if(elapsed>=z.life)continue;
-   const targets=this.session.enemies.filter(e=>!e.dead&&!e.environment&&e.hp>0);
-   const trigger=targets.some(e=>segment({x:e.previousX??e.x,y:e.previousY??e.y},e,{x:z.x,y:z.y,radius:18},e.radius).hit);
-   if(!trigger)continue;
-   for(const e of targets){
-    if(Math.hypot(e.x-z.x,e.y-z.y)>z.radius+e.radius)continue;
-    this.hurt(e,z.damage,z.id,z.rank,{knockback:0,canCrit:false});
-    this.session.applyStatus(e,'root',(.8+.3*(z.rank-1))*s.duration);
-   }
-   this.flash(z.x,z.y,'#ffbd55',z.radius);
-   z.age=z.delay+z.life;
-  }
-  else if(z.id==='storm-call'){if(!z.fired){z.fired=true;root.GameAudio?.play('zap',{x:z.x,y:z.y,volume:.35,cooldown:.16});for(const e of this.enemies())if(Math.hypot(e.x-z.x,e.y-z.y)<=z.radius+e.radius)this.hurt(e,z.damage,z.id,z.rank,{origin:[z.x,z.y]});}}
+  else if(z.id==='amber-seal'){this.processAmberSeal(z,dt,s);}
+  else if(z.id==='storm-call'){if(!z.fired){z.fired=true;root.GameAudio?.play('zap',{x:z.x,y:z.y,volume:.35,cooldown:.16});if(z.target)this.rainImpact(z,z.volley,z.id,z.rank,z.damage,z.radius);}}
   else if(z.id==='repulsion-seal'){if(!z.burst){z.burst=true;this.spawnPactDemons(z);root.GameAudio?.play('magic',{x:z.x,y:z.y,volume:.42,cooldown:1});}}
 
-  else if(z.id==='hungry-roots'){if(elapsed<.15||elapsed>=z.life)continue;for(const e of this.enemies()){if(!rootContact(z,e,previousCenter))continue;if(this.session.applyStatus)this.session.applyStatus(e,'slow',.3*s.duration);else e.slow=Math.max(e.slow||0,.3*s.duration);if(this.time>=(z.ticks.get(e.id)||0)){z.ticks.set(e.id,this.time+.6/(s.attackSpeed*(1+.06*(z.rank-1))));this.hurt(e,z.damage,z.id,z.rank,{canCrit:false,knockback:0});}}}
+  else if(z.id==='hungry-roots'){this.rootHits(z,elapsed,s);}
   else for(const e of this.enemies()){if(Math.hypot(e.x-z.x,e.y-z.y)>z.radius*Math.min(1,elapsed/(z.id==='frost-crystals'?.45:.18),(z.life-elapsed)/.45)+e.radius)continue;if(z.id==='frost-crystals'){if(!e.elite&&e.kind!=='king-puzzle')e.slow=Math.max(e.slow||0,.15);if(!z.hit.has(e.id)){z.hit.add(e.id);this.session.applyStatus?.(e,'freeze',.45);}}if(this.time>=(z.ticks.get(e.id)||0)){z.ticks.set(e.id,this.time+.6);this.hurt(e,z.damage,z.id,z.rank,{canCrit:false,knockback:0});}}
  }
  for(const a of this.summons){const s=this.powerStats(a.id);a.age+=dt;a.fire-=dt;if(a.id==='repulsion-seal'){this.stepPactDemon(a,dt,p);continue;}
@@ -326,16 +457,7 @@ class RunPowers {
  this.separatePactDemons(dt);this.objects=this.objects.filter(o=>!o.expired&&(o.screenBounded||o.age<o.life));this.pruneZones();this.summons=this.summons.filter(a=>a.age<a.life).slice(-40);for(const f of this.flashes)f.age+=dt;this.flashes=this.flashes.filter(f=>f.age<f.life).slice(-150);
  }
  pruneZones(){
-  this.zones=this.zones.filter(z=>z.age<z.delay+z.life);
-  let overflow=this.zones.length-90;
-  if(overflow<=0)return;
-  // Trails are frequent and disposable. Keep traps and casts alive through their telegraphs.
-  this.zones=this.zones.filter(z=>{
-   if(overflow<=0||z.id!=='wandering-flames')return true;
-   overflow--;
-   return false;
-  });
-  if(overflow>0)this.zones=this.zones.slice(overflow);
+  this.zones=this.zones.filter(z=>z.age<z.delay+z.life).slice(-90);
  }
  applyBurn(enemy,rank){if(enemy.dead||enemy.environment)return;const stats=this.powerStats('repulsion-seal'),damage=4*(1+.28*(rank-1))*stats.damage,duration=3*stats.duration,b=this.burns.get(enemy.id);if(b){b.left=Math.max(b.left,duration);b.damage=Math.max(b.damage,damage);}else this.burns.set(enemy.id,{enemy,left:duration,tick:.5,damage});enemy.burn=Math.max(enemy.burn||0,duration);}
  updateBurns(dt){for(const [id,b]of this.burns){const e=b.enemy;if(e.dead){e.burn=0;this.burns.delete(id);continue;}const step=Math.min(dt,b.left);b.left-=step;b.tick-=step;while(b.tick<=1e-8&&!e.dead){if(this.session.damage)this.session.damage(e,b.damage,'burn',undefined,0,false);else this.session.hit(e,b.damage,'repulsion-seal',{canCrit:false,knockback:0});this.hits['repulsion-seal']=(this.hits['repulsion-seal']||0)+1;b.tick+=.5;}e.burn=Math.max(0,b.left);if(b.left<=1e-8||e.dead){e.burn=0;this.burns.delete(id);}}}
@@ -367,27 +489,84 @@ class RunPowers {
 
  rainBounds(){const p=this.center(),v=this.session.viewport||{width:1920,height:1080},c=this.session.camera||{x:p.x-v.width/2,y:p.y-v.height/2};return{x:c.x,y:c.y,width:v.width,height:v.height};}
  outsideView(o){this.session.follow?.();const b=this.rainBounds(),margin=(o.screenBounded?220:96)*(o.visualScale||1);return o.x<b.x-margin||o.x>b.x+b.width+margin||o.y<b.y-margin||o.y>b.y+b.height+margin;}
+ rainVolley(total){
+  const candidates=this.visibleEnemies(true).filter(e=>this.isSpellTarget(e));
+  const targets=[],aimed=new Set();
+  while(candidates.length&&targets.length<total){
+   const index=Math.min(candidates.length-1,Math.floor(this.build.random()*candidates.length));
+   const enemy=candidates.splice(index,1)[0];
+   if(aimed.has(enemy.id))continue;
+   targets.push(enemy);
+   aimed.add(enemy.id);
+  }
+  return {targets,aimed,hit:new Set(),castBounds:this.rainBounds()};
+ }
+ rainGroundPoint(bounds){
+  const insetX=Math.min(32,bounds.width*.12),insetY=Math.min(32,bounds.height*.12);
+  const enemies=this.enemies().filter(enemy=>this.rainTargetVisible(enemy,bounds));
+  const clear=(x,y)=>this.session.terrain.landAt(x,y)&&
+   !enemies.some(enemy=>(x-enemy.x)**2+(y-enemy.y)**2<(enemy.radius+28)**2);
+  for(let i=0;i<12;i++){
+   const x=bounds.x+insetX+this.build.random()*(bounds.width-2*insetX);
+   const y=bounds.y+insetY+this.build.random()*(bounds.height-2*insetY);
+   if(clear(x,y))return {x,y};
+  }
+  const point=this.center();
+  return clear(point.x,point.y)?point:null;
+ }
+ rainTargetVisible(target,bounds){
+  return !target.dead&&this.isSpellTarget(target)&&target.x>=bounds.x&&target.x<=bounds.x+bounds.width&&
+   target.y>=bounds.y&&target.y<=bounds.y+bounds.height;
+ }
+ trackRainTarget(impact){
+  if(!impact.target)return;
+  const bounds=this.rainBounds();
+  const target=impact.target;
+  if(this.rainTargetVisible(target,bounds)){
+   impact.x=target.x;
+   impact.y=target.y;
+   return;
+  }
+  impact.target=null;
+  impact.targetId=undefined;
+  const point=this.rainGroundPoint(bounds);
+  if(point){impact.x=point.x;impact.y=point.y;}
+ }
+ rainImpact(impact,volley,id,rank,damage,radius,knockback){
+  const target=impact.target;
+  const origin=[impact.x,impact.y];
+  if(!volley.hit.has(target.id)){
+   volley.hit.add(target.id);
+   this.hurt(target,damage,id,rank,{origin,knockback});
+  }
+  for(const enemy of this.enemies()){
+   if(volley.aimed.has(enemy.id)||volley.hit.has(enemy.id)||!this.isSpellTarget(enemy))continue;
+   if(Math.hypot(enemy.x-impact.x,enemy.y-impact.y)>radius+enemy.radius)continue;
+   volley.hit.add(enemy.id);
+   this.hurt(enemy,damage,id,rank,{origin,knockback});
+  }
+ }
  updateRain(dt){
   for(const rain of this.rains){
    rain.age+=dt;rain.bounds=rain.castBounds;
    while(rain.emitted<rain.total&&rain.age>=rain.nextDrop){
-    const targets=this.visibleEnemies(true);
-    if(!targets.length){rain.emitted=rain.total;break;}
-    const target=targets[rain.emitted%targets.length];
-    rain.emitted++;
+    const bounds=this.rainBounds();
+    const selected=rain.targets[rain.emitted++];
+    const target=selected&&this.rainTargetVisible(selected,bounds)?selected:null;
+    const point=target||this.rainGroundPoint(bounds);
     rain.nextDrop=rain.emitted*rain.life/rain.total;
-    rain.drops.push({target,skyStartY:target.y-245,x:target.x,y:target.y,age:0,visualScale:rain.area,scale:1+this.build.random()*.2});
+    if(!point)continue;
+    rain.drops.push({target,skyStartY:point.y-245,x:point.x,y:point.y,age:0,visualScale:rain.area,scale:1+this.build.random()*.2});
    }
    for(const drop of rain.drops){
     drop.age+=dt;
     if(drop.hit)continue;
-    if(!drop.target.dead){drop.x=drop.target.x;drop.y=drop.target.y;}
+    this.trackRainTarget(drop);
     if(drop.age<.43)continue;
     drop.hit=true;
-    const radius=settings['arrow-rain'].radius*drop.visualScale;
-    for(const enemy of this.enemies()){
-     if(Math.hypot(enemy.x-drop.x,enemy.y-drop.y)>radius+enemy.radius)continue;
-     this.hurt(enemy,settings['arrow-rain'].damage,'arrow-rain',rain.rank,{origin:[drop.x,drop.y],knockback:2});
+    if(drop.target){
+     const settingsRain=settings['arrow-rain'];
+     this.rainImpact(drop,rain,'arrow-rain',rain.rank,settingsRain.damage,settingsRain.radius*drop.visualScale,2);
     }
     this.flash(drop.x,drop.y,'#e8cf8a',12);
    }
@@ -400,48 +579,18 @@ class RunPowers {
  sprite(ctx,id,x,y,w,angle=0,alpha=1){const im=root.RunPowerArt?.images[id];if(!im?.width)return;const h=w*im.height/im.width,shadow=root.RunPowerArt.shadows[id];if(shadow){ctx.save();ctx.globalAlpha*=alpha*.58;ctx.transform(1,.1,-.42,.42,x+22,y+24+(['ice','totem','roots'].includes(id)?h*.36:0));ctx.rotate(angle);ctx.imageSmoothingEnabled=false;ctx.drawImage(shadow,-w/2,-h/2,w,h);ctx.restore();}if(['ice','totem','roots'].includes(id))this.shadow(ctx,x,y+h*.35,w*.8,alpha*.34);ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.rotate(angle);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();}
 
  disc(ctx,x,y,r,color,alpha=1){ctx.save();ctx.globalAlpha*=alpha;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.restore();}
- drawAmberSeal(ctx,z){
-  const armed=z.age>=z.delay;
-  const progress=Math.min(1,z.age/z.delay);
-  const pulse=.5+.5*Math.sin(z.age*5);
-  ctx.save();
-  ctx.translate(z.x,z.y);
-  if(armed){
-   const glow=ctx.createRadialGradient(0,0,4,0,0,24);
-   glow.addColorStop(0,'rgba(255, 164, 48, .34)');
-   glow.addColorStop(1,'rgba(255, 112, 18, 0)');
-   ctx.fillStyle=glow;
-   ctx.fillRect(-24,-24,48,48);
-  }
-  if(amberSealSprite?.naturalWidth){
-   ctx.globalAlpha*=armed?1:.58+.28*progress;
-   ctx.drawImage(amberSealSprite,-22,-22,44,44);
-  }
-  if(armed){
-   ctx.globalAlpha=.55+.28*pulse;
-   ctx.fillStyle='#ffe0a0';
-   for(let i=0;i<4;i++){
-    const angle=Math.PI/4+i*Math.PI/2;
-    const x=Math.cos(angle)*17,y=Math.sin(angle)*17;
-    ctx.fillRect(Math.round(x)-1,Math.round(y)-1,2,2);
-   }
-  }
-  ctx.restore();
- }
- drawGround(ctx){for(const z of this.zones)if(z.id==='amber-seal')this.drawAmberSeal(ctx,z);if(root.InfernalHelperArt?.ready)for(const a of this.summons)if(a.id==='repulsion-seal')root.InfernalHelperArt.ground(ctx,a);if(root.RavenPowerArt?.ready)for(const a of this.summons)if(a.id==='spectral-ravens')root.RavenPowerArt.ground(ctx,a);if(root.PowerVFX?.ready){root.PowerVFX.ground(this,ctx);return;}for(const z of this.zones){if(z.id==='amber-seal')continue;if(z.id==='repulsion-seal'&&root.BloodSealArt?.ready){root.BloodSealArt.ground(ctx,z,this.rainBounds());continue;}if(z.id==='meteor'&&root.MeteorPowerArt?.ready){root.MeteorPowerArt.ground(ctx,z);continue;}if(z.id==='hungry-roots'&&root.RootWallArt?.ready){root.RootWallArt.ground(ctx,z);continue;}if(z.id==='storm-call'&&root.StormPowerArt?.ready){root.StormPowerArt.ground(ctx,z,this.rainBounds());continue;}if(z.id==='frost-crystals'&&root.FrostPowerArt?.ready){root.FrostPowerArt.ground(this,ctx,z);continue;}if(z.id==='wandering-flames'&&root.FlamePowerArt?.ready){root.FlamePowerArt.ground(this,ctx,z);continue;}const t=z.age-z.delay;if(t<0)continue;ctx.save();const fade=Math.min(1,(z.life-t)/.25),color=z.id==='frost-crystals'?'#8cdbff':z.id==='hungry-roots'?'#86b956':z.id==='wandering-flames'?'#ff9c44':z.id==='storm-call'?'#b7b5ff':z.id==='meteor'?'#ffa96b':'#ffe8a0';
-  if(z.id==='hungry-roots'&&root.RunSpellSequences){root.RunSpellSequences.roots(ctx,z,'ground');ctx.restore();continue;}
+ drawGround(ctx){for(const z of this.zones)if(['amber-seal','hungry-roots'].includes(z.id))root.ForestPowerArt299?.ground(ctx,z);if(root.InfernalHelperArt?.ready)for(const a of this.summons)if(a.id==='repulsion-seal')root.InfernalHelperArt.ground(ctx,a);if(root.RavenPowerArt?.ready)for(const a of this.summons)if(a.id==='spectral-ravens')root.RavenPowerArt.ground(ctx,a);if(root.PowerVFX?.ready){root.PowerVFX.ground(this,ctx);return;}for(const z of this.zones){if(['amber-seal','hungry-roots'].includes(z.id))continue;if(z.id==='repulsion-seal'&&root.BloodSealArt?.ready){root.BloodSealArt.ground(ctx,z,this.rainBounds());continue;}if(z.id==='meteor'&&root.MeteorPowerArt?.ready){root.MeteorPowerArt.ground(ctx,z);continue;}if(z.id==='storm-call'&&root.StormPowerArt?.ready){root.StormPowerArt.ground(ctx,z,this.rainBounds());continue;}if(z.id==='frost-crystals'&&root.FrostPowerArt?.ready){root.FrostPowerArt.ground(this,ctx,z);continue;}const t=z.age-z.delay;if(t<0)continue;ctx.save();const fade=Math.min(1,(z.life-t)/.25),color=z.id==='frost-crystals'?'#8cdbff':z.id==='storm-call'?'#b7b5ff':z.id==='meteor'?'#ffa96b':'#ffe8a0';
   if(z.id==='repulsion-seal'){ctx.globalAlpha=fade*(1-t/z.life);ctx.lineWidth=7;ctx.strokeStyle=color;ctx.beginPath();ctx.arc(z.x,z.y,z.radius*t/z.life,0,TAU);ctx.stroke();}
-  else if(z.id==='frost-crystals'||z.id==='hungry-roots'){this.disc(ctx,z.x,z.y,z.radius,color,fade*.25);this.sprite(ctx,z.id==='frost-crystals'?'ice':'roots',z.x,z.y,z.radius*1.8*Math.min(1,Math.max(.1,t/.18)),0,fade*.9);}
-  else if(z.id==='wandering-flames'){this.disc(ctx,z.x,z.y,z.radius,color,fade*.3);for(let i=0;i<5;i++){const a=i*2.4,rr=z.radius*.55;ctx.fillStyle=i%2?'#ffd27e':'#fa803c';ctx.globalAlpha=fade*.6;ctx.fillRect(z.x+Math.cos(a)*rr-3,z.y+Math.sin(a)*rr-5-Math.sin(this.time*9+i)*3,5,8);}}
+  else if(z.id==='frost-crystals'){this.disc(ctx,z.x,z.y,z.radius,color,fade*.25);this.sprite(ctx,'ice',z.x,z.y,z.radius*1.8*Math.min(1,Math.max(.1,t/.18)),0,fade*.9);}
   else if(z.id==='meteor'&&z.fired)this.disc(ctx,z.x,z.y,z.radius,'#ffad5b',fade*.8);
   ctx.restore();}
  }
- drawPowerProjectile(ctx,o){let render;if(root.RemainingPowerArt?.ready&&['astral-spear','returning-axe','knives'].includes(o.id))render=q=>root.RemainingPowerArt.bolt(ctx,q);else if(o.id==='demon-fire'&&root.InfernalHelperArt?.ready)render=q=>root.InfernalHelperArt.bolt(ctx,q);else if(o.id==='wandering-flames'&&root.FlamePowerArt?.ready)render=q=>root.FlamePowerArt.bolt(ctx,q);else if(o.id==='poison-spores'&&root.PoisonPowerArt?.ready)render=q=>root.PoisonPowerArt.bolt(ctx,q);else if(o.id==='arcane-spark'&&root.ArcanePilot?.ready)render=q=>root.ArcanePilot.bolt(ctx,0,0,q.angle,q.age,'power',{speed:q.speed});if(!render)return false;const scale=o.visualScale||1;ctx.save();ctx.translate(o.x,o.y);ctx.scale(scale,scale);try{render({...o,x:0,y:0,speed:o.speed/scale,trail:(o.trail||[]).map(p=>({x:(p.x-o.x)/scale,y:(p.y-o.y)/scale}))});}finally{ctx.restore();}return true;}
+ drawPowerProjectile(ctx,o){let render;if(root.RemainingPowerArt?.ready&&['astral-spear','returning-axe','knives'].includes(o.id))render=q=>root.RemainingPowerArt.bolt(ctx,q);else if(o.id==='demon-fire'&&root.InfernalHelperArt?.ready)render=q=>root.InfernalHelperArt.bolt(ctx,q);else if(o.id==='poison-spores'&&root.PoisonPowerArt?.ready)render=q=>root.PoisonPowerArt.bolt(ctx,q);else if(o.id==='arcane-spark'&&root.ArcanePilot?.ready)render=q=>root.ArcanePilot.bolt(ctx,0,0,q.angle,q.age,'power',{speed:q.speed});if(!render)return false;const scale=o.visualScale||1;ctx.save();ctx.translate(o.x,o.y);ctx.scale(scale,scale);try{render({...o,x:0,y:0,speed:o.speed/scale,trail:(o.trail||[]).map(p=>({x:(p.x-o.x)/scale,y:(p.y-o.y)/scale}))});}finally{ctx.restore();}return true;}
  draw(ctx){this.drawSpectralWolves(ctx);this.drawNewPowers(ctx);if(root.PowerVFX?.ready){root.PowerVFX.draw(this,ctx);return;}const p=this.center(),s=this.powerStats('royal-protection'),rank=this.build.powers['royal-protection'];if(rank)for(const blade of this.royals){if(root.RemainingPowerArt?.ready)root.RemainingPowerArt.royal(ctx,this,blade,102*s.area);else this.sprite(ctx,'sword',blade.x,blade.y,84*s.area,blade.angle,blade.fade);}
- for(const o of this.objects){if(this.drawPowerProjectile(ctx,o))continue;const color=o.id==='poison-spores'?'#9ee478':o.id==='wandering-flames'?'#ffba64':o.id==='totem-bolt'?'#82e7ff':o.id==='returning-axe'?'#ffce87':'#c894fa';ctx.save();for(let i=0;i<o.trail.length;i++){const q=o.trail[i];ctx.globalAlpha=i/o.trail.length*.18;ctx.fillStyle=['knives','returning-axe','astral-spear'].includes(o.id)?'#c9c8b3':color;ctx.fillRect(q.x-1,q.y-1,2,2);}ctx.restore();const magic=['arcane-spark','poison-spores','wandering-flames','totem-bolt'].includes(o.id);if(magic){this.shadow(ctx,o.x,o.y,28,.2);this.aura(ctx,o.x,o.y,o.radius*2.8,color,.22);}if(o.trail.length>1){ctx.save();ctx.globalCompositeOperation=magic?'lighter':'source-over';ctx.strokeStyle=magic?color:'#d1d2bd';ctx.globalAlpha=magic?.25:.16;ctx.lineWidth=o.id==='returning-axe'?5:3;ctx.lineCap='round';ctx.beginPath();for(let i=0;i<o.trail.length;i++){const q=o.trail[i];if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);}ctx.stroke();ctx.restore();}if(o.id==='knives')this.sprite(ctx,'knife',o.x,o.y,64,o.angle);else if(o.id==='returning-axe')this.sprite(ctx,'axe',o.x,o.y,132,o.angle+o.age*15);else if(o.id==='astral-spear')this.sprite(ctx,'spear',o.x,o.y,150,o.angle);else if(o.id==='wandering-flames')this.sprite(ctx,'flame',o.x,o.y,62,o.angle);else{this.disc(ctx,o.x,o.y,o.radius*2.3,color,.7);ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.angle);const body=ctx.createRadialGradient(2,-3,1,0,0,o.radius*1.4);body.addColorStop(0,'#fff6ee');body.addColorStop(.28,color);body.addColorStop(1,o.id==='poison-spores'?'#244f4b':'#43326f');ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,0,o.radius*1.45,o.radius*.85,0,0,TAU);ctx.fill();ctx.strokeStyle='#f1e4ff';ctx.globalAlpha=.7;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,o.radius,.7+o.age*7,2.8+o.age*7);ctx.stroke();ctx.restore();}}
+ for(const o of this.objects){if(o.id==='wandering-flames'){root.ForestPowerArt299?.flame(ctx,o);continue;}if(this.drawPowerProjectile(ctx,o))continue;const color=o.id==='poison-spores'?'#9ee478':o.id==='totem-bolt'?'#82e7ff':o.id==='returning-axe'?'#ffce87':'#c894fa';ctx.save();for(let i=0;i<o.trail.length;i++){const q=o.trail[i];ctx.globalAlpha=i/o.trail.length*.18;ctx.fillStyle=['knives','returning-axe','astral-spear'].includes(o.id)?'#c9c8b3':color;ctx.fillRect(q.x-1,q.y-1,2,2);}ctx.restore();const magic=['arcane-spark','poison-spores','totem-bolt'].includes(o.id);if(magic){this.shadow(ctx,o.x,o.y,28,.2);this.aura(ctx,o.x,o.y,o.radius*2.8,color,.22);}if(o.trail.length>1){ctx.save();ctx.globalCompositeOperation=magic?'lighter':'source-over';ctx.strokeStyle=magic?color:'#d1d2bd';ctx.globalAlpha=magic?.25:.16;ctx.lineWidth=o.id==='returning-axe'?5:3;ctx.lineCap='round';ctx.beginPath();for(let i=0;i<o.trail.length;i++){const q=o.trail[i];if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);}ctx.stroke();ctx.restore();}if(o.id==='knives')this.sprite(ctx,'knife',o.x,o.y,64,o.angle);else if(o.id==='returning-axe')this.sprite(ctx,'axe',o.x,o.y,132,o.angle+o.age*15);else if(o.id==='astral-spear')this.sprite(ctx,'spear',o.x,o.y,150,o.angle);else{this.disc(ctx,o.x,o.y,o.radius*2.3,color,.7);ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.angle);const body=ctx.createRadialGradient(2,-3,1,0,0,o.radius*1.4);body.addColorStop(0,'#fff6ee');body.addColorStop(.28,color);body.addColorStop(1,o.id==='poison-spores'?'#244f4b':'#43326f');ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,0,o.radius*1.45,o.radius*.85,0,0,TAU);ctx.fill();ctx.strokeStyle='#f1e4ff';ctx.globalAlpha=.7;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,o.radius,.7+o.age*7,2.8+o.age*7);ctx.stroke();ctx.restore();}}
  root.InfernalHelperArt?.burning(ctx,this.burns,this.time);root.RavenPowerArt?.contacts(ctx,this);for(const a of this.summons){if(a.id==='repulsion-seal'&&root.InfernalHelperArt?.ready){root.InfernalHelperArt.upper(ctx,a);continue;}if(a.id==='spectral-ravens'&&root.RavenPowerArt?.ready){root.RavenPowerArt.upper(ctx,a);continue;}if(a.id==='guardian-totem')this.sprite(ctx,'totem',a.x,a.y,78,0,Math.min(1,(a.life-a.age)*3));else this.sprite(ctx,'raven',a.x,a.y,76,a.angle+Math.sin(a.age*20)*.06,Math.min(1,(a.life-a.age)*3));}
  for(const rain of this.rains)for(const drop of rain.drops)root.RemainingPowerArt?.ready?root.RemainingPowerArt.rain(ctx,drop,drop.visualScale||1):root.RunSpellSequences?.rain(ctx,drop);
- for(const z of this.zones){if(z.id==='repulsion-seal'&&root.BloodSealArt?.ready&&root.BloodSealArt.upper){root.BloodSealArt.upper(ctx,z,this.rainBounds());continue;}if(z.id==='meteor'&&root.MeteorPowerArt?.ready){root.MeteorPowerArt.upper(ctx,z);continue;}if(z.id==='hungry-roots'&&root.RootWallArt?.ready)continue;if(z.id==='hungry-roots'&&z.age>=z.delay&&root.RunSpellSequences)root.RunSpellSequences.roots(ctx,z,'upper');if(z.id==='storm-call'&&root.StormPowerArt?.ready){root.StormPowerArt.upper(ctx,z,this.rainBounds());continue;}if(z.id==='storm-call'&&root.RunSpellSequences){root.RunSpellSequences.storm(ctx,z);continue;}if(z.id==='meteor'&&z.age<z.delay){const q=z.age/z.delay,x=z.x-110*(1-q),y=z.y-230*(1-q);this.disc(ctx,x,y,28,'#ffb76a',.5);this.sprite(ctx,'meteor',x,y,58,Math.atan2(230,110));}if(z.id==='storm-call'&&z.fired){ctx.save();ctx.globalAlpha=Math.max(0,1-(z.age-z.delay)/z.life);ctx.lineWidth=3;ctx.strokeStyle='#deeeff';ctx.beginPath();ctx.moveTo(z.x-20,z.y-170);for(let i=1;i<=7;i++)ctx.lineTo(z.x+(i%2?14:-12)*(1-i/7),z.y-170+i*170/7);ctx.stroke();ctx.restore();}}
+ for(const z of this.zones){if(z.id==='repulsion-seal'&&root.BloodSealArt?.ready&&root.BloodSealArt.upper){root.BloodSealArt.upper(ctx,z,this.rainBounds());continue;}if(z.id==='meteor'&&root.MeteorPowerArt?.ready){root.MeteorPowerArt.upper(ctx,z);continue;}if(z.id==='storm-call'&&root.StormPowerArt?.ready){root.StormPowerArt.upper(ctx,z,this.rainBounds());continue;}if(z.id==='storm-call'&&root.RunSpellSequences){root.RunSpellSequences.storm(ctx,z);continue;}if(z.id==='meteor'&&z.age<z.delay){const q=z.age/z.delay,x=z.x-110*(1-q),y=z.y-230*(1-q);this.disc(ctx,x,y,28,'#ffb76a',.5);this.sprite(ctx,'meteor',x,y,58,Math.atan2(230,110));}if(z.id==='storm-call'&&z.fired){ctx.save();ctx.globalAlpha=Math.max(0,1-(z.age-z.delay)/z.life);ctx.lineWidth=3;ctx.strokeStyle='#deeeff';ctx.beginPath();ctx.moveTo(z.x-20,z.y-170);for(let i=1;i<=7;i++)ctx.lineTo(z.x+(i%2?14:-12)*(1-i/7),z.y-170+i*170/7);ctx.stroke();ctx.restore();}}
  root.RemainingPowerArt?.effects(this,ctx);root.ArcanePilot?.effects(this,ctx);root.PoisonPowerArt?.effects(this,ctx);root.FlamePowerArt?.effects(this,ctx);for(const f of this.flashes){this.aura(ctx,f.x,f.y,f.radius*1.4,f.color,(1-f.age/f.life)*.22);ctx.save();ctx.globalAlpha=1-f.age/f.life;ctx.strokeStyle=f.color;ctx.lineWidth=2;for(let i=0;i<6;i++){const a=i*TAU/6,rr=f.radius*(.4+f.age/f.life);ctx.beginPath();ctx.moveTo(f.x+Math.cos(a)*rr*.3,f.y+Math.sin(a)*rr*.3);ctx.lineTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr);ctx.stroke();}ctx.restore();}
  }
  snapshot(){return{rains:this.rains.map(r=>({rank:r.rank,bounds:r.bounds,drops:r.drops.length})),activations:{...this.activations},hits:{...this.hits},burns:this.burns.size,objects:this.objects.length,zones:this.zones.length,summons:this.summons.length};}

@@ -4,13 +4,13 @@ const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const config=Object.freeze({roundSeconds:1200,playerHp:100,slimeHp:40,maxSlimes:46,contactDamage:10,contactInterval:.7,damage:Object.fromEntries(Object.entries(VocationProfiles.all).map(([v,p])=>[v,p.basicDamage])),poisonSeconds:3,poisonInterval:.5,poisonDamage:5,attackIntervals:Object.fromEntries(Object.entries(VocationProfiles.all).map(([v,p])=>[v,p.basicInterval]))});
 const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Não foi possível carregar '+url));im.src=url;});
 class IslandRunSession{
- constructor(){this.atmosphere=new ForestAtmosphere(config.roundSeconds);this.director=new SurvivalDirector(this);this.feedback=new CombatFeedback();this.slimeCombat=new SlimeCombat(this);this.ready=false;this.error=null;this.active=false;this.phase='welcome';this.camera={x:0,y:0};this.viewport=root.GameViewport||{width:1920,height:1080};this.random=Math.random;this.run=new RunBuild(RunCardCatalog,()=>this.random());this.powers=new RunPowers(this);this.training=new URLSearchParams(location.search).get('training')==='1';this.exploration=new URLSearchParams(location.search).get('forest')==='1';this.lightingPreview=this.exploration?new URLSearchParams(location.search).get('light')||'auto':'auto';this.resetStats();this.prepare();}
- async prepare(){try{const base='art/environment/slime-forest-v1/candidates-v1/';const assets=[image(base+'island-grass-water-v1.png'),image('art/environment/slime-forest-v2/grass-reference-v3.png'),Promise.resolve([]),RunPowerArt.ready,RunSpellSequences.ready,ArcanePilot.readyPromise,PoisonPowerArt.readyPromise,FlamePowerArt.readyPromise,FrostPowerArt.readyPromise,StormPowerArt.readyPromise,RootWallArt.readyPromise,MeteorPowerArt.readyPromise,RavenPowerArt.readyPromise,BloodSealArt.readyPromise,RemainingPowerArt.readyPromise,this.slimeCombat.prepare()];
+ constructor(){this.atmosphere=new ForestAtmosphere(config.roundSeconds);this.director=new SurvivalDirector(this);this.feedback=new CombatFeedback();this.slimeCombat=new SlimeCombat(this);this.ready=false;this.error=null;this.active=false;this.phase='welcome';this.camera={x:0,y:0};this.viewport=root.GameViewport||{width:1920,height:1080};this.random=Math.random;this.run=new RunBuild(RunCardCatalog,()=>this.random());this.powers=new RunPowers(this);this.training=new URLSearchParams(location.search).get('training')==='1';this.exploration=new URLSearchParams(location.search).get('forest')==='1';this.mode=root.StageModes?.resolve('slime-forest',!this.training&&!this.exploration&&new URLSearchParams(location.search).get('mode'))??{id:'normal',movement:1,music:1};this.run.mode=this.mode;this.lightingPreview=this.exploration?new URLSearchParams(location.search).get('light')||'auto':'auto';this.resetStats();this.prepare();}
+ async prepare(){try{const base='art/environment/slime-forest-v1/candidates-v1/';const assets=[image(base+'island-grass-water-v1.png'),image('art/environment/slime-forest-v2/grass-reference-v3.png'),Promise.resolve([]),RunPowerArt.ready,RunSpellSequences.ready,ArcanePilot.readyPromise,PoisonPowerArt.readyPromise,FlamePowerArt.readyPromise,FrostPowerArt.readyPromise,StormPowerArt.readyPromise,RootWallArt.readyPromise,MeteorPowerArt.readyPromise,RavenPowerArt.readyPromise,BloodSealArt.readyPromise,RemainingPowerArt.readyPromise,root.ForestPowerArt299?.readyPromise,this.slimeCombat.prepare()];
  const [shore,grass,slimes]=await Promise.all(assets);
  this.terrain=new IslandTerrain(shore,grass);this.forest=new ForestScene(this.terrain);await this.forest.ready;this.terrain.scenery=this.forest;this.navigation=new EnemyNavigation(this.terrain);this.slimes=slimes;
  if(!this.training&&!this.exploration&&root.GustavEconomy142)await root.GustavEconomy142.ready.catch(error=>console.error('Equipamentos indisponíveis',error));
  this.ready=true;}catch(e){this.error=e.message;$('session-message').textContent=this.error;root.ExpeditionLoading191?.fail();}}
- resetStats(){this.fatalDamage=null;this.royalMedallion=null;this.ghostDashSafe=null;this.previousAttackPosition=null;this.playerVelocity=[0,0];this.director?.reset();this.navigation?.reset();this.forest?.reset();this.forestPause?.hide();this.feedback?.reset();this.slimeCombat?.reset();this.lastFoot={x:0,y:0,distance:0};this.elapsed=0;this.run.reset();this.run.setVocation(this.ctx?.player.vocation||this.run.vocation||'knight');this.hp=this.run.stats().maxHp;this.poisonSustainActive=false;this.nativeHealing=0;this.lifestealBudget=0;this.rerollsRemaining=0;this.attackCooldown=0;this.initialBursts=[];this.initialAttackMetrics={released:0,extra:0,hits:0};this.pickupFlash=0;this.collectedXP=0;this.kills=0;this.hurt=0;this.nextSpawn=this.exploration?Infinity:5;this.nextChoiceAt=20;this.enemies=[];this.numbers=[];this.gems=[];this.offers=[];this.serial=0;this.powers.reset();}
+ resetStats(){this.frenzyUnlocked=false;this.fatalDamage=null;this.royalMedallion=null;this.ghostDashSafe=null;this.previousAttackPosition=null;this.playerVelocity=[0,0];this.director?.reset();this.navigation?.reset();this.forest?.reset();this.forestPause?.hide();this.feedback?.reset();this.slimeCombat?.reset();this.lastFoot={x:0,y:0,distance:0};this.elapsed=0;this.run.reset();this.run.setVocation(this.ctx?.player.vocation||this.run.vocation||'knight');this.hp=this.run.stats().maxHp;this.poisonSustainActive=false;this.nativeHealing=0;this.lifestealBudget=0;this.lastLifestealFx=-Infinity;this.rerollsRemaining=0;this.attackCooldown=0;this.initialBursts=[];this.initialAttackMetrics={released:0,extra:0,hits:0};this.pickupFlash=0;this.collectedXP=0;this.kills=0;this.hurt=0;this.nextSpawn=this.exploration?Infinity:5*(this.mode.arrivalInterval??1);this.enemies=[];this.numbers=[];this.gems=[];this.offers=[];this.serial=0;this.powers.reset();}
  attach(context){this.ctx=context;this.run.setVocation(context.player.vocation);this.hp=this.run.stats().maxHp;root.ArcanePilot?.configure(root.VocationAttackReview?.sources.casters);context.reset();this.ui=new RunCardsUI(this);root.ForestPause?.install(this);this.atmosphere.installReviewControls(this);this.slimeCombat.install();$('start-round').disabled=false;$('start-round').onclick=()=>this.restart();$('choose-vocation').onclick=()=>this.selection();this.showOverlay(this.training?'Treino de cartas':'Floresta das Slimes',this.training?'Monte uma build com até cinco poderes e quatro passivas. Todas as vocações podem misturar os poderes.':'Escolha sua vocação. Derrote slimes, recolha experiência e forme sua build durante a fase.','Começar');this.follow();this.hud();}
  allowClassChange(){return['welcome','won','dead'].includes(this.phase);}
  restart(vocation,options={}){this.active=false;this.phase='welcome';if(vocation)this.ctx.choose(vocation);this.resetStats();if(!this.training&&!this.exploration){
@@ -18,10 +18,10 @@ class IslandRunSession{
   this.run.setEquipment(equipment);
   if(equipment.neck?.id==='medalhao-do-rei-gelatinoso')this.royalMedallion={hits:0,lastHit:-Infinity,readyAt:0};
   this.hp=this.run.stats().maxHp;
- }this.ctx.reset();this.phase='playing';this.active=true;this.ui.hide();$('session-overlay').hidden=true;$('vocation').disabled=true;this.follow();if(!this.exploration)for(let i=0;i<(this.training?4:3);i++)this.spawnAround();const encounter=new URLSearchParams(location.search).get('encounter');if(this.training&&encounter)this.slimeCombat.showcase(encounter);this.hud();$('stage').focus();}
- selection(){this.active=false;this.phase='welcome';this.ui.hide();this.resetStats();this.ctx.reset();this.showOverlay('Escolha sua vocação','A rodada será reiniciada. Escolha uma vocação no topo e comece quando estiver pronto.','Começar');this.follow();this.ctx.draw();}
+ }this.ctx.reset();this.phase='playing';this.active=true;root.GameAudio?.forestTheme(this.training||this.exploration?0:this.mode.music);this.ui.hide();$('session-overlay').hidden=true;$('vocation').disabled=true;this.follow();if(!this.exploration)for(let i=0;i<(this.training?4:3);i++)this.spawnAround();const encounter=new URLSearchParams(location.search).get('encounter');if(this.training&&encounter)this.slimeCombat.showcase(encounter);this.hud();$('stage').focus();root.ExpeditionHud193?.startControls(this);}
+ selection(){root.GameAudio?.forestTheme(0);this.active=false;this.phase='welcome';this.ui.hide();this.resetStats();this.ctx.reset();this.showOverlay('Escolha sua vocação','A rodada será reiniciada. Escolha uma vocação no topo e comece quando estiver pronto.','Começar');this.follow();this.ctx.draw();}
  showOverlay(title,message,button){$('session-title').textContent=title;$('session-message').textContent=message;$('start-round').textContent=button;$('session-overlay').hidden=false;$('vocation').disabled=false;}
- end(phase){this.active=false;this.phase=phase;root.GameAudio?.play(phase==='won'?'victory':'defeat',{volume:.6,cooldown:1,priority:true});this.ui.hide();this.ctx.player.mode='idle';this.ctx.player.attackTime=null;this.ctx.player.dashTrail=[];this.ctx.dash.reset();this.ctx.clearInput();const title=phase==='won'?(this.forest?.kingEncounter?.chest?.open?'Vitória! King Slime derrotado':'Você sobreviveu!'):'Fim da rodada';this.showOverlay(title,`${this.kills} slimes derrotadas · Nível ${this.run.level} · ${Math.floor(this.elapsed)} segundos. As cartas desta partida reiniciam ao jogar novamente.`,'Jogar novamente');this.hud();}
+ end(phase){root.GameAudio?.forestTheme(0);this.active=false;this.phase=phase;root.GameAudio?.play(phase==='won'?'victory':'defeat',{volume:.6,cooldown:1,priority:true});this.ui.hide();this.ctx.player.mode='idle';this.ctx.player.attackTime=null;this.ctx.player.dashTrail=[];this.ctx.dash.reset();this.ctx.clearInput();const title=phase==='won'?(this.forest?.kingEncounter?.chest?.open?'Vitória! King Slime derrotado':'Você sobreviveu!'):'Fim da rodada';this.showOverlay(title,`${this.kills} slimes derrotadas · Nível ${this.run.level} · ${Math.floor(this.duration)} segundos. As cartas desta partida reiniciam ao jogar novamente.${phase==='won'&&this.frenzyUnlocked?' Frenesi desbloqueado na Floresta das Slimes!':''}`,'Jogar novamente');this.hud();}
  takeCard(id){const before=this.run.stats();if(!this.run.take(id))return false;const after=this.run.stats();this.hp=Math.min(after.maxHp,this.hp+after.maxHp-before.maxHp);this.ui?.hud();return true;}
  openChoices(starter=false){this.offers=this.run.offers(this.ctx.player.vocation,{starter});if(!this.offers.length){this.run.pending=0;this.hp=Math.min(this.run.stats().maxHp,this.hp+20);return false;}this.starter=starter;this.phase='choosing';this.active=false;this.ctx.clearInput();this.ui.showChoices(starter);return true;}
  rerollOffers(){
@@ -34,7 +34,7 @@ class IslandRunSession{
   this.ui.showChoices(this.starter);
   return true;
  }
- chooseOffer(index){if(this.phase!=='choosing'||!this.offers[index])return false;const card=this.offers[index];if(!this.takeCard(card.id))return false;if(!this.starter)this.run.pending=Math.max(0,this.run.pending-1);root.GameAudio?.play('confirm',{volume:.35,cooldown:.18});this.offers=[];this.nextChoiceAt=this.elapsed+20;this.ui.hide();this.phase='playing';this.active=true;this.ctx.clearInput();$('stage').focus();this.ctx.draw();return true;}
+ chooseOffer(index){if(this.phase!=='choosing'||!this.offers[index])return false;const card=this.offers[index];if(!this.takeCard(card.id))return false;if(!this.starter)this.run.pending=Math.max(0,this.run.pending-1);root.GameAudio?.play('confirm',{volume:.35,cooldown:.18});this.offers=[];if(this.run.pending&&this.openChoices())return true;this.ui.hide();this.phase='playing';this.active=true;this.ctx.clearInput();$('stage').focus();this.ctx.draw();return true;}
  openLibrary(){if(!this.training||!this.ctx||!['playing','library'].includes(this.phase))return false;this.active=false;this.phase='library';this.ctx.clearInput();this.ui.renderLibrary();return true;}
  clearLibrary(){if(!this.training||this.phase!=='library')return;this.run.reset();this.initialBursts=[];this.powers.reset();this.ctx.world.clear();this.ctx.player.attackTime=null;this.hp=this.run.stats().maxHp;this.attackCooldown=0;this.poisonSustainActive=false;this.ui.renderLibrary();}
  closeLibrary(){if(this.phase!=='library')return;this.ui.hide();this.phase='playing';this.active=true;this.ctx.clearInput();$('stage').focus();}
@@ -58,6 +58,7 @@ class IslandRunSession{
  get profile(){return VocationProfiles.get(this.ctx?.player.vocation||this.run.vocation);}
  get initialWeapon(){return root.InitialPowers.profile(this.run,this.ctx?.player.vocation||this.run.vocation);}
  get attackSpeed(){return this.basicAttackTiming().animationSpeed;}
+ get duration(){return this.elapsed/(this.mode.pace??1);}
  get movementScale(){return this.run.stats().movement*(this.slimeCombat.playerSlow||1)*(this.forest?.movementFactor?.(...this.ctx.bodyCenter())||1);}
  get areaScale(){return 1.15*this.run.powerStats(this.run.initialPower).area*this.initialWeapon.area;}
  prepareAttack(shot){const s={...this.run.powerStats(this.run.initialPower),area:this.areaScale},w=this.initialWeapon;shot.initialPower=w.id;shot.initialStats=w;shot.initialHitIds=new Set();shot.initialPierce=w.pierce;shot.bodyAtCast=[...this.ctx.bodyCenter()];const timing=this.basicAttackTiming(w,s);shot.initialCount=timing.count;shot.initialSpacing=timing.spacing;shot.speedScale=s.projectileSpeed*w.speed;shot.life=1.4/s.projectileSpeed;shot.screenBounded=shot.vocation!=='knight';shot.areaScale=s.area;if(shot.vocation==='knight'){const c=this.ctx.bodyCenter(),scale=p=>[c[0]+(p[0]-c[0])*s.area,c[1]+(p[1]-c[1])*s.area];shot.cutPath=shot.cutPath.map(scale);shot.finish=scale(shot.finish);shot.spot=scale(shot.spot);shot.trail=shot.trail.map(p=>({...p,point:scale(p.point)}));shot.visualSize=shot.size*s.area;}return shot;}
@@ -96,7 +97,7 @@ class IslandRunSession{
    this.hp=Math.min(this.run.stats().maxHp,[15,25,35,40,50][rank-1]);
    this.hurt=Math.max(this.hurt,1);
    const [x,y]=this.ctx.bodyCenter();
-   this.number(x,y-70,'Semente do Retorno','#b9ef8d');
+   this.number(x,y-70,this.run.entry('return-seed').name,'#b9ef8d');
    this.hud();
    return false;
   }
@@ -145,12 +146,24 @@ class IslandRunSession{
   }
  }
  move(player,dx,dy){const p=this.ctx.bodyCenter(),actor=this.playerCollider??={x:p[0],y:p[1]};actor.x=p[0];actor.y=p[1];actor.collisionRadius=player.size*.20;this.terrain.move(actor,dx,dy);player.x+=actor.x-p[0];player.y+=actor.y-p[1];}
- spawn(x,y,overrides={}){const profile=SlimeProfiles[overrides.slimeType||'normal'];if(profile.enemyKind==='bat'? !root.BatFlight.clear(this.terrain,x,y):!this.terrain.canStand(x,y,overrides.radius??profile.radius))return null;const enemy={id:++this.serial,x,y,hp:config.slimeHp,maxHp:config.slimeHp,radius:18,age:0,angle:0,jumping:false,jumpZ:0,jumpTimer:0,jumpCooldown:.6,jumpDuration:.88,flash:0,poison:0,poisonTick:.5,poisonDamage:5,slow:0,root:0,dead:false,death:0,stun:0,freeze:0,animationAge:0,pushTime:0,pushVX:0,pushVY:0,...profile,...overrides};this.slimeCombat.init(enemy);this.enemies.push(enemy);return enemy;}
+ spawn(x,y,overrides={}){const profile=SlimeProfiles[overrides.slimeType||'normal'];if(profile.enemyKind==='bat'? !root.BatFlight.clear(this.terrain,x,y):!this.terrain.canStand(x,y,overrides.radius??profile.radius))return null;const enemy={id:++this.serial,x,y,hp:config.slimeHp,maxHp:config.slimeHp,radius:18,age:0,angle:0,jumping:false,jumpZ:0,jumpTimer:0,jumpCooldown:.6,jumpDuration:.88,flash:0,poison:0,poisonTick:.5,poisonDamage:5,slow:0,root:0,dead:false,death:0,stun:0,freeze:0,animationAge:0,pushTime:0,pushVX:0,pushVY:0,...profile,...overrides};enemy.speed*=this.mode.movement;if(enemy.walkSpeed)enemy.walkSpeed*=this.mode.movement;
+ if(this.mode.endless){
+  const hpScale=this.mode.enemyHp+this.duration/60*this.mode.enemyHpPerMinute;
+  enemy.maxHp=Math.round(enemy.maxHp*hpScale);
+  enemy.hp=Math.round(enemy.hp*hpScale);
+ }this.slimeCombat.init(enemy);this.enemies.push(enemy);return enemy;}
  spawnAround(){return this.director.ambient();}
  number(x,y,text,color){this.numbers.push({x,y,text:String(text),color,life:.65});}
  applyStatus(enemy,type,seconds){if(enemy.dead||((enemy.elite||enemy.kind==='king-puzzle')&&type!=='zap')||!['stun','freeze','zap','root','slow'].includes(type)||seconds<=0)return false;if(type==='zap'){this.feedback.emit('zap',enemy.x,enemy.y,{life:.22});root.GameAudio?.play('zap',{x:enemy.x,y:enemy.y,volume:.35,cooldown:.16});return true;}const fresh=(enemy[type]||0)<=0;enemy[type]=Math.max(enemy[type]||0,seconds);if(fresh){if(type==='freeze')root.GameAudio?.play('freeze',{x:enemy.x,y:enemy.y,volume:.28,cooldown:.25});if(type==='root')root.GameAudio?.play('roots',{x:enemy.x,y:enemy.y,volume:.22,cooldown:.6});}return true;}
+ stunFromAmber(enemy,duration){
+  if(enemy.dead)return false;
+  const resist=enemy.elite||enemy.kind==='king-puzzle';
+  enemy.stun=Math.max(enemy.stun||0,resist?Math.min(.65,duration):duration);
+  this.feedback.emit('amber-stun',enemy.x,enemy.y-(enemy.kind==='king-puzzle'?78:26),{size:resist?1.2:1,life:Math.min(.55,enemy.stun)});
+  return true;
+ }
  push(enemy,origin,distance){if(!origin||distance<=0||enemy.dead||enemy.elite||enemy.kind==='king-puzzle'||enemy.enemyKind==='bat'||['bomb-air','stomp-prep','stomp-air','spit'].includes(enemy.action?.kind))return;const dx=enemy.x-origin[0],dy=enemy.y-origin[1],n=Math.hypot(dx,dy);if(n<.001)return;enemy.pushTime=.12;enemy.pushVX=dx/n*distance*(enemy.knockbackMult??1)/.12;enemy.pushVY=dy/n*distance*(enemy.knockbackMult??1)/.12;this.feedback.emit('push',enemy.x,enemy.y,{angle:Math.atan2(dy,dx),life:.16});}
- damage(enemy,amount,source,origin,knockback=10,critical=false){if(source!=='trap'&&source!=='spikes'&&source!=='trap-arrow')amount*=this.run.outgoingEquipmentMultiplier(source);if(enemy.kind==='witch-frog'&&!['knight','archer','sorcerer','druid'].includes(source))return false;if(enemy.environment){this.forest.hit(enemy,amount,this,source);return;}if(enemy.dead||!Number.isFinite(amount)||amount<=0)return false;amount=this.slimeCombat.mitigate(enemy,amount,source);amount*=1-(enemy.eliteDefense??0);if(amount<=0){this.number(enemy.x,enemy.y-25,'Bloqueio','#b3c9da');return false;}const effectiveDamage=Math.min(enemy.hp,amount);enemy.hp=Math.max(0,enemy.hp-amount);this.applyLifesteal(effectiveDamage,source,enemy);enemy.flash=['poison','burn'].includes(source)?.035:.065;this.feedback.impact(source,enemy.x,enemy.y,origin);root.ArcanePilot?.contact(this.powers,source,enemy.x,enemy.y,origin);root.GameAudio?.play(source==='archer'?'arrow-hit':'hit',{x:enemy.x,y:enemy.y,volume:['poison','burn'].includes(source)?.15:.42,cooldown:['poison','burn'].includes(source)?.3:.09});this.number(enemy.x,enemy.y-25,(critical?'✦ ':'')+Math.round(amount),source==='poison'?'#aef79a':source==='burn'?'#efad58':critical?'#ffd070':['sorcerer','arcane-spark'].includes(source)?'#c7a0e7':'#fff0bc');this.push(enemy,origin,source==='poison'?0:knockback);if(enemy.hp<=0){enemy.dead=true;enemy.death=.25;this.kills++;root.GameAudio?.play('death',{x:enemy.x,y:enemy.y,volume:.4,cooldown:.1});this.dropEnemyRewards(enemy);}this.slimeCombat.onHit(enemy,origin,source);return true;}
+ damage(enemy,amount,source,origin,knockback=10,critical=false){if(source!=='trap'&&source!=='spikes'&&source!=='trap-arrow')amount*=this.run.outgoingEquipmentMultiplier(source);if(enemy.kind==='witch-frog'&&!['knight','archer','sorcerer','druid'].includes(source))return false;if(enemy.environment){this.forest.hit(enemy,amount,this,source,critical);return;}if(enemy.dead||!Number.isFinite(amount)||amount<=0)return false;amount=this.slimeCombat.mitigate(enemy,amount,source);amount*=1-(enemy.eliteDefense??0);if(amount<=0){this.number(enemy.x,enemy.y-25,'Bloqueio','#b3c9da');return false;}const effectiveDamage=Math.min(enemy.hp,amount);enemy.hp=Math.max(0,enemy.hp-amount);this.applyLifesteal(effectiveDamage,source,enemy);enemy.flash=['poison','burn'].includes(source)?.035:.065;this.feedback.impact(source,enemy.x,enemy.y,origin);if(critical)this.feedback.emit('critical',enemy.x,enemy.y,{life:.32,size:1.15});root.ArcanePilot?.contact(this.powers,source,enemy.x,enemy.y,origin);root.GameAudio?.play(source==='archer'?'arrow-hit':'hit',{x:enemy.x,y:enemy.y,volume:['poison','burn'].includes(source)?.15:.42,cooldown:['poison','burn'].includes(source)?.3:.09});this.number(enemy.x,enemy.y-25,(critical?'✦ ':'')+Math.round(amount),source==='poison'?'#aef79a':source==='burn'?'#efad58':critical?'#ffd070':['sorcerer','arcane-spark'].includes(source)?'#c7a0e7':'#fff0bc');this.push(enemy,origin,source==='poison'?0:knockback);if(enemy.hp<=0){enemy.dead=true;enemy.death=.25;this.kills++;root.GameAudio?.play('death',{x:enemy.x,y:enemy.y,volume:.4,cooldown:.1});this.dropEnemyRewards(enemy);}this.slimeCombat.onHit(enemy,origin,source);return true;}
 
  hit(enemy,base,source,{origin,canCrit=true,knockback=10}={}){const id=InitialPowers.ids[source]||source;const roll=this.run.roll(base,canCrit,id);const dealt=this.damage(enemy,roll.amount,source,origin,knockback,roll.critical);if(source==='storm-call'&&!enemy.dead&&!enemy.environment){this.applyStatus(enemy,'zap',.22);this.applyStatus(enemy,'stun',.22);}return dealt;}
  poison(enemy,duration,tickDamage,firstTick=config.poisonInterval){if(enemy.environment)return;enemy.playerPoison=true;const fresh=enemy.poison<=0;enemy.poison=Math.max(enemy.poison,duration);enemy.poisonDamage=Math.max(fresh?0:enemy.poisonDamage,tickDamage);if(fresh)enemy.poisonTick=firstTick;}
@@ -264,7 +277,8 @@ class IslandRunSession{
  }
  update(dt){if(!this.active)return;
  if(this.phase==='king-treasure'){this.follow();return;}
- if(!this.devManualSpawns&&!this.training&&!this.exploration&&!this.forest.kingEncounter&&this.elapsed+dt>=config.roundSeconds){
+ if(this.openEarnedChoices())return;
+ if(!this.mode.endless&&!this.devManualSpawns&&!this.training&&!this.exploration&&!this.forest.kingEncounter&&this.elapsed+dt>=config.roundSeconds){
   this.elapsed=config.roundSeconds;
   if(this.forest.startKingEncounter)this.forest.startKingEncounter(this);else this.end('won');
   return;
@@ -274,8 +288,10 @@ class IslandRunSession{
  this.previousAttackPosition=position;
  const leechRank=this.run.rank('lifesteal');
  const leechPerSecond=leechRank?.75+.35*leechRank:0;
- this.lifestealBudget=Math.min(leechPerSecond,this.lifestealBudget+leechPerSecond*dt);this.feedback.step(dt);this.elapsed+=dt;const st=this.run.powerStats(this.run.initialPower);this.attackCooldown=Math.max(0,this.attackCooldown-dt);this.pickupFlash=Math.max(0,this.pickupFlash-dt);this.hp=Math.min(st.maxHp,this.hp+st.healthRegen*dt);this.hurt=Math.max(0,this.hurt-dt);for(const n of this.numbers)n.life-=dt;this.numbers=this.numbers.filter(n=>n.life>0).slice(-140);const p=this.ctx.bodyCenter(),alive=this.enemies.filter(e=>!e.dead);this.slimeCombat.advanceAuras(dt);this.navigation.begin(dt,p,alive,{camera:this.camera,viewport:this.viewport});
- for(const e of this.enemies){e.previousX=e.x;e.previousY=e.y;e.age+=dt;e.flash=Math.max(0,e.flash-dt);if(e.dead){e.death-=dt;continue;}const wasFrozen=e.freeze>0;e.stun=Math.max(0,(e.stun||0)-dt);e.freeze=Math.max(0,(e.freeze||0)-dt);if(wasFrozen&&e.freeze<=0)this.feedback.emit('freeze-end',e.x,e.y,{life:.25});if(e.stun<=0&&e.freeze<=0)e.animationAge=(e.animationAge||0)+dt;const pushing=e.pushTime>0;if(pushing){const pushDt=Math.min(dt,e.pushTime);if(!e.hop)this.terrain.move(e,e.pushVX*pushDt,e.pushVY*pushDt);e.pushTime=Math.max(0,e.pushTime-dt);}e.slow=Math.max(0,e.slow-dt);e.root=Math.max(0,e.root-dt);if(e.poison>0){const duration=Math.min(dt,e.poison);e.poison-=duration;e.poisonTick-=duration;while(e.poisonTick<=1e-8&&!e.dead){this.damage(e,e.poisonDamage,'poison');e.poisonTick+=config.poisonInterval;}}if(e.dead)continue;
+ this.lifestealBudget=Math.min(leechPerSecond,this.lifestealBudget+leechPerSecond*dt);this.feedback.step(dt);this.elapsed+=dt;
+ if(this.mode.endless)this.run.enemyPressure=this.mode.enemyDamage+this.duration/60*this.mode.enemyDamagePerMinute;
+ const st=this.run.powerStats(this.run.initialPower);this.attackCooldown=Math.max(0,this.attackCooldown-dt);this.pickupFlash=Math.max(0,this.pickupFlash-dt);this.hp=Math.min(st.maxHp,this.hp+st.healthRegen*dt);this.hurt=Math.max(0,this.hurt-dt);for(const n of this.numbers)n.life-=dt;this.numbers=this.numbers.filter(n=>n.life>0).slice(-140);const p=this.ctx.bodyCenter(),alive=this.enemies.filter(e=>!e.dead);this.slimeCombat.advanceAuras(dt);this.navigation.begin(dt,p,alive,{camera:this.camera,viewport:this.viewport});
+ for(const e of this.enemies){e.previousX=e.x;e.previousY=e.y;e.age+=dt;e.flash=Math.max(0,e.flash-dt);if(e.dead){e.death-=dt;continue;}const wasFrozen=e.freeze>0;e.stun=Math.max(0,(e.stun||0)-dt);e.freeze=Math.max(0,(e.freeze||0)-dt);if(wasFrozen&&e.freeze<=0)this.feedback.emit('freeze-end',e.x,e.y,{life:.25});if(e.stun<=0&&e.freeze<=0)e.animationAge=(e.animationAge||0)+dt;const pushing=e.pushTime>0;if(pushing){const pushDt=Math.min(dt,e.pushTime);if(!e.hop)this.terrain.move(e,e.pushVX*pushDt,e.pushVY*pushDt);e.pushTime=Math.max(0,e.pushTime-dt);}e.slow=Math.max(0,e.slow-dt);e.root=Math.max(0,e.root-dt);if(e.poison>0){const duration=Math.min(dt,e.poison);e.poison-=duration;e.poisonTick-=duration;while(e.poisonTick<=1e-8&&!e.dead){this.damage(e,e.poisonDamage,'poison');e.poisonTick+=config.poisonInterval;}}if(e.dead||e.stun>0)continue;
   const pace=(e.root>0||e.stun>0||e.freeze>0||pushing?0:e.slow>0?.5:e.royalMedallionSlowUntil>this.elapsed?.8:1);this.moveEnemy(e,p,pace,dt);this.slimeCombat.after(e,e.x-e.previousX,e.y-e.previousY,dt);
   if(!this.devGodMode&&e.slimeType!=='volatile'&&!e.dead&&!e.actionLocked&&e.stun<=0&&e.freeze<=0&&e.jumpZ<.45&&this.hurt<=0&&Math.hypot(e.x-p[0],e.y-p[1])<e.radius+17){const damage=Math.max(1,Math.round((e.touchDamage??config.contactDamage)*st.incoming));this.hp=Math.max(0,this.hp-damage);this.director.onPlayerHit();this.hurt=config.contactInterval;this.feedback.emit('player-hit',p[0],p[1],{angle:Math.atan2(e.y-p[1],e.x-p[0]),life:.24});root.GameAudio?.play('hurt',{volume:.8,cooldown:.4,priority:true});this.number(p[0],p[1]-45,'−'+damage,'#ff9b81');if(this.resolveLethalHit('contact',damage,e.milestoneElite||e.slimeType))return;}
  }
@@ -291,18 +307,17 @@ for(const gem of this.gems){
  if(gem.age>=pickupDelay&&d<=st.pickupRange)gem.attracted=true;
  if(!gem.attracted)continue;
  const pullTime=gem.pullTime||0;
- const travel=(370+165*attraction+Math.min(760+100*attraction,pullTime*(1350+220*attraction)))*dt;
+ const travel=(gem.magnet?Math.max(980,d*1.7):370+165*attraction+Math.min(760+100*attraction,pullTime*(1350+220*attraction)))*dt;
  gem.pullTime=pullTime+dt;
  if(d<=Math.max(14,travel)){
-  const gained=this.run.gainXP(gem.value);
-  root.GameAudio?.play(gained?'level':'xp',{volume:gained?.32:.24,cooldown:gained?.3:.09});
-  this.collectedXP+=gem.value;this.pickupFlash=.24;gem.collected=true;
-  this.number(p[0],p[1]-28,'+'+gem.value+' XP','#9ae9ff');
+  this.rewardXP(gem.value);
+  gem.collected=true;
  }else{
   gem.x+=dx/d*travel;gem.y+=dy/d*travel;
  }
 }
 this.gems=this.gems.filter(g=>!g.collected);
+ if(this.openEarnedChoices())return;
 
  if(this.forest.kingEncounter){this.director.refreshPopulation(this.elapsed,this.ctx.bodyCenter());}else this.director.update();
  if(!this.devManualSpawns&&!this.forest.kingEncounter&&!this.director.pending&&this.elapsed>=this.nextSpawn){
@@ -311,7 +326,7 @@ this.gems=this.gems.filter(g=>!g.collected);
  const arrived=hasRoom&&this.director.replenish();
  this.nextSpawn=this.elapsed+(hasRoom&&!arrived?Math.min(1.5,interval):interval);
 }
-const foot=this.lastFoot,actual=Math.hypot(this.ctx.player.x-foot.x,this.ctx.player.y-foot.y);if(actual<100&&this.ctx.player.mode!=='idle'&&!this.ctx.dash.active){foot.distance+=actual;if(foot.distance>=45){foot.distance%=45;const surface=this.forest.footSound?.(p)||'step';this.forest.footstep?.(this,p);root.GameAudio?.play(surface,{volume:surface==='mud-step'?.08:this.ctx.player.mode==='run'?.22:.15,cooldown:.18});}}foot.x=this.ctx.player.x;foot.y=this.ctx.player.y;this.follow();if(!this.forest.kingEncounter&&!this.training&&this.run.pending&&this.elapsed>=this.nextChoiceAt)this.openChoices();if(this.training)this.run.pending=0;}
+const foot=this.lastFoot,actual=Math.hypot(this.ctx.player.x-foot.x,this.ctx.player.y-foot.y);if(actual<100&&this.ctx.player.mode!=='idle'&&!this.ctx.dash.active){foot.distance+=actual;if(foot.distance>=45){foot.distance%=45;const surface=this.forest.footSound?.(p)||'step';this.forest.footstep?.(this,p);root.GameAudio?.play(surface,{volume:surface==='mud-step'?.08:this.ctx.player.mode==='run'?.22:.15,cooldown:.18});}}foot.x=this.ctx.player.x;foot.y=this.ctx.player.y;this.follow();}
  drawGround(ctx,w,h){this.follow();this.forest.light=this.atmosphere.state(this);this.terrain.draw(ctx,this.camera,w,h);this.enemyDrawList=this.enemies.filter(e=>e.x>=this.camera.x-150&&e.x<=this.camera.x+w+150&&e.y>=this.camera.y-150&&e.y<=this.camera.y+h+150).sort((a,b)=>a.y-b.y);}
  damageTargets(){return [...this.enemies,...(this.forest?.damageables()||[])];}
  drawScenery(ctx,front){this.forest.solids(ctx,this.camera,this.viewport.width,this.viewport.height,front,this.ctx.bodyCenter());}
@@ -323,8 +338,37 @@ const foot=this.lastFoot,actual=Math.hypot(this.ctx.player.x-foot.x,this.ctx.pla
   if(healed<=0)return;
   this.hp+=healed;
   this.lifestealBudget-=healed;
+  if(this.feedback.time-(this.lastLifestealFx??-Infinity)>=.35){
+   this.lastLifestealFx=this.feedback.time;
+   const [x,y]=this.ctx.bodyCenter();
+   this.feedback.emit('lifesteal',x,y,{life:.4,size:.85});
+  }
  }
- dropEnemyRewards(enemy){this.gems.push({x:enemy.x,y:enemy.y,value:enemy.xp??8,age:0});this.dropEliteLoot(enemy);if(this.gems.length>512){const gem=this.gems.shift();this.gems[0].value+=gem.value;}}
+ openEarnedChoices(){
+  if(!this.run.pending)return false;
+  if(this.training){this.run.pending=0;return false;}
+  return this.openChoices();
+ }
+ rewardXP(amount,elite=false){
+  const gained=this.run.gainXP(amount);
+  root.GameAudio?.play(gained?'level':'xp',{volume:gained?.32:.24,cooldown:gained?.3:.09});
+  this.collectedXP+=amount;
+  this.pickupFlash=.24;
+  const [x,y]=this.ctx.bodyCenter();
+  const label=elite?'+'+gained+(gained===1?' nível':' níveis'):'+'+amount+' XP';
+  this.number(x,y-28,label,'#9ae9ff');
+ }
+ dropEnemyRewards(enemy){
+  if(enemy.elite&&!this.training&&!this.exploration){
+   const roll=this.random();
+   const levels=roll<.60?1:roll<.90?2:3;
+   this.rewardXP(this.run.xpForLevels(levels),true);
+  }else{
+   this.gems.push({x:enemy.x,y:enemy.y,value:Math.round((enemy.xp??8)*(this.mode.xp??1)),age:0});
+   if(this.gems.length>512){const gem=this.gems.shift();this.gems[0].value+=gem.value;}
+  }
+  this.dropEliteLoot(enemy);
+ }
  dropEliteLoot(enemy){
   if(!enemy.elite&&enemy.slimeType!=='big')return;
   const roll=this.random();
@@ -336,7 +380,10 @@ const foot=this.lastFoot,actual=Math.hypot(this.ctx.player.x-foot.x,this.ctx.pla
  drawRunGround(ctx){this.forest.ground(ctx,this.camera,this.viewport.width,this.viewport.height);for(const gem of this.gems){if(gem.x<this.camera.x-40||gem.x>this.camera.x+this.viewport.width+40||gem.y<this.camera.y-40||gem.y>this.camera.y+this.viewport.height+40)continue;const bob=Math.sin(gem.age*3)*1.5,z=Math.max(0,1-gem.age/.28)*10,scale=clamp(Math.sqrt(gem.value/8),.55,2.8);ctx.save();ctx.fillStyle='#07162077';ctx.beginPath();ctx.ellipse(gem.x+2,gem.y+5,8*scale,4*scale,0,0,Math.PI*2);ctx.fill();ctx.translate(gem.x,gem.y-3-bob-z);ctx.scale(scale,scale);ctx.fillStyle='#163954';ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,0);ctx.lineTo(0,8);ctx.lineTo(-7,0);ctx.closePath();ctx.fill();ctx.fillStyle='#58c8f4';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,0);ctx.lineTo(0,5);ctx.lineTo(-5,0);ctx.closePath();ctx.fill();ctx.fillStyle='#dcffff';ctx.fillRect(-2,-5,2,5);ctx.fillStyle='#297cad';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(5,0);ctx.lineTo(0,5);ctx.closePath();ctx.fill();ctx.restore();}this.powers.drawGround(ctx);this.slimeCombat.drawGround(ctx);}
  drawEnemies(ctx,front){const center=this.ctx.bodyCenter();for(const e of this.enemyDrawList||[...this.enemies].sort((a,b)=>a.y-b.y)){if((e.y>=center[1])!==front)continue;if(e.x<this.camera.x-150||e.x>this.camera.x+this.viewport.width+150||e.y<this.camera.y-150||e.y>this.camera.y+this.viewport.height+150)continue;const size=e.renderSize||58;ctx.save();ctx.globalAlpha=e.dead?Math.max(0,e.death/.25):1;this.slimeCombat.drawShadow(ctx,e);this.feedback.ground(ctx,e);if(e.enemyKind!=='bat')this.slimeCombat.drawEnemy(ctx,e);ctx.filter='none';this.feedback.status(ctx,e);
  ctx.restore();}}
- hud(){if(!this.ctx)return;if(!this.active&&this.phase==='welcome'&&this.run.vocation!==this.ctx.player.vocation){this.run.setVocation(this.ctx.player.vocation);this.hp=this.run.stats().maxHp;}const st=this.run.stats(),profile=this.profile;if($('vocation-traits'))$('vocation-traits').textContent=profile.strong+' '+profile.weak;$('vocation').title=profile.strong+' '+profile.weak;if($('hp')){$('hp').max=st.maxHp;$('hp').value=this.hp;}$('hp-text').textContent=Math.ceil(this.hp)+' / '+st.maxHp;const left=Math.max(0,Math.ceil(config.roundSeconds-this.elapsed));$('clock').textContent=this.training?'Treino':String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('kills').textContent=this.kills;$('enemy-count').textContent=this.enemies.filter(e=>!e.dead).length;this.ui?.hud();}
+ hud(){if(!this.ctx)return;root.ExpeditionHud193?.updateControls(this);if(!this.active&&this.phase==='welcome'&&this.run.vocation!==this.ctx.player.vocation){this.run.setVocation(this.ctx.player.vocation);this.hp=this.run.stats().maxHp;}const st=this.run.stats(),profile=this.profile;if($('vocation-traits'))$('vocation-traits').textContent=profile.strong+' '+profile.weak;$('vocation').title=profile.strong+' '+profile.weak;if($('hp')){$('hp').max=st.maxHp;$('hp').value=this.hp;}$('hp-text').textContent=Math.ceil(this.hp)+' / '+st.maxHp;const clock=$('clock'),seconds=this.mode.endless?Math.floor(this.duration+1e-8):Math.max(0,Math.ceil(config.roundSeconds-this.elapsed));
+ const clockLabel=this.mode.endless?'Tempo sobrevivido':'Tempo restante';
+ if(clock.parentElement.getAttribute('aria-label')!==clockLabel)clock.parentElement.setAttribute('aria-label',clockLabel);
+ clock.textContent=this.training?'Treino':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('kills').textContent=this.kills;$('enemy-count').textContent=this.enemies.filter(e=>!e.dead).length;this.ui?.hud();}
  status(player,dash,playing){const name={knight:'Knight',archer:'Archer',sorcerer:'Sorcerer',druid:'Druid'}[player.vocation];$('status').textContent=name+' · '+{idle:'Repouso',walk:'Caminhando',run:'Correndo'}[player.mode]+' · '+(dash.active?'Dash':dash.cooldown>0?'Dash em '+dash.cooldown.toFixed(1)+'s':'Dash pronto')+(playing&&this.active?'':' · Pausado');}
  drawOverlay(ctx){this.powers.draw(ctx);this.slimeCombat.draw(ctx);this.feedback.draw(ctx);this.forest.wetFX.drawFront(ctx,this.camera,this.viewport.width,this.viewport.height);this.forest.drawHazardProjectiles?.(ctx);this.forest.crowns(ctx,this);
  for(const e of this.enemyDrawList||this.enemies){
@@ -344,7 +391,7 @@ const foot=this.lastFoot,actual=Math.hypot(this.ctx.player.x-foot.x,this.ctx.pla
   ctx.save();ctx.globalAlpha=e.dead?Math.max(0,e.death/.25):1;this.slimeCombat.drawEnemy(ctx,e);ctx.restore();
  }
  this.atmosphere.draw(ctx,this);this.forest.interactionHint(ctx,this);for(const n of this.numbers){ctx.save();ctx.globalAlpha=Math.min(1,n.life*4);ctx.fillStyle=n.color;ctx.strokeStyle='#102216';ctx.lineWidth=3;ctx.font=/^[+-0-9]+$/.test(n.text)&&document.fonts.check('11px "Rampage Pixel"')?'11px "Rampage Pixel", monospace':'bold 16px system-ui';ctx.lineJoin='round';ctx.textAlign='center';const y=n.y-(.65-n.life)*26;ctx.strokeText(n.text,n.x,y);ctx.fillText(n.text,n.x,y);ctx.restore();}this.director.draw(ctx);this.forest.hud(ctx,this);this.hud();}
- get state(){return{phase:this.phase,active:this.active,hp:this.hp,attackCooldown:this.attackCooldown,collectedXP:this.collectedXP,kills:this.kills,elapsed:this.elapsed,camera:{...this.camera},enemies:this.enemies.map(e=>({...e})),gems:this.gems.map(g=>({...g})),build:this.run.snapshot(),powers:this.powers.snapshot(),feedback:this.feedback.snapshot(),slimeCombat:this.slimeCombat.snapshot(),offers:this.offers.map(c=>c.id),vocation:this.ctx?.player.vocation,innate:{...this.profile},poisonSustainActive:this.poisonSustainActive,nativeHealing:this.nativeHealing,training:this.training,viewport:{width:this.viewport.width,height:this.viewport.height},config};}
+ get state(){return{phase:this.phase,active:this.active,hp:this.hp,attackCooldown:this.attackCooldown,collectedXP:this.collectedXP,kills:this.kills,elapsed:this.elapsed,duration:this.duration,camera:{...this.camera},enemies:this.enemies.map(e=>({...e})),gems:this.gems.map(g=>({...g})),build:this.run.snapshot(),powers:this.powers.snapshot(),feedback:this.feedback.snapshot(),slimeCombat:this.slimeCombat.snapshot(),offers:this.offers.map(c=>c.id),vocation:this.ctx?.player.vocation,innate:{...this.profile},poisonSustainActive:this.poisonSustainActive,nativeHealing:this.nativeHealing,training:this.training,viewport:{width:this.viewport.width,height:this.viewport.height},config};}
 }
 root.IslandSession=new IslandRunSession();root.IslandGame={get ready(){return IslandSession.ready&&!!IslandSession.ctx},get state(){return IslandSession.state},get terrain(){return IslandSession.terrain},restart(v,options){IslandSession.restart(v,options)},spawn(x,y,o){return IslandSession.spawn(x,y,o)},clearEnemies(){IslandSession.enemies=[]},setElapsed(t){IslandSession.elapsed=t},setPlayerHp(hp){IslandSession.hp=hp},selection(){IslandSession.selection()},get controller(){return root.VocationAttackReview}};
 })(window);

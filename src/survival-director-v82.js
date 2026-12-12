@@ -20,6 +20,7 @@ class SurvivalDirector{
  populationLimit(){
   const t=this.session.elapsed;
   if(this.session.training)return 46;
+  if(this.session.mode?.endless)return Math.min(130,18+Math.floor(t/6));
   if(t<60)return 8+Math.floor(t/12);
   if(t<180)return 13+Math.floor((t-60)/10);
   return Math.min(100,25+Math.floor((t-180)/14.4));
@@ -27,7 +28,7 @@ class SurvivalDirector{
  ambientPace(){
   const t=this.session.elapsed;
   // Shorten the interval smoothly while keeping every arrival separate.
-  return {count:1,interval:0.55+3.35/(1+t/140)};
+  return {count:1,interval:(0.55+3.35/(1+t/140))*(this.session.mode?.arrivalInterval??1)};
  }
  chooseType(){
   const t=this.session.elapsed,pool=[['normal',65],['mini',10]];

@@ -105,7 +105,8 @@
           203
         ]
       },
-      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+      "loot": "Gotas de experiência. Nenhum equipamento registrado.",
+      "eliteLoot": true
     },
     {
       "id": "blue",
@@ -156,7 +157,8 @@
           136
         ]
       },
-      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+      "loot": "Gotas de experiência. Nenhum equipamento registrado.",
+      "eliteLoot": true
     },
     {
       "id": "spitter",
@@ -173,7 +175,8 @@
           145
         ]
       },
-      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+      "loot": "Gotas de experiência. Nenhum equipamento registrado.",
+      "eliteLoot": true
     },
     {
       "id": "volatile",
@@ -241,7 +244,8 @@
           145
         ]
       },
-      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+      "loot": "Gotas de experiência. Nenhum equipamento registrado.",
+      "eliteLoot": true
     },
     {
       "id": "rose",
@@ -326,7 +330,8 @@
           163
         ]
       },
-      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+      "loot": "Gotas de experiência. Nenhum equipamento registrado.",
+      "eliteLoot": true
     },
     {
       "id": "spider-hunter",
@@ -394,7 +399,8 @@
           302
         ]
       },
-      "loot": "Gotas de experiência. Nenhum equipamento registrado."
+      "loot": "",
+      "eliteLoot": true
     },
     {
       "id": "spiderling",
