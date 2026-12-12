@@ -31,7 +31,7 @@ function equipmentStats(items){
 const equipmentFactor=value=>Math.max(.1,1+(value||0));
 class RunBuild {
  constructor(catalog=root.RunCardCatalog,random=Math.random){this.catalog=catalog;this.random=random;this.mode=null;this.reset();}
- reset(){this.enemyPressure=1;this.equipment={};this.returnSeedSpent=false;this.powers={};this.passives={};this.level=1;this.xp=0;this.pending=0;this.totalXp=0;this.revision=0;if(this.vocation)this.seedInitial();}
+ reset(){this.frenzyBoost=null;this.enemyPressure=1;this.equipment={};this.returnSeedSpent=false;this.powers={};this.passives={};this.level=1;this.xp=0;this.pending=0;this.totalXp=0;this.revision=0;if(this.vocation)this.seedInitial();}
  setVocation(vocation){if(vocation!==null&&!root.VocationProfiles?.all[vocation])throw Error("Vocação inválida");const previous=this.initialPower;this.vocation=vocation;this.initialPower=root.InitialPowers.ids[vocation]||null;if(previous&&previous!==this.initialPower)delete this.powers[previous];this.seedInitial();this.revision++;return this;}
  seedInitial(){this.initialPower=root.InitialPowers.ids[this.vocation]||null;if(this.initialPower&&!this.powers[this.initialPower])this.powers[this.initialPower]=1;}
  maxRank(id){return id===this.initialPower?1:id==='quantity'?2:LIMITS.maxLevel;}
@@ -83,6 +83,7 @@ class RunBuild {
     stats.basicDelay=Math.max(.73,(1-.045*this.rank('attack-recovery'))*equipmentFactor(gear.basicDelay));
    }
    stats.damage*=this.mode?.damage??1;
+   if(!basic&&this.frenzyBoost==='frenzy-damage')stats.damage*=1.35;
    return stats;
  }
  useful(card){

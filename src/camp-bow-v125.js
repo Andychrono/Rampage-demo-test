@@ -93,7 +93,7 @@ function renderStageModes(){
  }
  const pct=value=>new Intl.NumberFormat('pt-BR',{style:'percent',signDisplay:'exceptZero'}).format(value-1);
  $('stage-mode-info').textContent=stageMode==='frenesi'
-  ?('Sobrevivência sem limite de tempo. Os inimigos ficam mais fortes e King Slime fica fora da expedição. '+pct(mode.moveSpeed)+' movimento · '+pct(mode.projectileSpeed)+' velocidade de projéteis · '+pct(mode.xp)+' XP de monstros comuns · '+pct(mode.damage)+' dano causado · '+pct(mode.gold)+' ouro.')
+  ?('Sobrevivência sem limite de tempo. Elites chegam em grupos cada vez maiores. A fase termina quando você cair. '+pct(mode.moveSpeed)+' movimento · '+pct(mode.projectileSpeed)+' velocidade de projéteis · '+pct(mode.xp)+' XP de monstros comuns · '+pct(mode.damage)+' dano causado · '+pct(mode.gold)+' ouro.')
   :unlocked?'Sobreviva 20 minutos e enfrente King Slime.':'Sobreviva 20 minutos e derrote King Slime para desbloquear o Frenesi.';
 }
 window.confirmStartGame=()=>{$('stage-modal').hidden=false;$('stage-options').hidden=false;$('stage-details').hidden=true;$('stage-options').innerHTML='<button class="stage-card" id="forest-choice"><span class="stage-card-art"><img src="'+stageArt+'" alt="Floresta das Slimes"></span><span class="stage-card-caption"><strong>FLORESTA DAS SLIMES</strong><small>PRIMEIRA REGIÃO</small></span></button>';$('forest-choice').onclick=()=>{stageMode='normal';$('stage-options').hidden=true;$('stage-details').hidden=false;$('stage-preview-art').src=stageArt;$('stage-preview-title').textContent='Floresta das Slimes';$('stage-region').textContent='PRIMEIRA REGIÃO';renderStageModes();$('stage-note').textContent=VocationProfiles.get(selected).name+' começa com '+power[selected]+'. Novas escolhas aparecem ao evoluir.';};};
@@ -106,7 +106,7 @@ stageContinue.onclick=()=>{
  stageContinue.disabled=true;
  $('stage-modal').hidden=true;
  window.ExpeditionLoading191?.show();
- location.href='island-play.html?v=332&entry=camp&autostart=1&vocation='+selected+'&mode='+stageMode;
+ location.href='island-play.html?v=334&entry=camp&autostart=1&vocation='+selected+'&mode='+stageMode;
 };
 window.addEventListener('pageshow',event=>{
  if(!event.persisted||!stageContinue.disabled)return;

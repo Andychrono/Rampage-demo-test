@@ -21,6 +21,7 @@ function hud(){
  if(meter.value!==rounded)meter.value=rounded;
  if(amount.textContent!==String(rounded))amount.textContent=String(rounded);
 }
+session.refillStamina=()=>{stamina=maxStamina;exhausted=false;hud();};
 const stats=session.run.stats;
 session.run.stats=function(){
  const result=stats.call(this);
@@ -37,9 +38,7 @@ session.restart=function(...args){
   levels=root.WitchQuest146.status()==='complete'
    ?JSON.parse(localStorage.getItem('bow-rampage.demo.slime-forest.inventory.v1')||'{}')?.morgra157||{}:{};
  }catch{levels={};}
- stamina=maxStamina;
- exhausted=false;
- hud();
+ this.refillStamina();
  const result=restart.apply(this,args);
  this.rerollsRemaining=this.training||this.exploration?0:level(levels,'reroll');
  return result;

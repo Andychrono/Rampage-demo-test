@@ -13,7 +13,7 @@ const eliteMilestones=[
 ];
 class SurvivalDirector{
  constructor(session){this.session=session;this.reset();}
- reset(){this.firstEliteArrival=null;this.nextElite=0;this.eliteRetryAt=0;this.nextEvent=240;this.introducedTypes=new Set();this.eventIndex=0;this.pending=null;this.history=[];this.notice=null;this.lastHit=0;this.recoveryUntil=0;this.comfortSince=null;this.nextSample=0;this.samples=[];this.state=null;this.returnClock=0;this.nextPopulation=0;this.replacements=0;this.lastMotion=null;this.heading=null;this.arrivalEdges=[];this.returnHistory=[];this.pursuitMetrics={retired:0,replaced:0,returned:0,deferred:0};this.topology=null;}
+ reset(){this.frenzyEliteWave=0;this.frenzyElitesQueued=0;this.frenzyEliteAt=80;this.firstEliteArrival=null;this.nextElite=0;this.eliteRetryAt=0;this.nextEvent=240;this.introducedTypes=new Set();this.eventIndex=0;this.pending=null;this.history=[];this.notice=null;this.lastHit=0;this.recoveryUntil=0;this.comfortSince=null;this.nextSample=0;this.samples=[];this.state=null;this.returnClock=0;this.nextPopulation=0;this.replacements=0;this.lastMotion=null;this.heading=null;this.arrivalEdges=[];this.returnHistory=[];this.pursuitMetrics={retired:0,replaced:0,returned:0,deferred:0};this.topology=null;}
  count(){return this.session.enemies.filter(e=>!e.dead).length;}
  outside(x,y,margin=42){const s=this.session,c=s.camera;return x<c.x-margin||x>c.x+s.viewport.width+margin||y<c.y-margin||y>c.y+s.viewport.height+margin;}
  cap(type){return {mini:3,big:2,spitter:2,volatile:3,guardian:1,blue:3,purple:3,red:3}[type]||(type==="normal"?Math.max(46,this.populationLimit()-18):46);}
@@ -84,7 +84,25 @@ class SurvivalDirector{
   else{const cx=c.x+w/2,cy=c.y+h/2,r=Math.hypot(w/2,h/2)+110,a=s.random()*Math.PI*2;for(let i=0;i<16;i++){if(i>=13)continue;const angle=a+i*Math.PI/8;queue.push({x:cx+Math.cos(angle)*r,y:cy+Math.sin(angle)*r,at:s.elapsed+(i%4)*.4,options:{formation:'encirclement',slimeType:'normal'}});}}
   queue.sort((a,b)=>a.at-b.at);queue.splice(limit);queue.forEach((arrival,i)=>{arrival.at=s.elapsed+i*.85;});const record={type,at:s.elapsed,spawned:0,planned:queue.length,comfort:{...this.state},cancelled:false};this.history.push(record);this.history=this.history.slice(-12);this.pending={queue,record};this.comfortSince=null;this.nextEvent=s.elapsed+85+s.random()*22;return true;
  }
+ introduceFrenzyElite(t){
+  if(t<this.frenzyEliteAt||t<this.eliteRetryAt)return false;
+  this.eliteRetryAt=t+1.25;
+  if(this.session.enemies.filter(enemy=>enemy.milestoneElite&&!enemy.dead).length>=8)return false;
+  if(!this.frenzyElitesQueued){
+   this.frenzyElitesQueued=Math.min(5,1+Math.floor(this.frenzyEliteWave/2));
+   this.frenzyEliteWave++;
+  }
+  const milestone=eliteMilestones[this.nextElite%eliteMilestones.length];
+  if(!this.ambient({...milestone,maxHp:milestone.hp,elite:true,persistentPursuer:true,
+   specialCooldown:1.8,knockbackMult:.22}))return false;
+  this.firstEliteArrival??={name:milestone.milestoneElite,time:t};
+  this.nextElite++;
+  this.frenzyElitesQueued--;
+  if(!this.frenzyElitesQueued)this.frenzyEliteAt=t+Math.max(38,96-5*this.frenzyEliteWave);
+  return true;
+ }
  introduceElite(t){
+  if(this.session.mode?.endless)return this.introduceFrenzyElite(t);
   const milestone=eliteMilestones[this.nextElite];
   if(!milestone||t<milestone.at||t<this.eliteRetryAt)return false;
   this.eliteRetryAt=t+1.25;

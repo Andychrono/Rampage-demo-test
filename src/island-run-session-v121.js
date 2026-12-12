@@ -3,14 +3,25 @@
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const config=Object.freeze({roundSeconds:1200,playerHp:100,slimeHp:40,maxSlimes:46,contactDamage:10,contactInterval:.7,damage:Object.fromEntries(Object.entries(VocationProfiles.all).map(([v,p])=>[v,p.basicDamage])),poisonSeconds:3,poisonInterval:.5,poisonDamage:5,attackIntervals:Object.fromEntries(Object.entries(VocationProfiles.all).map(([v,p])=>[v,p.basicInterval]))});
 const image=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Não foi possível carregar '+url));im.src=url;});
+const frenzyBoostSeconds=25;
+const frenzyRewards=[
+ {id:'frenzy-recover',art:'health-recovery',name:'Segundo Fôlego',
+  description:'Restaura toda a vida e stamina e deixa o dash pronto.'},
+ {id:'frenzy-cadence',art:'attack-speed',name:'Ritmo de Combate',
+  description:'Reduz em 25% a recarga dos seus poderes atuais por 25 segundos.'},
+ {id:'frenzy-damage',art:'damage',name:'Golpe Decisivo',
+  description:'Seus poderes atuais causam 35% mais dano por 25 segundos.'}
+];
 class IslandRunSession{
  constructor(){this.atmosphere=new ForestAtmosphere(config.roundSeconds);this.director=new SurvivalDirector(this);this.feedback=new CombatFeedback();this.slimeCombat=new SlimeCombat(this);this.ready=false;this.error=null;this.active=false;this.phase='welcome';this.camera={x:0,y:0};this.viewport=root.GameViewport||{width:1920,height:1080};this.random=Math.random;this.run=new RunBuild(RunCardCatalog,()=>this.random());this.powers=new RunPowers(this);this.training=new URLSearchParams(location.search).get('training')==='1';this.exploration=new URLSearchParams(location.search).get('forest')==='1';this.mode=root.StageModes?.resolve('slime-forest',!this.training&&!this.exploration&&new URLSearchParams(location.search).get('mode'))??{id:'normal',movement:1,music:1};this.run.mode=this.mode;this.lightingPreview=this.exploration?new URLSearchParams(location.search).get('light')||'auto':'auto';this.resetStats();this.prepare();}
  async prepare(){try{const base='art/environment/slime-forest-v1/candidates-v1/';const assets=[image(base+'island-grass-water-v1.png'),image('art/environment/slime-forest-v2/grass-reference-v3.png'),Promise.resolve([]),RunPowerArt.ready,RunSpellSequences.ready,ArcanePilot.readyPromise,PoisonPowerArt.readyPromise,FlamePowerArt.readyPromise,FrostPowerArt.readyPromise,StormPowerArt.readyPromise,RootWallArt.readyPromise,MeteorPowerArt.readyPromise,RavenPowerArt.readyPromise,BloodSealArt.readyPromise,RemainingPowerArt.readyPromise,root.ForestPowerArt299?.readyPromise,this.slimeCombat.prepare()];
  const [shore,grass,slimes]=await Promise.all(assets);
- this.terrain=new IslandTerrain(shore,grass);this.forest=new ForestScene(this.terrain);await this.forest.ready;this.terrain.scenery=this.forest;this.navigation=new EnemyNavigation(this.terrain);this.slimes=slimes;
+ this.terrain=new IslandTerrain(shore,grass);this.forest=new ForestScene(this.terrain);await this.forest.ready;
+ if(this.mode.endless)this.forest.disableChests();
+ this.terrain.scenery=this.forest;this.navigation=new EnemyNavigation(this.terrain);this.slimes=slimes;
  if(!this.training&&!this.exploration&&root.GustavEconomy142)await root.GustavEconomy142.ready.catch(error=>console.error('Equipamentos indisponíveis',error));
  this.ready=true;}catch(e){this.error=e.message;$('session-message').textContent=this.error;root.ExpeditionLoading191?.fail();}}
- resetStats(){this.frenzyUnlocked=false;this.fatalDamage=null;this.royalMedallion=null;this.ghostDashSafe=null;this.previousAttackPosition=null;this.playerVelocity=[0,0];this.director?.reset();this.navigation?.reset();this.forest?.reset();this.forestPause?.hide();this.feedback?.reset();this.slimeCombat?.reset();this.lastFoot={x:0,y:0,distance:0};this.elapsed=0;this.run.reset();this.run.setVocation(this.ctx?.player.vocation||this.run.vocation||'knight');this.hp=this.run.stats().maxHp;this.poisonSustainActive=false;this.nativeHealing=0;this.lifestealBudget=0;this.lastLifestealFx=-Infinity;this.rerollsRemaining=0;this.attackCooldown=0;this.initialBursts=[];this.initialAttackMetrics={released:0,extra:0,hits:0};this.pickupFlash=0;this.collectedXP=0;this.kills=0;this.hurt=0;this.nextSpawn=this.exploration?Infinity:5*(this.mode.arrivalInterval??1);this.enemies=[];this.numbers=[];this.gems=[];this.offers=[];this.serial=0;this.powers.reset();}
+ resetStats(){this.frenzyBoostUntil=0;this.separationTime=0;this.frenzyUnlocked=false;this.fatalDamage=null;this.royalMedallion=null;this.ghostDashSafe=null;this.previousAttackPosition=null;this.playerVelocity=[0,0];this.director?.reset();this.navigation?.reset();this.forest?.reset();this.forestPause?.hide();this.feedback?.reset();this.slimeCombat?.reset();this.lastFoot={x:0,y:0,distance:0};this.elapsed=0;this.run.reset();this.run.setVocation(this.ctx?.player.vocation||this.run.vocation||'knight');this.hp=this.run.stats().maxHp;this.poisonSustainActive=false;this.nativeHealing=0;this.lifestealBudget=0;this.lastLifestealFx=-Infinity;this.rerollsRemaining=0;this.attackCooldown=0;this.initialBursts=[];this.initialAttackMetrics={released:0,extra:0,hits:0};this.pickupFlash=0;this.collectedXP=0;this.kills=0;this.hurt=0;this.nextSpawn=this.exploration?Infinity:5*(this.mode.arrivalInterval??1);this.enemies=[];this.numbers=[];this.gems=[];this.offers=[];this.serial=0;this.powers.reset();}
  attach(context){this.ctx=context;this.run.setVocation(context.player.vocation);this.hp=this.run.stats().maxHp;root.ArcanePilot?.configure(root.VocationAttackReview?.sources.casters);context.reset();this.ui=new RunCardsUI(this);root.ForestPause?.install(this);this.atmosphere.installReviewControls(this);this.slimeCombat.install();$('start-round').disabled=false;$('start-round').onclick=()=>this.restart();$('choose-vocation').onclick=()=>this.selection();this.showOverlay(this.training?'Treino de cartas':'Floresta das Slimes',this.training?'Monte uma build com até cinco poderes e quatro passivas. Todas as vocações podem misturar os poderes.':'Escolha sua vocação. Derrote slimes, recolha experiência e forme sua build durante a fase.','Começar');this.follow();this.hud();}
  allowClassChange(){return['welcome','won','dead'].includes(this.phase);}
  restart(vocation,options={}){this.active=false;this.phase='welcome';if(vocation)this.ctx.choose(vocation);this.resetStats();if(!this.training&&!this.exploration){
@@ -23,9 +34,14 @@ class IslandRunSession{
  showOverlay(title,message,button){$('session-title').textContent=title;$('session-message').textContent=message;$('start-round').textContent=button;$('session-overlay').hidden=false;$('vocation').disabled=false;}
  end(phase){root.GameAudio?.forestTheme(0);this.active=false;this.phase=phase;root.GameAudio?.play(phase==='won'?'victory':'defeat',{volume:.6,cooldown:1,priority:true});this.ui.hide();this.ctx.player.mode='idle';this.ctx.player.attackTime=null;this.ctx.player.dashTrail=[];this.ctx.dash.reset();this.ctx.clearInput();const title=phase==='won'?(this.forest?.kingEncounter?.chest?.open?'Vitória! King Slime derrotado':'Você sobreviveu!'):'Fim da rodada';this.showOverlay(title,`${this.kills} slimes derrotadas · Nível ${this.run.level} · ${Math.floor(this.duration)} segundos. As cartas desta partida reiniciam ao jogar novamente.${phase==='won'&&this.frenzyUnlocked?' Frenesi desbloqueado na Floresta das Slimes!':''}`,'Jogar novamente');this.hud();}
  takeCard(id){const before=this.run.stats();if(!this.run.take(id))return false;const after=this.run.stats();this.hp=Math.min(after.maxHp,this.hp+after.maxHp-before.maxHp);this.ui?.hud();return true;}
- openChoices(starter=false){this.offers=this.run.offers(this.ctx.player.vocation,{starter});if(!this.offers.length){this.run.pending=0;this.hp=Math.min(this.run.stats().maxHp,this.hp+20);return false;}this.starter=starter;this.phase='choosing';this.active=false;this.ctx.clearInput();this.ui.showChoices(starter);return true;}
+ openChoices(starter=false){
+  this.offers=this.run.offers(this.ctx.player.vocation,{starter});
+  if(!starter&&this.mode.endless&&!this.offers.length){
+   this.offers=frenzyRewards.map(({art,...reward})=>({...this.run.entry(art),...reward,frenzyReward:true}));
+  }
+  if(!this.offers.length){this.run.pending=0;this.hp=Math.min(this.run.stats().maxHp,this.hp+20);return false;}this.starter=starter;this.phase='choosing';this.active=false;this.ctx.clearInput();this.ui.showChoices(starter);return true;}
  rerollOffers(){
-  if(this.phase!=='choosing'||this.rerollsRemaining<=0)return false;
+  if(this.phase!=='choosing'||this.rerollsRemaining<=0||this.offers[0]?.frenzyReward)return false;
   const avoid=this.offers.map(card=>card.id);
   const offers=this.run.offers(this.ctx.player.vocation,{starter:this.starter,avoid});
   if(!offers.some(card=>!avoid.includes(card.id)))return false;
@@ -34,7 +50,17 @@ class IslandRunSession{
   this.ui.showChoices(this.starter);
   return true;
  }
- chooseOffer(index){if(this.phase!=='choosing'||!this.offers[index])return false;const card=this.offers[index];if(!this.takeCard(card.id))return false;if(!this.starter)this.run.pending=Math.max(0,this.run.pending-1);root.GameAudio?.play('confirm',{volume:.35,cooldown:.18});this.offers=[];if(this.run.pending&&this.openChoices())return true;this.ui.hide();this.phase='playing';this.active=true;this.ctx.clearInput();$('stage').focus();this.ctx.draw();return true;}
+ chooseOffer(index){if(this.phase!=='choosing'||!this.offers[index])return false;const card=this.offers[index];if(card.frenzyReward)this.takeFrenzyReward(card.id);else if(!this.takeCard(card.id))return false;if(!this.starter)this.run.pending=Math.max(0,this.run.pending-1);root.GameAudio?.play('confirm',{volume:.35,cooldown:.18});this.offers=[];if(this.run.pending&&this.openChoices())return true;this.ui.hide();this.phase='playing';this.active=true;this.ctx.clearInput();$('stage').focus();this.ctx.draw();return true;}
+ takeFrenzyReward(id){
+  if(id==='frenzy-recover'){
+   this.hp=this.run.stats().maxHp;
+   this.ctx.dash.cooldown=0;
+   this.refillStamina?.();
+   return;
+  }
+  this.run.frenzyBoost=id;
+  this.frenzyBoostUntil=this.duration+frenzyBoostSeconds;
+ }
  openLibrary(){if(!this.training||!this.ctx||!['playing','library'].includes(this.phase))return false;this.active=false;this.phase='library';this.ctx.clearInput();this.ui.renderLibrary();return true;}
  clearLibrary(){if(!this.training||this.phase!=='library')return;this.run.reset();this.initialBursts=[];this.powers.reset();this.ctx.world.clear();this.ctx.player.attackTime=null;this.hp=this.run.stats().maxHp;this.attackCooldown=0;this.poisonSustainActive=false;this.ui.renderLibrary();}
  closeLibrary(){if(this.phase!=='library')return;this.ui.hide();this.phase='playing';this.active=true;this.ctx.clearInput();$('stage').focus();}
@@ -289,14 +315,27 @@ class IslandRunSession{
  const leechRank=this.run.rank('lifesteal');
  const leechPerSecond=leechRank?.75+.35*leechRank:0;
  this.lifestealBudget=Math.min(leechPerSecond,this.lifestealBudget+leechPerSecond*dt);this.feedback.step(dt);this.elapsed+=dt;
- if(this.mode.endless)this.run.enemyPressure=this.mode.enemyDamage+this.duration/60*this.mode.enemyDamagePerMinute;
+ if(this.mode.endless){
+  const duration=this.duration;
+  this.run.enemyPressure=this.mode.enemyDamage+duration/60*this.mode.enemyDamagePerMinute;
+  if(this.run.frenzyBoost&&duration>=this.frenzyBoostUntil)this.run.frenzyBoost=null;
+ }
  const st=this.run.powerStats(this.run.initialPower);this.attackCooldown=Math.max(0,this.attackCooldown-dt);this.pickupFlash=Math.max(0,this.pickupFlash-dt);this.hp=Math.min(st.maxHp,this.hp+st.healthRegen*dt);this.hurt=Math.max(0,this.hurt-dt);for(const n of this.numbers)n.life-=dt;this.numbers=this.numbers.filter(n=>n.life>0).slice(-140);const p=this.ctx.bodyCenter(),alive=this.enemies.filter(e=>!e.dead);this.slimeCombat.advanceAuras(dt);this.navigation.begin(dt,p,alive,{camera:this.camera,viewport:this.viewport});
  for(const e of this.enemies){e.previousX=e.x;e.previousY=e.y;e.age+=dt;e.flash=Math.max(0,e.flash-dt);if(e.dead){e.death-=dt;continue;}const wasFrozen=e.freeze>0;e.stun=Math.max(0,(e.stun||0)-dt);e.freeze=Math.max(0,(e.freeze||0)-dt);if(wasFrozen&&e.freeze<=0)this.feedback.emit('freeze-end',e.x,e.y,{life:.25});if(e.stun<=0&&e.freeze<=0)e.animationAge=(e.animationAge||0)+dt;const pushing=e.pushTime>0;if(pushing){const pushDt=Math.min(dt,e.pushTime);if(!e.hop)this.terrain.move(e,e.pushVX*pushDt,e.pushVY*pushDt);e.pushTime=Math.max(0,e.pushTime-dt);}e.slow=Math.max(0,e.slow-dt);e.root=Math.max(0,e.root-dt);if(e.poison>0){const duration=Math.min(dt,e.poison);e.poison-=duration;e.poisonTick-=duration;while(e.poisonTick<=1e-8&&!e.dead){this.damage(e,e.poisonDamage,'poison');e.poisonTick+=config.poisonInterval;}}if(e.dead||e.stun>0)continue;
   const pace=(e.root>0||e.stun>0||e.freeze>0||pushing?0:e.slow>0?.5:e.royalMedallionSlowUntil>this.elapsed?.8:1);this.moveEnemy(e,p,pace,dt);this.slimeCombat.after(e,e.x-e.previousX,e.y-e.previousY,dt);
   if(!this.devGodMode&&e.slimeType!=='volatile'&&!e.dead&&!e.actionLocked&&e.stun<=0&&e.freeze<=0&&e.jumpZ<.45&&this.hurt<=0&&Math.hypot(e.x-p[0],e.y-p[1])<e.radius+17){const damage=Math.max(1,Math.round((e.touchDamage??config.contactDamage)*st.incoming));this.hp=Math.max(0,this.hp-damage);this.director.onPlayerHit();this.hurt=config.contactInterval;this.feedback.emit('player-hit',p[0],p[1],{angle:Math.atan2(e.y-p[1],e.x-p[0]),life:.24});root.GameAudio?.play('hurt',{volume:.8,cooldown:.4,priority:true});this.number(p[0],p[1]-45,'−'+damage,'#ff9b81');if(this.resolveLethalHit('contact',damage,e.milestoneElite||e.slimeType))return;}
  }
- this.navigation.separate();this.slimeCombat.update(dt);if(!this.active)return;
- const attackTargets=this.damageTargets();for(const shot of this.ctx.world.shots){if(shot.spent)continue;const from=shot.collisionAge??0,to=shot.age,hits=[];shot.sceneryHits??=new Set();for(const e of attackTargets){if(e.dead||shot.sceneryHits.has(e.id)||shot.initialHitIds?.has(e.id)||this.slimeCombat.ignores(e,shot))continue;const h=this.segmentHit(shot,e,from,to);if(h.hit&&this.slimeCombat.tryEvade(e,shot))continue;if(h.hit)hits.push({e,...h});}shot.collisionAge=to;hits.sort((a,b)=>a.q-b.q);for(const h of hits){if(h.e.dead)continue;this.basicHit(shot,h.e,h.point);shot.initialHitIds?.add(h.e.id);this.ctx.world.hitCount++;this.ctx.world.impacts.push({point:h.point,size:80,age:0,attackId:shot.id,targetId:h.e.id});if(h.e.environment&&h.e.kind!=='king-puzzle')shot.sceneryHits.add(h.e.id);else if((shot.initialPierce||0)>0){shot.initialPierce--;}else{shot.spent=true;break;}}}
+ if(this.mode.endless){
+  // Keep each movement substep; resolve crowd overlap at 60 Hz of simulation.
+  const interval=1/60;
+  this.separationTime+=dt;
+  if(this.separationTime+1e-8>=interval){
+   this.separationTime=Math.max(0,this.separationTime-interval);
+   this.navigation.separate();
+  }
+ }else this.navigation.separate();
+ this.slimeCombat.update(dt);if(!this.active)return;
+ const attackTargets=this.ctx.world.shots.length?this.damageTargets():[];for(const shot of this.ctx.world.shots){if(shot.spent)continue;const from=shot.collisionAge??0,to=shot.age,hits=[];shot.sceneryHits??=new Set();for(const e of attackTargets){if(e.dead||shot.sceneryHits.has(e.id)||shot.initialHitIds?.has(e.id)||this.slimeCombat.ignores(e,shot))continue;const h=this.segmentHit(shot,e,from,to);if(h.hit&&this.slimeCombat.tryEvade(e,shot))continue;if(h.hit)hits.push({e,...h});}shot.collisionAge=to;hits.sort((a,b)=>a.q-b.q);for(const h of hits){if(h.e.dead)continue;this.basicHit(shot,h.e,h.point);shot.initialHitIds?.add(h.e.id);this.ctx.world.hitCount++;this.ctx.world.impacts.push({point:h.point,size:80,age:0,attackId:shot.id,targetId:h.e.id});if(h.e.environment&&h.e.kind!=='king-puzzle')shot.sceneryHits.add(h.e.id);else if((shot.initialPierce||0)>0){shot.initialPierce--;}else{shot.spent=true;break;}}}
 
  this.ctx.world.shots=this.ctx.world.shots.filter(s=>!s.spent);this.updateInitialAttacks(dt);this.powers.update(dt);this.poisonSustainActive=st.poisonSustain>0&&this.enemies.some(e=>!e.dead&&e.poison>0&&e.playerPoison);if(this.poisonSustainActive){const healed=Math.min(st.maxHp-this.hp,st.poisonSustain*dt);this.hp+=healed;this.nativeHealing+=healed;}this.forest.step(dt,this);if(!this.active)return;this.enemies=this.enemies.filter(e=>!e.dead||e.death>0);
  const attraction=this.run.rank('pickup-range');
@@ -369,7 +408,11 @@ const foot=this.lastFoot,actual=Math.hypot(this.ctx.player.x-foot.x,this.ctx.pla
   }
   this.dropEliteLoot(enemy);
  }
+ dropEliteGold(enemy){
+  this.forest.addLoot({kind:'gold',x:enemy.x,y:enemy.y,age:0,value:3+Math.floor(this.random()*5)});
+ }
  dropEliteLoot(enemy){
+  if(this.mode.endless&&enemy.milestoneElite){this.dropEliteGold(enemy);return;}
   if(!enemy.elite&&enemy.slimeType!=='big')return;
   const roll=this.random();
   if(roll>=.40)return;

@@ -166,8 +166,12 @@ class RunPowers {
    if(end<=start)continue;
    const from={x:z.x+z.dx*start,y:z.y+z.dy*start};
    const to={x:z.x+z.dx*end,y:z.y+z.dy*end};
+   const left=Math.min(from.x,to.x)-z.radius,right=Math.max(from.x,to.x)+z.radius;
+   const top=Math.min(from.y,to.y)-z.radius,bottom=Math.max(from.y,to.y)+z.radius;
    for(const e of this.enemies()){
-    if(z.hit.has(e.id)||!this.isSpellTarget(e)||!segment(from,to,e,z.radius).hit)continue;
+    const r=e.radius||0;
+    if(e.x<left-r||e.x>right+r||e.y<top-r||e.y>bottom+r||
+       z.hit.has(e.id)||!this.isSpellTarget(e)||!segment(from,to,e,z.radius).hit)continue;
     z.hit.add(e.id);
     this.hurt(e,z.damage,z.id,z.rank,{knockback:0});
     this.session.applyStatus?.(e,'root',(.7+.12*(z.rank-1))*stats.duration);
@@ -417,13 +421,14 @@ class RunPowers {
  }
  updateStep(dt){this.session.follow?.();this.time+=dt;root.ArcanePilot?.step(this,dt);root.PoisonPowerArt?.step(this,dt);root.FlamePowerArt?.step(this,dt);root.RavenPowerArt?.step(this,dt);root.RemainingPowerArt?.step(this,dt);this.updateBurns(dt);const p=this.center();
  this.updateNewPowers(dt,p);
+ const cooldownStep=dt/(this.build.frenzyBoost==='frenzy-cadence'?.75:1);
  for(const [id,rank] of Object.entries(this.build.powers)){
   if(id===this.build.initialPower||id==='venom-dash')continue;
   if(id==='royal-protection'){
    this.orbit(dt,rank,p);
    continue;
   }
-  let remaining=Math.max(0,(this.cooldowns[id]||0)-dt);
+  let remaining=Math.max(0,(this.cooldowns[id]||0)-cooldownStep);
   if(summonCycles.has(id)&&this.executionActive(id))remaining=Math.max(remaining,summonRecovery);
   if(remaining<=1e-8&&this.cast(id,rank)){
    const stats=this.powerStats(id);
@@ -441,7 +446,7 @@ class RunPowers {
   if(!o.expired&&(o.screenBounded?this.outsideView(o):o.age>=o.life)){if(o.id==='poison-spores')root.PoisonPowerArt?.fade(this,o);if(o.id==='arcane-spark')root.ArcanePilot?.fade(this,o.x,o.y,o.angle);o.expired=true;}if(o.id==='arcane-spark'&&o.expired)root.ArcanePilot?.fadeWake(this,o);
  }
  for(const z of this.zones){const s=this.powerStats(z.id);z.age+=dt;if(z.id==='storm-call'&&!z.fired)this.trackRainTarget(z);if(z.age<z.delay)continue;const elapsed=z.age-z.delay;
-  if(z.id==='meteor'){if(elapsed>=z.life)continue;const touching=this.enemies().filter(e=>Math.hypot(e.x-z.x,e.y-z.y)<=z.radius+e.radius);if(!z.fired){z.fired=true;for(const e of touching){this.hurt(e,z.damage,z.id,z.rank,{origin:[z.x,z.y]});z.ticks.set(e.id,this.time+.5);}}if(elapsed>=.35)for(const e of touching)if(!e.dead&&this.time>=(z.ticks.get(e.id)||0)){z.ticks.set(e.id,this.time+.5);this.hurt(e,settings.meteor.magmaDamage,z.id,z.rank,{canCrit:false,knockback:0});}}
+  if(z.id==='meteor'){if(elapsed>=z.life)continue;const touching=this.enemies().filter(e=>(e.x-z.x)**2+(e.y-z.y)**2<=(z.radius+e.radius)**2);if(!z.fired){z.fired=true;for(const e of touching){this.hurt(e,z.damage,z.id,z.rank,{origin:[z.x,z.y]});z.ticks.set(e.id,this.time+.5);}}if(elapsed>=.35)for(const e of touching)if(!e.dead&&this.time>=(z.ticks.get(e.id)||0)){z.ticks.set(e.id,this.time+.5);this.hurt(e,settings.meteor.magmaDamage,z.id,z.rank,{canCrit:false,knockback:0});}}
   else if(z.id==='amber-seal'){this.processAmberSeal(z,dt,s);}
   else if(z.id==='storm-call'){if(!z.fired){z.fired=true;root.GameAudio?.play('zap',{x:z.x,y:z.y,volume:.35,cooldown:.16});if(z.target)this.rainImpact(z,z.volley,z.id,z.rank,z.damage,z.radius);}}
   else if(z.id==='repulsion-seal'){if(!z.burst){z.burst=true;this.spawnPactDemons(z);root.GameAudio?.play('magic',{x:z.x,y:z.y,volume:.42,cooldown:1});}}

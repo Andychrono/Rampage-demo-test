@@ -501,3 +501,5 @@ html.expedition-viewport main[data-game-frame] { --gold: #efcb7b; --ink: #0d121c
   background:#161710;
  }
 }
+
+.expedition-viewport .frenzy-boost { color:var(--hud-number); padding:2px 0; font-size:12px; }

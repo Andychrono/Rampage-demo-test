@@ -17,6 +17,17 @@ class ForestScene{
  // Supplies sit beside the routes, never across the combat lanes.
  for(let i=0;i<this.paths.length;i++){const [a,b]=this.paths[i];for(const q of [.28,.7]){const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),side=(i%2?1:-1),x=a.x+dx*q-dy/len*side*205,y=a.y+dy*q+dx/len*side*205;if(this.props.filter(o=>o.kind==='breakable').length<7&&this.onLand(x,y,60)&&!this.maze.contains(x,y,180)&&!this.trees.some(t=>Math.hypot(t.x-x,t.crownY-y)<t.width*.54+70)&&Math.hypot(x-4096,y-3072)>700&&Math.hypot(x-this.maze.goal.x,y-this.maze.goal.y)>350&&!this.props.some(o=>o.kind==='breakable'&&Math.hypot(o.x-x,o.y-y)<900)&&!this.nearby(x,y,90).some(o=>Math.hypot(o.x-x,o.y-y)<75))this.add({kind:'breakable',x,y,variant:i%3===0?2:i%3===1?4:6,width:i%3===0?74:65,radius:(i%3===0?74:65)*.4,solid:true,hp:18,maxHp:18,dead:false});}}
  for(const wall of this.maze.walls)this.add(wall);this.chest=this.add({kind:'chest',x:this.maze.goal.x,y:this.maze.goal.y,variant:0,width:90,radius:28,solid:true});this.reset();}
+ disableChests(){
+  const chest=this.chest;
+  chest.solid=false;
+  chest.dead=true;
+  this.props=this.props.filter(prop=>prop!==chest);
+  const key=Math.floor(chest.x/this.cells)+','+Math.floor(chest.y/this.cells);
+  const remaining=this.bins.get(key)?.filter(prop=>prop!==chest);
+  if(remaining?.length)this.bins.set(key,remaining);else this.bins.delete(key);
+  this.interact=()=>false;
+  this.interactionHint=()=>{};
+ }
  addLoot(item){
   if(item.kind==='gold')this.groundGoldDropped+=item.value;
   this.loot.push(item);

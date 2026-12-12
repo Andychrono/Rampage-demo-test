@@ -52,10 +52,43 @@ class EnemyNavigation{
    }
    return;
   }
-let vx=p.x-e.x,vy=p.y-e.y,n=Math.hypot(vx,vy)||1,sx=0,sy=0;for(const other of this.neighbours(e)){if(other===e||other.dead)continue;let ox=e.x-other.x,oy=e.y-other.y,l=Math.hypot(ox,oy);if(l<.001){ox=Math.cos(e.id*2.4);oy=Math.sin(e.id*2.4);l=1;}const gap=(e.renderSize||58)*.43+(other.renderSize||58)*.43+12;if(l<gap){sx+=ox/l*(gap-l)*2;sy+=oy/l*(gap-l)*2;}}
+  const vx=p.x-e.x,vy=p.y-e.y,n=Math.hypot(vx,vy)||1,spacing=(e.renderSize||58)*.43;
+  let sx=0,sy=0;
+  for(const other of this.neighbours(e)){
+   if(other===e||other.dead)continue;
+   let ox=e.x-other.x,oy=e.y-other.y;
+   const squared=ox*ox+oy*oy,gap=spacing+(other.renderSize||58)*.43+12;
+   if(squared>=gap*gap)continue;
+   let length=Math.sqrt(squared);
+   if(length<.001){ox=Math.cos(e.id*2.4);oy=Math.sin(e.id*2.4);length=1;}
+   const force=(gap-length)*2/length;
+   sx+=ox*force;sy+=oy*force;
+  }
   const speed=d>e.radius+17?(e.speed??68)*(e.moveSpeedFactor||1)*(e.jumping?1:(this.terrain.scenery?.movementFactor?.(e.x,e.y)||1))*(e.jumping?(e.hopBoost||1.6):1)*pace:0;e.angle=Math.atan2(vy,vx)-Math.PI/2;this.terrain.move(e,(vx/n*speed+sx*pace)*dt,(vy/n*speed+sy*pace)*dt);
  }
- separate(){for(let pass=0;pass<2;pass++){this.hash();for(const e of this.enemies){if(e.dead||e.hop)continue;for(const o of this.neighbours(e)){if(o.id<=e.id||o.dead||o.hop)continue;let dx=e.x-o.x,dy=e.y-o.y,n=Math.hypot(dx,dy);const gap=(e.renderSize||58)*.43+(o.renderSize||58)*.43+4;if(n>=gap)continue;if(n<.001){dx=Math.cos(e.id*2.4);dy=Math.sin(e.id*2.4);n=1;}const a=e.radius<42&&e.stun<=0&&e.freeze<=0&&e.root<=0&&!e.jumping&&!e.actionLocked,b=o.radius<42&&o.stun<=0&&o.freeze<=0&&o.root<=0&&!o.jumping&&!o.actionLocked,share=a&&b?.5:1,move=Math.min(8,(gap-n)*share);if(a)this.terrain.move(e,dx/n*move,dy/n*move);if(b)this.terrain.move(o,-dx/n*move,-dy/n*move);}}}}
+ separate(){
+  for(let pass=0;pass<2;pass++){
+   this.hash();
+   for(const e of this.enemies){
+    if(e.dead||e.hop)continue;
+    const spacing=(e.renderSize||58)*.43;
+    for(const o of this.neighbours(e)){
+     if(o.id<=e.id||o.dead||o.hop)continue;
+     let dx=e.x-o.x,dy=e.y-o.y;
+     const squared=dx*dx+dy*dy,gap=spacing+(o.renderSize||58)*.43+4;
+     if(squared>=gap*gap)continue;
+     const a=e.radius<42&&e.stun<=0&&e.freeze<=0&&e.root<=0&&!e.jumping&&!e.actionLocked;
+     const b=o.radius<42&&o.stun<=0&&o.freeze<=0&&o.root<=0&&!o.jumping&&!o.actionLocked;
+     if(!a&&!b)continue;
+     let distance=Math.sqrt(squared);
+     if(distance<.001){dx=Math.cos(e.id*2.4);dy=Math.sin(e.id*2.4);distance=1;}
+     const move=Math.min(8,(gap-distance)*(a&&b?.5:1))/distance;
+     if(a)this.terrain.move(e,dx*move,dy*move);
+     if(b)this.terrain.move(o,-dx*move,-dy*move);
+    }
+   }
+  }
+ }
 }
 root.EnemyNavigation=EnemyNavigation;
 })(window);

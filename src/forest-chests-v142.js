@@ -2,7 +2,7 @@
 (async()=>{'use strict';
 const e=window.GustavEconomy142;if(!e)return;const model=await e.ready;
 while(!window.IslandGame?.ready)await new Promise(r=>setTimeout(r,25));
-const s=IslandSession,f=s.forest;let busy=false,cache=model.chestSnapshot(),runId=null,reachability=null;
+const s=IslandSession,f=s.forest;if(s.mode.endless)return;let busy=false,cache=model.chestSnapshot(),runId=null,reachability=null;
 const eliteChests=[];
 const mazeHome={x:f.chest.x,y:f.chest.y};const chests=[Object.assign(f.chest,{treasureId:'maze'})];
 const presets={maze:[[mazeHome.x,mazeHome.y],[6100,2800],[7160,3300]],oldwood:[[2600,1780],[1450,1160],[3500,1320]],marsh:[[2230,3650],[1480,4680],[2900,4350]],ruins:[[5650,4460],[6700,4870],[4700,4500]]};
@@ -32,7 +32,7 @@ s.dropEliteLoot=function(enemy){
  const index=this.director.milestones.findIndex(elite=>elite.milestoneElite===enemy.milestoneElite);
  if(index<0)return dropEliteLoot.call(this,enemy);
  if(eliteChests.some(c=>c.treasureId==='elite-'+index)||this.random()>=.30){
-  f.addLoot({kind:'gold',x:enemy.x,y:enemy.y,age:0,value:3+Math.floor(this.random()*5)});
+  this.dropEliteGold(enemy);
   return;
  }
  const [px,py]=this.ctx.bodyCenter(),toward=Math.atan2(py-enemy.y,px-enemy.x);
